@@ -1,0 +1,53 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: SPAWN  (/spawn, /setspawn, /delspawn, /spawns)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /spawn                     -> vai para o spawn
+#   /spawn <jogador>           -> manda outro jogador (cpessencial.spawn.outros)
+#   /setspawn                  -> define o spawn PRINCIPAL onde você está
+#   /setspawn primeira-entrada -> onde aparece quem entra no servidor pela 1ª vez
+#   /setspawn <pacote>         -> spawn só de quem tem um pacote do pacotes.yml (ex.: /setspawn vip)
+#   /delspawn <tipo>           -> apaga o spawn de primeira entrada ou de um pacote
+#   /spawns                    -> menu com todos os spawns: ir, mudar ou apagar
+#
+#   Qual spawn o jogador recebe: o do MAIOR pacote de permissões dele que tenha spawn próprio;
+#   se nenhum tiver, o principal; se nem o principal existir, o spawn do mundo.
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /spawn ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [spawn]
+  spawn: [spawn]
+  setspawn: [setspawn, definirspawn]
+  delspawn: [delspawn, apagarspawn]
+  spawns: [spawns]
+
+configuracoes:
+  ao-entrar:
+    # Quem entra pela 1ª vez vai para o spawn de primeira entrada (ou o principal, se não tiver).
+    novatos-no-spawn: true
+    # true = TODO mundo que entra no servidor vai para o spawn.
+    sempre-no-spawn: false
+
+  # Onde o jogador renasce ao morrer:
+  #   cama-ou-spawn -> na cama/âncora, se tiver; senão no spawn (padrão)
+  #   spawn         -> sempre no spawn
+  #   nada          -> o cpEssencial não mexe (fica como o Minecraft faz)
+  ao-renascer: cama-ou-spawn
+
+  # Quem cai no void é levado para o spawn sem morrer.
+  salvar-do-void: true
+
+  # Usa spawns por pacote de permissões (/setspawn <pacote>).
+  por-pacote: true
+
+  # /setspawn (principal) também muda o spawn do mundo (bússola, novatos de outros plugins).
+  atualizar-spawn-do-mundo: true
+
+  # Usa o tempo de espera do módulo de teleporte (espera.segundos).
+  usar-espera: true
+
+  cooldowns:
+    spawn: 0
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "spawn:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

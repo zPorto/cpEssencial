@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: CURA E FOME  (/curar, /alimentar)
+# ═══════════════════════════════════════════════════════════════════
+
+comandos:
+  # Ajuda do módulo: /cura ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [cura]
+  curar: [curar, heal]
+  alimentar: [alimentar, comer, feed]
+
+configuracoes:
+  curar:
+    tambem-alimentar: true          # /curar também enche a fome
+    apagar-fogo: true
+    remover-efeitos-negativos: true # veneno, lentidão, fraqueza...
+
+  # Tempo de recarga em segundos (0 = sem cooldown). Quem tem cpessencial.bypass.cooldown ignora.
+  cooldowns:
+    curar: 60
+    alimentar: 30
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "cura:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

@@ -1,0 +1,1131 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Help texts for DOCUMENTACAO.html (ships inside the .jar; this is not a configuration file)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   modulos.<id>.guia                         -> the module's "How it works" tab
+#   modulos.<id>.comandos.<comando>.parametros -> what each parameter of the syntax means
+#        the key is the text inside <...> or [...] of the syntax (e.g. "mundo|todos")
+#        the value is a text, or a list (1st line = summary; "- x: y" = explanation of each option)
+#   modulos.<id>.comandos.<comando>.exemplos   -> [arguments, explanation] (the command name is added automatically)
+#
+#   Formatting in texts: `code`, **bold**; in the guide, "# " = subtitle and "- " = list item.
+
+modulos:
+
+  # ------------------------------------------------------------------ TELEPORT
+  teleporte:
+    guia:
+      - "Teleport between players in two ways: **admin** teleport (`/tp`, `/tphere`, `/tpall`, `/tppos`), which is instant and doesn't ask anyone, and **TPA**, where one player asks and the other accepts or denies."
+      - "# TPA step by step"
+      - "- Player A types `/tpa B`. B gets a message with the **[ACCEPT]** and **[DENY]** buttons (they can be clicked)."
+      - "- If B accepts, A is taken to B. With `/tpahere B` it's the other way around: B goes to A."
+      - "- The request expires on its own after a while (`tpa.expirar-segundos`, default 60s). `/tpacancel` withdraws the requests you sent."
+      - "- Anyone who doesn't want to receive requests uses `/tptoggle`. This stays saved even after a restart."
+      - "# Warmup time"
+      - "Before player teleports (`/tpa`, `/back` and `/warp`) there's a wait of a few seconds (`espera.segundos`). If the player moves or takes damage, the teleport is canceled (each of these can be turned off). Players with `cpessencial.bypass.espera` teleport right away. Admin teleports never wait."
+      - "# /back"
+      - "The plugin remembers where the player was before any teleport and where they died. `/back` takes them back to the most recent of these. Going back to the death location requires `cpessencial.teleporte.voltar.morte` (included in the VIP package)."
+      - "# Homes (/home)"
+      - "- `/sethome` creates a home where you are. Without a name, it's called `casa`; with a name (`/sethome mina`) you can have several. Using the same name again moves that home."
+      - "- `/home` takes you to your home: with just one, you go straight there; with several, it opens the **menu**. `/home mina` goes straight to the home mina. `/home cama` goes to the bed or anchor where you respawn."
+      - "- In the menu (`/homes`): **left** click goes to the home, **right** click changes its icon to the item in your hand, **Shift + right** click deletes it (click again to confirm). The emerald creates a home where you are."
+      - "- How many homes each player can have: `casas.limite-padrao` (default 1) and higher limits by permission in `casas.limites`. Players with `cpessencial.teleporte.casas.vip` get the `vip` limit (3), and so on; the highest one counts. `cpessencial.teleporte.casas.ilimitado` has no limit."
+      - "- Staff with `cpessencial.teleporte.casa.outros` can see and visit other players' homes: `/homes Steve`, `/home Steve:mina`, `/delhome Steve:mina`."
+      - "- You can forbid homes in some worlds (`casas.mundos-bloqueados`). Homes are stored in `dados/casas.yml`."
+    comandos:
+      tp:
+        parametros:
+          jogador: "With one name: you go to that player. With two names: this is the player who will be moved."
+          alvo: "Where the first player goes (another online player). Moving someone else requires `cpessencial.teleporte.tp.outros`."
+        exemplos:
+          - ["Steve", "You go to Steve."]
+          - ["Steve Alex", "Steve is taken to Alex."]
+      tphere:
+        parametros:
+          jogador: "The player who will be pulled to you."
+        exemplos:
+          - ["Steve", "Steve appears where you are."]
+      tpall:
+        exemplos:
+          - ["", "All online players are pulled to you."]
+      tppos:
+        parametros:
+          x: ["East/west coordinate.", "- whole number (e.g. `100`): goes to the center of that block", "- `~`: keeps your current position; `~5` = 5 blocks more, `~-5` = 5 less"]
+          y: "Height. Accepts `~` like x (e.g. `~10` = 10 blocks above you)."
+          z: "North/south coordinate. Accepts `~` like x."
+          mundo: "World name (e.g. `world_nether`). If omitted: the world you are in."
+        exemplos:
+          - ["100 64 -200", "Goes to x=100, y=64, z=-200 in your world."]
+          - ["~ ~20 ~", "Goes up 20 blocks without moving sideways."]
+          - ["0 100 0 world_nether", "Goes to the center of the Nether."]
+      tpa:
+        parametros:
+          jogador: "Who you are asking. They need to accept; if they don't answer, the request expires."
+        exemplos:
+          - ["Steve", "Asks to go to Steve."]
+      tpahere:
+        parametros:
+          jogador: "Who you are calling to come to you. They need to accept."
+        exemplos:
+          - ["Steve", "Asks Steve to come to you."]
+      tpaceitar:
+        parametros:
+          jogador: "Whose request to accept. If omitted: accepts the most recent request (handy when there's only one)."
+        exemplos:
+          - ["", "Accepts the last request you received."]
+          - ["Steve", "Accepts Steve's request, even if there are others."]
+      tpnegar:
+        parametros:
+          jogador: "Whose request to deny. If omitted: denies the most recent one."
+        exemplos:
+          - ["", "Denies the last request."]
+          - ["Steve", "Denies Steve's request."]
+      tpacancelar:
+        exemplos:
+          - ["", "Cancels all the teleport requests you sent."]
+      tptoggle:
+        exemplos:
+          - ["", "Turns receiving TPA requests on or off (players with /tp ignore the block)."]
+      voltar:
+        exemplos:
+          - ["", "Goes back to where you were before the last teleport (or to where you died)."]
+      casa:
+        parametros:
+          casa:
+            - "Which home:"
+            - "- the name of one of your homes (see them with /homes)"
+            - "- `cama`: the bed or anchor where you respawn"
+            - "- `jogador:casa`: another player's home (requires `cpessencial.teleporte.casa.outros`)"
+            - "- if omitted: with one home you go straight there; with several the menu opens"
+        exemplos:
+          - ["", "Goes to your home (or opens the menu if you have several)."]
+          - ["mina", "Goes to the home called mina."]
+          - ["cama", "Goes to your bed."]
+          - ["Steve:base", "Goes to Steve's home base (staff)."]
+      casas:
+        parametros:
+          jogador: "Whose homes to see. If omitted: yours. Seeing someone else's requires `cpessencial.teleporte.casa.outros`."
+        exemplos:
+          - ["", "Opens the menu with your homes."]
+          - ["Steve", "Opens the menu with Steve's homes (staff)."]
+      sethome:
+        parametros:
+          nome: "Home name (up to 16 letters, numbers, - or _). If omitted: `casa`. If it already exists, the home moves to where you are."
+        exemplos:
+          - ["", "Creates your main home where you are."]
+          - ["mina", "Creates (or moves) the home mina."]
+      delhome:
+        parametros:
+          casa: "Name of the home to delete. To delete another player's: `jogador:casa` (requires `cpessencial.teleporte.casa.outros`)."
+        exemplos:
+          - ["mina", "Deletes your home mina."]
+          - ["Steve:base", "Deletes Steve's home base (staff)."]
+
+  # ------------------------------------------------------------------ TIME AND WEATHER
+  tempo:
+    guia:
+      - "Short commands to change the time and the weather, without having to memorize Minecraft's `/time set` and `/weather`."
+      - "# Which world?"
+      - "If you don't give a world, it applies to the world you are in (or to **all of them**, if `aplicar-em: todos`). From the console it applies to all. `todos` = all normal worlds (doesn't change the Nether or the End)."
+      - "# Times of day"
+      - "The period names (`dia`, `meiodia`, `noite`…) live in `periodos` in `tempo.yml`, and you can create others. Clock time (`18:30`) and Minecraft's value in ticks (0 = 06:00, 6000 = noon, 18000 = midnight) are accepted too."
+      - "`/tempo congelar` stops the day cycle at that time (the sun stops in the sky); `/tempo descongelar` goes back to normal."
+      - "# Weather"
+      - "`/sun`, `/rain` and `/storm` accept an optional duration. Without one, the weather lasts Minecraft's natural time (or `clima.duracao-padrao-segundos`)."
+    comandos:
+      dia:
+        parametros:
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["", "Makes it day in your world."]
+          - ["todos", "Makes it day in all worlds."]
+      noite:
+        parametros:
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["", "Makes it night in your world."]
+      tempo:
+        parametros:
+          "período|HH:MM|ticks|congelar|descongelar":
+            - "The time you want, in one of these ways:"
+            - "- period: a name from `tempo.yml` (amanhecer, dia, meiodia, tarde, entardecer, noite, meianoite)"
+            - "- HH:MM: clock time, from 00:00 to 23:59"
+            - "- ticks: a number from 0 to 23999 (0 = 06:00)"
+            - "- congelar: stops the day cycle (requires `cpessencial.tempo.congelar`)"
+            - "- descongelar: time starts passing again"
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["meianoite", "Sets midnight in your world."]
+          - ["18:30", "Sets the clock to 18:30."]
+          - ["6000 todos", "Noon (6000 ticks) in all worlds."]
+          - ["congelar", "Stops time where it is."]
+      sol:
+        parametros:
+          "duração": "How long the sky stays clear: `30s`, `10m`, `2h`, `1d`… they can be combined (`1h30m`). If omitted: natural duration."
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["", "Clear sky now."]
+          - ["1h todos", "Clear sky for 1 hour in all worlds."]
+      chuva:
+        parametros:
+          "duração": "How long the rain lasts (`10m`, `1h`…). If omitted: natural duration."
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["10m", "Rains for 10 minutes."]
+      tempestade:
+        parametros:
+          "duração": "How long the thunderstorm lasts (`5m`, `1h`…). If omitted: natural duration."
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["5m", "Thunderstorm for 5 minutes."]
+      clima:
+        parametros:
+          "sol|chuva|tempestade": ["The weather you want.", "- sol: clear sky", "- chuva: rain (or snow in cold biomes)", "- tempestade: rain with lightning"]
+          "duração": "How long it lasts (`30s`, `10m`, `2h`…). If omitted: natural duration."
+          "mundo|todos": ["Where to apply it.", "- a world name: only there", "- `todos`: in all normal worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["tempestade 10m", "Thunderstorm for 10 minutes in your world."]
+          - ["sol world", "Clear sky in the world named world."]
+
+  # ------------------------------------------------------------------ HEAL
+  cura:
+    guia:
+      - "`/heal` fills your health and, depending on the options in `cura.yml`, also your hunger, puts out fire and removes bad effects (poison, slowness, weakness…). `/feed` only fills your hunger."
+      - "Both have a configurable cooldown. Players with `cpessencial.bypass.cooldown` don't wait."
+      - "Using them on someone else requires the `.outros` permission (included in the Moderator package)."
+    comandos:
+      curar:
+        parametros:
+          jogador: "Who to heal. If omitted: yourself. Healing someone else requires `cpessencial.cura.curar.outros`."
+        exemplos:
+          - ["", "Heals you."]
+          - ["Steve", "Heals Steve (he gets a notice)."]
+      alimentar:
+        parametros:
+          jogador: "Who to feed. If omitted: yourself. Someone else requires `cpessencial.cura.alimentar.outros`."
+        exemplos:
+          - ["", "Fills your hunger."]
+          - ["Steve", "Fills Steve's hunger."]
+
+  # ------------------------------------------------------------------ REPAIR
+  reparar:
+    guia:
+      - "Restores the durability of tools, weapons and armor."
+      - "- `/repair`: only the item in your hand."
+      - "- `/repair todos`: your whole inventory, including the armor you're wearing (requires `cpessencial.reparar.todos`)."
+      - "Items listed in `itens-bloqueados` (e.g. ELYTRA) are never repaired by command. Each form has its own cooldown."
+    comandos:
+      reparar:
+        parametros:
+          todos: "Type `todos` to repair the whole inventory. Without typing anything: only the item in your hand."
+        exemplos:
+          - ["", "Repairs the item you're holding."]
+          - ["todos", "Repairs everything in your inventory."]
+
+  # ------------------------------------------------------------------ JOIN AND QUIT
+  entrada-saida:
+    guia:
+      - "Customizes the messages everyone sees when someone **joins** or **leaves** the server, plus a special message on their **first join**."
+      - "It also sends, only to the player who joined, a **welcome** message, a **title** on the screen and a **sound**."
+      - "# Special formats (by permission)"
+      - "In `grupos` in `entrada-saida.yml`, each group has a permission (it can be any name, e.g. `entradasaida.vip`) and its own text. The player uses the first group in the list whose permission they have. With `ignorar-ops-nos-grupos: true`, OPs use the general format."
+      - "# Joining silently"
+      - "Players with `cpessencial.entrada-saida.silencioso` join and leave with no announcement at all (it isn't in any package: grant it on purpose)."
+      - "Variables in the texts: `{jogador}`, `{online}`, `{max}` and `{numero}` (how many different players have ever joined)."
+    comandos:
+      entradasaida:
+        parametros:
+          "ver|definir|testar|ligar|desligar":
+            - "What to do:"
+            - "- ver: shows the three current messages and whether they are on"
+            - "- definir: changes the text of a message (give the type and the text)"
+            - "- testar: sends you a preview of the messages and the welcome"
+            - "- ligar / desligar: turns one of the messages on or off (give the type)"
+          "entrada|saida|primeira-entrada": ["Which message (used with definir, ligar and desligar).", "- entrada: when someone joins", "- saida: when someone leaves", "- primeira-entrada: the first time a player joins the server"]
+          texto: "The new text (only with definir). It can have spaces, colors (`<green>`, `&a`…) and the variables `{jogador}`, `{online}`, `{max}`, `{numero}`."
+        exemplos:
+          - ["ver", "Shows the current messages."]
+          - ["definir entrada <green>+ {jogador} arrived!", "Changes the join message."]
+          - ["desligar saida", "Stops announcing when someone leaves."]
+          - ["testar", "Shows you how it looks."]
+
+  # ------------------------------------------------------------------ WARPS
+  warps:
+    guia:
+      - "Warps are saved locations players can go to with a command, through the **menu** (a chest with one icon per warp) or by walking through a **portal**."
+      - "# Creating and customizing"
+      - "- Go to the spot and use `/setwarp loja`: the warp saves your position and the direction you're looking."
+      - "- Customize it with `/editwarp`: a fancy colored name, menu icon, description, change the location, make it private or rename it."
+      - "- A **private** warp can only be used by players with `cpessencial.warps.warp.<nome>` (or `cpessencial.warps.warp.*`)."
+      - "# Portals"
+      - "- Build an **upright** rectangular frame, just like a Nether portal, with an empty inside (from 2x3 up to 21x21). By default any solid block works; `warps.yml` can restrict it (e.g. obsidian only)."
+      - "- Use `/portalwarp warp loja` to get the **Portal Creator** item and right-click any block of the frame."
+      - "- **Portal to a teleport command:** `/portalwarp comando rtp` creates a portal that runs `/rtp` (e.g. another plugin's random teleport) for whoever walks in. Only **teleport** commands are accepted: the first word must be in `portal.comandos.liberados` in warps.yml, and commands like op, give, ban or gamemode are always refused. The command runs as the player themselves (with their permissions), never from the console."
+      - "- Commands with arguments: give them a name in `portal.comandos.destinos` (e.g. `world-rtp: \"rtp world\"`) and use `/portalwarp comando world-rtp`."
+      - "- The inside turns into the purple Nether texture (or still water) and anyone who walks through it goes to the warp. It never leads to the Nether, doesn't spawn piglins, and the water doesn't flow."
+      - "- To remove it: break the frame (with `cpessencial.warps.portal`), look at it and use `/delportal`, `/delportal loja` for all of the warp's portals, or `/delportal comando rtp` for all of the command's portals."
+    comandos:
+      warp:
+        parametros:
+          warp: "Warp name. If omitted: opens the warps menu."
+          jogador: "Send another player to the warp, instantly and without waiting (requires `cpessencial.warps.usar.outros`)."
+        exemplos:
+          - ["", "Opens the warps menu."]
+          - ["loja", "Goes to the warp loja."]
+          - ["loja Steve", "Sends Steve to loja."]
+      warps:
+        parametros:
+          "página": "Which menu page to open (when there are more than 45 warps). If omitted: the first one."
+        exemplos:
+          - ["", "Opens the warps menu."]
+      setwarp:
+        parametros:
+          nome: "Name of the new warp: lowercase letters, numbers, - and _ (up to 32). This is the name used in commands; the fancy colored name is set later with /editwarp."
+        exemplos:
+          - ["loja", "Creates the warp loja where you are."]
+      delwarp:
+        parametros:
+          warp: "Name of the warp to delete (its portals are removed too)."
+        exemplos:
+          - ["loja", "Deletes the warp loja."]
+      editwarp:
+        parametros:
+          warp: "The warp to change."
+          "nome|icone|descricao|local|privada|renomear|info":
+            - "What to change:"
+            - "- nome: the fancy name shown in the menu and in messages (accepts colors)"
+            - "- icone: the menu item; with no value (or `mao`) uses the item in your hand, or give the item (e.g. `EMERALD`)"
+            - "- descricao: the menu text; use `|` for a line break, or `limpar` to erase it"
+            - "- local: moves the warp to where you are now"
+            - "- privada: `sim` or `nao` (a private warp requires permission to use)"
+            - "- renomear: changes the name used in commands"
+            - "- info: shows the warp's details"
+          valor: "The new value for the chosen field (see the list beside it). Not used with `local` and `info`."
+        exemplos:
+          - ["loja nome <gradient:gold:yellow>Central Shop", "Colored name in the menu."]
+          - ["loja icone EMERALD", "Emerald icon."]
+          - ["loja descricao Buy and sell|Open 24h", "Two-line description."]
+          - ["loja privada sim", "Only players with cpessencial.warps.warp.loja can use it."]
+      portalwarp:
+        parametros:
+          "warp|comando": ["Where the portal leads:", "- warp: to a warp of this plugin", "- comando: runs a teleport command (e.g. /rtp from another plugin)", "- without `warp`/`comando` (e.g. `/portalwarp loja`): counts as a warp"]
+          destino: ["The warp name, or the teleport command.", "For a command: its first word (e.g. `rtp`) or the name of a destination in `portal.comandos.destinos` in warps.yml. It must be allowed in `portal.comandos.liberados`."]
+          "nether|agua": ["What the inside of the portal will look like.", "- nether: the purple Nether portal texture", "- agua: still water (that doesn't flow)", "- if omitted: `portal.tipo-padrao` from warps.yml"]
+          jogador: "Who receives the Portal Creator item. If omitted: you."
+        exemplos:
+          - ["warp loja", "Gives you the item to create a portal to loja."]
+          - ["warp spawn agua", "Water portal to spawn."]
+          - ["warp arena nether Steve", "Gives the item to Steve."]
+          - ["comando rtp", "Portal that runs /rtp (another plugin's random teleport)."]
+          - ["comando world-rtp agua", "Water portal that runs the world-rtp destination from warps.yml."]
+      delportal:
+        parametros:
+          "warp|comando": "A warp (removes all its portals) or the word `comando`. If omitted: removes the portal you're looking at (up to 8 blocks away)."
+          destino: "After `comando`: the command or destination whose portals will be removed (e.g. `rtp`)."
+        exemplos:
+          - ["", "Removes the portal in front of you."]
+          - ["loja", "Removes all of loja's portals."]
+          - ["comando rtp", "Removes all portals that run /rtp."]
+
+  # ------------------------------------------------------------------ PUNISHMENTS
+  punicoes:
+    guia:
+      - "Kick and ban players, temporarily or forever, or by IP. It uses the server's official ban list, so it works together with Minecraft's `/ban`."
+      - "- The screen the punished player sees (reason, who punished, when it expires) can be customized in `telas` in `punicoes.yml`."
+      - "- The punishment announcement goes to **everyone**, only to **staff** (`cpessencial.punicoes.notificar`) or to **no one** (`anunciar`)."
+      - "- Type `-s` anywhere in the command to punish silently: only staff see it."
+      - "- Players with `cpessencial.punicoes.imune` can't be punished by other players (the console can)."
+      - "Accepted times: `30s` (seconds), `10m` (minutes), `2h` (hours), `7d` (days), `2sem` (weeks), `1mes` (months). They can be combined: `1d12h`."
+    comandos:
+      kick:
+        parametros:
+          jogador: "Who to kick (must be online)."
+          motivo: "Why. Can have spaces. If omitted: the `motivo-padrao` from punicoes.yml."
+          "-s": "Type `-s` to kick silently (only staff see the announcement)."
+        exemplos:
+          - ["Steve Chat spam", "Kicks Steve with this reason."]
+          - ["Steve -s", "Kicks without announcing to everyone."]
+      ban:
+        parametros:
+          jogador: "Who to ban forever. Can be offline, but must have joined the server at least once."
+          motivo: "Why. Can have spaces. If omitted: the default reason."
+          "-s": "Type `-s` to ban silently (only staff see the announcement)."
+        exemplos:
+          - ["Steve Hacking", "Bans Steve permanently."]
+      tempban:
+        parametros:
+          jogador: "Who to ban. Can be offline (if they have joined before)."
+          tempo: "For how long: `30m`, `12h`, `7d`, `2sem`, `1mes`… or combined (`1d12h`)."
+          motivo: "Why. Can have spaces. If omitted: the default reason."
+          "-s": "Type `-s` to ban silently."
+        exemplos:
+          - ["Steve 7d Offensive chat", "Bans Steve for 7 days."]
+          - ["Steve 1d12h -s", "Bans for a day and a half, without announcing."]
+      unban:
+        parametros:
+          jogador: "Who to unban."
+        exemplos:
+          - ["Steve", "Lifts Steve's ban."]
+      banip:
+        parametros:
+          "jogador|ip": ["Whose IP to ban.", "- the name of an online player: bans the IP they're using", "- a typed IP (e.g. `123.45.67.89`)"]
+          motivo: "Why. Can have spaces. If omitted: the default reason."
+          "-s": "Type `-s` to ban silently."
+        exemplos:
+          - ["Steve Fake accounts", "Bans Steve's IP and kicks everyone on that IP."]
+      unbanip:
+        parametros:
+          ip: "The IP to unban (e.g. `123.45.67.89`)."
+        exemplos:
+          - ["123.45.67.89", "Lifts the ban on that IP."]
+      verban:
+        parametros:
+          jogador: "Whose ban to view."
+        exemplos:
+          - ["Steve", "Shows the reason, who banned, when and until when."]
+
+  # ------------------------------------------------------------------ INVENTORY
+  inventario:
+    guia:
+      - "Tools for staff to look at and change players' items, and to clear inventories."
+      - "- `/invsee` and `/endersee` open the player's **real** items: any change takes effect immediately."
+      - "- Players with only `cpessencial.inventario.ver` (or `.ender`) can just **look**. With `.editar` they can change things."
+      - "- Players with `cpessencial.inventario.imune` can only be edited or cleared by someone who is also immune (e.g. admins among themselves)."
+      - "- `/clear` asks for confirmation: repeat the command within 10 seconds (can be turned off in `limpar.pedir-confirmacao`)."
+      - "# Item tools (admins)"
+      - "Item tools for the staff: create items, enchant, rename, change the lore, edit any property of the item in your hand and take items from players. All commands are admin-only (none come in the Player, VIP or Moderator packages)."
+      - "# Creating items"
+      - "- `/item diamond_sword 1` gets an item for you; `/give Steve diamond 64` gives it to another player (`/give todos ...` for everyone online). The amount can go over 64: the item comes in several stacks and what doesn't fit drops on the ground."
+      - "- Besides the item name, the **full Minecraft syntax** with components works, just like the game's `/give`: `/item diamond_sword[enchantments={sharpness:5},unbreakable={}]`. Turn it off with `permitir-componentes` in inventario.yml."
+      - "- Dangerous items (command block, barrier, bedrock...) are listed in `itens-proibidos`; only players with `cpessencial.inventario.itens-proibidos` can give them."
+      - "# Changing the item in your hand"
+      - "- `/enchant sharpness 5`: accepts the Minecraft name (`sharpness`) or the Portuguese alias (`afiacao`, `protecao`, `eficiencia`, `inquebravel`, `fortuna`, `toque-suave`, `remendo`, `saque`...). With no level, it uses the max. Levels above normal, enchantments that don't fit the item or that conflict require `cpessencial.inventario.encantar.inseguro`. Books become enchanted books."
+      - "- `/rename <gradient:gold:yellow>Legendary Sword` and `/lore adicionar <gray>Line 1|<gray>Line 2` (use `|` for several lines). Both accept MiniMessage and `&` colors."
+      - "- `/itemedit` changes everything else: amount, unbreakable, durability, max durability, glint, flags (hide enchantments, attributes...), attributes (damage, health, speed...), color (leather, potions, firework stars), potion effects, head owner, max stack size, rarity, model, glider (elytra), fire resistance, hide the tooltip and enchantability."
+      - "- `/itemedit info` shows everything about the item and has a button that copies the `/item ...` command that recreates the same item, with all its components."
+      - "# Removing"
+      - "- `/tiraritem Steve diamond 10` takes items out of someone's inventory (no amount: all of that item). `/itemedit apagar` deletes the item in your hand and `/itemedit duplicar` makes copies of it."
+    comandos:
+      invsee:
+        parametros:
+          jogador: "Whose inventory to see (must be online)."
+        exemplos:
+          - ["Steve", "Opens Steve's inventory."]
+      endersee:
+        parametros:
+          jogador: "Whose ender chest to see (must be online)."
+        exemplos:
+          - ["Steve", "Opens Steve's ender chest."]
+      enderchest:
+        exemplos:
+          - ["", "Opens your ender chest from anywhere."]
+      limpar:
+        parametros:
+          jogador: "Whose inventory will be cleared. If omitted: yours. Someone else requires `cpessencial.inventario.limpar.outros`."
+        exemplos:
+          - ["", "Clears your inventory (repeat to confirm)."]
+          - ["Steve", "Clears Steve's inventory."]
+      dar:
+        parametros:
+          "jogador|todos": "Who gets the item, or `todos` for every online player. The player gets a notice (option `avisar-quem-recebe`)."
+          item: ["The item:", "- the Minecraft name, e.g. `diamond_sword` or `minecraft:diamond_sword`", "- or the component syntax, e.g. `diamond_sword[enchantments={sharpness:5}]`"]
+          quantidade: "How many. If omitted: 1. Can go over 64 (up to `quantidade-maxima` in inventario.yml, unless you have `cpessencial.inventario.sem-limite`)."
+        exemplos:
+          - ["Steve diamond 64", "Gives Steve 64 diamonds."]
+          - ["todos golden_apple 3", "Gives 3 golden apples to everyone online."]
+          - ["Steve diamond_sword[enchantments={sharpness:5}]", "Gives a Sharpness V sword."]
+      item:
+        parametros:
+          item: ["The item:", "- the Minecraft name, e.g. `diamond_sword`", "- or the component syntax, e.g. `diamond_pickaxe[enchantments={efficiency:5,fortune:3}]`"]
+          quantidade: "How many. If omitted: 1. Can go over 64."
+        exemplos:
+          - ["diamond 64", "Gets 64 diamonds."]
+          - ["elytra[unbreakable={}]", "Gets an unbreakable elytra."]
+      encantar:
+        parametros:
+          "encantamento|remover|lista": ["What to do:", "- an enchantment: the Minecraft name (`sharpness`) or the Portuguese alias (`afiacao`)", "- remover: removes an enchantment (or `todos`)", "- lista: shows the enchantments that fit the item"]
+          nivel: "The enchantment level. If omitted: the normal max. Above the max (up to `nivel-maximo-inseguro`) requires `cpessencial.inventario.encantar.inseguro`."
+        exemplos:
+          - ["sharpness 5", "Sharpness V on the item in your hand."]
+          - ["efficiency 10", "Efficiency X (needs the unsafe permission)."]
+          - ["remover todos", "Removes all enchantments."]
+          - ["lista", "Shows what can go on the item."]
+      renomear:
+        parametros:
+          "nome|limpar": "The new name of the item in your hand (MiniMessage and `&` colors), or `limpar` to go back to the normal name."
+        exemplos:
+          - ["<gradient:gold:yellow>Legendary Sword", "Gradient name."]
+          - ["&cAxe of Chaos", "Red name with an & code."]
+          - ["limpar", "Back to the normal name."]
+      lore:
+        parametros:
+          "adicionar|definir|inserir|remover|limpar": ["What to do with the lore (description) of the item in your hand:", "- adicionar: adds lines at the end (use `|` for several)", "- definir: replaces the text of a line", "- inserir: inserts a new line at a position", "- remover: deletes a line", "- limpar: deletes the whole lore"]
+          linha: "The line number (1 = the first). Used by definir, inserir and remover."
+          texto: "The line text (colors allowed)."
+        exemplos:
+          - ["adicionar <gray>Forged in the Nether|<gray>Legendary", "Adds two lines."]
+          - ["definir 1 <red>Cursed", "Replaces the first line."]
+          - ["remover 2", "Deletes the second line."]
+      editaritem:
+        parametros:
+          propriedade:
+            - "What to change on the item in your hand:"
+            - "- info: shows everything about the item (and copies the command that recreates it)"
+            - "- quantidade: 1 to 99"
+            - "- inquebravel, planar, resistente-fogo, esconder-descricao: `sim` or `nao` (unbreakable, glider, fire resistant, hide tooltip)"
+            - "- brilho: `sim`, `nao` or `padrao` (enchantment glint)"
+            - "- durabilidade: how much is left (or `cheia` = full); durabilidade-maxima: the total (or `padrao`)"
+            - "- flags: `adicionar`/`remover` a flag (encantamentos, atributos, inquebravel, pode-quebrar, pode-colocar, extras, tintura, acabamento, livro), `todas` or `limpar`"
+            - "- atributo: `adicionar <attribute> <value> [operation] [slot]`, `remover <attribute>` or `limpar` (e.g. attack_damage or dano, max_health or vida, armor, movement_speed, scale)"
+            - "- cor: `#RRGGBB` or a name (leather, potions and firework stars)"
+            - "- pocao: `<effect> <seconds> [level]` or `limpar` (potions and tipped arrows)"
+            - "- cabeca: the player who owns the head"
+            - "- empilhar: max stack size (1 to 99, or `padrao`)"
+            - "- raridade: comum, incomum, raro, epico or padrao (the name color)"
+            - "- modelo: the item model (`namespace:id`, for resource packs) or `padrao`"
+            - "- encantabilidade: how good enchanting-table enchantments are (or `padrao`)"
+            - "- duplicar: gives copies of the item (no number: the same amount); apagar: deletes the item"
+          valor: "The new value of the chosen property (see the list next to it)."
+        exemplos:
+          - ["info", "Shows everything about the item."]
+          - ["inquebravel sim", "Makes the item unbreakable."]
+          - ["atributo adicionar attack_damage 10 somar mao", "+10 damage while held in the hand."]
+          - ["atributo adicionar movement_speed 0.2 somar-porcentagem pes", "+20% speed when worn as boots."]
+          - ["flags adicionar atributos", "Hides the attributes in the tooltip."]
+          - ["cor #2EB872", "Dyes the leather armor green."]
+          - ["pocao speed 180 2", "Speed II for 3 minutes."]
+          - ["empilhar 1", "The item no longer stacks."]
+      tiraritem:
+        parametros:
+          jogador: "Who to take from (must be online)."
+          item: "The item (Minecraft name). With the component syntax, only exactly equal items are taken."
+          quantidade: "How many to take. If omitted: all of that item."
+        exemplos:
+          - ["Steve diamond 10", "Takes 10 diamonds from Steve."]
+          - ["Steve tnt", "Takes all of Steve's TNT."]
+
+  # ------------------------------------------------------------------ PLAYTIME
+  playtime:
+    guia:
+      - "Counts how long each player has spent on the server. The first time the plugin sees a player, it imports the time Minecraft itself had already recorded, so nobody starts from zero."
+      - "The data is stored in `dados/playtime.yml` and is saved every few minutes and when the server shuts down."
+    comandos:
+      playtime:
+        parametros:
+          "jogador|top": ["What to show.", "- if omitted: your playtime", "- a player name: their time (online or offline; requires `cpessencial.playtime.ver.outros`)", "- top: the ranking of who has played the most"]
+          "página": "Ranking page (only with `top`)."
+        exemplos:
+          - ["", "Shows your playtime."]
+          - ["Steve", "Shows Steve's playtime."]
+          - ["top 2", "Second page of the ranking."]
+
+  # ------------------------------------------------------------------ ALIASES
+  aliases:
+    guia:
+      - "Create shortcuts for **any command** on the server: from Minecraft, Paper or other plugins. It comes with `/gm` for `/gamemode` (accepts `0`–`3`, `s`, `c`, `a`, `sp`)."
+      - "# Variables in the target command"
+      - "- `{args}`: everything the player types after the shortcut."
+      - "- `{1}`, `{2}`…: only the 1st, 2nd… argument."
+      - "- `{jogador}`: the name of who used it."
+      - "- Without any of them, whatever is typed is added at the end automatically."
+      - "# Conflicts"
+      - "If the shortcut name already exists on the server (for example, another plugin has `/gm`), the shortcut is **disabled** so it doesn't break the other plugin, and a warning shows up in the console. `/aliases forcar <nome>` makes the shortcut replace the existing command."
+      - "Shortcuts created in-game work right away; Tab starts completing their arguments after a restart."
+    comandos:
+      aliases:
+        parametros:
+          "lista|criar|remover|forcar|verificar|info":
+            - "What to do (if omitted: lista):"
+            - "- lista: shows your shortcuts and whether they're active"
+            - "- criar: creates a shortcut (give the name and the target command)"
+            - "- remover: deletes a shortcut"
+            - "- forcar: makes the shortcut replace a command that already exists (`sim`/`nao`)"
+            - "- verificar: tells whether a name is free or who already uses it"
+            - "- info: shows who owns a command and the aliases it already has built in"
+          nome: "The shortcut name, without the `/` (with `info`: the name of the command you want to inspect)."
+          comando: "With `criar`: the target command, without the `/`, with variables if you want. With `forcar`: `sim` or `nao`."
+        exemplos:
+          - ["", "Lists the shortcuts."]
+          - ["criar spawn warp spawn", "/spawn now runs /warp spawn."]
+          - ["criar gmc gamemode creative {args}", "/gmc Steve puts Steve in creative."]
+          - ["verificar gm", "Shows whether /gm is free or who already uses it."]
+          - ["info gamemode", "Shows who owns /gamemode and its aliases."]
+          - ["forcar gm", "/gm replaces the command that already existed."]
+
+  # ------------------------------------------------------------------ TREES
+  arvores:
+    guia:
+      - "Fell the whole tree at once, like the TreeAssist plugin, and let the world replant itself."
+      - "# How to use it"
+      - "- Hold **any axe** and break the **bottom** log of the tree (the one resting on the ground)."
+      - "- All the tree's logs fall, including branches, thick 2x2 trees and Nether trees."
+      - "- The wood goes straight into your inventory (whatever doesn't fit drops at your feet). You can change this in `destino-dos-itens`."
+      - "- After a second, a sapling of the same species is planted where the tree was."
+      - "- Want to break just one block? **Sneak** (Shift)."
+      - "# What is NOT felled"
+      - "- Builds: only logs touching **natural leaves** (leaves placed by players don't count) and resting on the ground fall."
+      - "- Protected areas: each log is broken as if the player broke it themselves, so land protection plugins apply normally."
+      - "- Structures that are too big (more than `limite-de-troncos`)."
+      - "# Protected saplings"
+      - "Saplings planted **by the module** can't be broken (nor the block under them, nor by water, pistons or explosions) by anyone without `cpessencial.arvores.quebrar-mudas`. Once the sapling grows into a tree, the protection ends. Saplings planted by players are never protected. Turn it off with `mudas-protegidas: false`."
+      - "This module has no commands: everything happens when you break the tree. Who can use it: `cpessencial.arvores.usar` (included in the Player package)."
+
+  # ------------------------------------------------------------------ ENTITIES
+  entidades:
+    guia:
+      - "Clean up the world in one go: mobs, items on the ground, xp orbs, arrows, boats and minecarts. It's cpEssencial's `/killall`, with Portuguese keywords."
+      - "# How to use it"
+      - "- `/killall <tipo>` removes everything of that type in the world you are in."
+      - "- Add a number to limit it to a radius around you: `/killall itens 50`."
+      - "- Or the name of another world (`/killall hostis world_nether`), or `todos` for all worlds."
+      - "- From the console, if no place is given, it applies to all worlds."
+      - "# What is protected"
+      - "- Players are **never** removed."
+      - "- **Tamed** mobs (with an owner), **named** mobs (name tag), mobs **on a lead** or with **someone riding** them are left alone. Each protection can be turned off in `proteger`."
+      - "- The types in `tipos-protegidos` (villagers, wandering trader, allay and the Ender Dragon) aren't removed by the categories (`mobs`, `passivos`, `tudo`…), only if you ask for them by name: `/killall villager`."
+      - "- Asking for `domesticados` or `nomeados` removes exactly those (the other protections still apply)."
+      - "# Warning"
+      - "Entities **vanish** without dropping anything, and it can't be undone. Who can use it: `cpessencial.entidades.remover` (admins only by default). Every use is logged in the console (`registrar-no-console`)."
+    comandos:
+      remover:
+        parametros:
+          tipo:
+            - "What to remove:"
+            - "- `mobs`: all mobs (hostile and passive)"
+            - "- `hostis`: only the ones that attack (zombies, creepers, skeletons...)"
+            - "- `passivos`: animals and mobs that don't attack"
+            - "- `domesticados`: mobs with an owner (wolves, cats, horses...)"
+            - "- `nomeados`: mobs with a name tag name"
+            - "- `itens`: items on the ground"
+            - "- `xp`: experience orbs"
+            - "- `flechas`: stuck arrows and tridents"
+            - "- `barcos` / `carrinhos`: boats and minecarts"
+            - "- `tudo`: mobs, items, xp and arrows"
+            - "- the name of a Minecraft mob: `zombie`, `creeper`, `cow`, `villager`..."
+            - "The Essentials English names also work: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
+          "raio|mundo|todos": ["Where to remove.", "- a number: only within a radius of X blocks around you", "- a world name: only there", "- `todos`: in all worlds", "- if omitted: in the world you are in"]
+        exemplos:
+          - ["hostis", "Removes the monsters in your world."]
+          - ["itens 50", "Clears items on the ground within a 50-block radius."]
+          - ["tudo todos", "Removes mobs, items, xp and arrows from all worlds."]
+          - ["zombie world_nether", "Removes only the zombies in the world world_nether."]
+          - ["nomeados", "Removes the mobs that were given a name."]
+
+  # ------------------------------------------------------------------ SPAWN
+  spawn:
+    guia:
+      - "The spawn is the server's meeting point. Besides the usual `/spawn`, you can have a spawn just for **first join** and a spawn for each **permission package** in pacotes.yml."
+      - "# Creating the spawns"
+      - "- `/setspawn` sets the **main** spawn where you are (and also the world spawn, so compasses point to it)."
+      - "- `/setspawn primeira-entrada` sets where players appear when they join the server for the **first time**."
+      - "- `/setspawn vip` sets the spawn of the **vip** package: players with that package go there on `/spawn`. If a player has several packages with a spawn, the **highest** one counts (the last in the pacotes.yml list)."
+      - "- `/spawns` opens a **menu** with all of them: left click goes to the spawn, right click moves it to where you are, Shift + right click deletes it. Spawns not yet set show up so you can set them with one click."
+      - "# What happens automatically"
+      - "- **On join:** first-time players go to the first join spawn (`ao-entrar.novatos-no-spawn`). With `ao-entrar.sempre-no-spawn: true`, everyone who joins goes to the spawn."
+      - "- **On death:** with `ao-renascer: cama-ou-spawn` (default) the player respawns at their bed/anchor if they have one, otherwise at the spawn; `spawn` = always at the spawn; `nada` = Minecraft decides."
+      - "- **Void:** anyone who falls into the void is taken to the spawn without dying (`salvar-do-void`)."
+      - "`/spawn` uses the teleport module's warmup time (`usar-espera`). Spawns are stored in `dados/spawn.yml`."
+    comandos:
+      spawn:
+        parametros:
+          jogador: "Who to send to the spawn. If omitted: you. Sending another player requires `cpessencial.spawn.outros` (and has no warmup)."
+        exemplos:
+          - ["", "Goes to the spawn."]
+          - ["Steve", "Sends Steve to the spawn."]
+      setspawn:
+        parametros:
+          tipo:
+            - "Which spawn to set where you are:"
+            - "- if omitted or `principal`: everyone's spawn"
+            - "- `primeira-entrada`: where first-time players appear"
+            - "- the name of a package from pacotes.yml (e.g. `vip`): the spawn only for players with that package"
+        exemplos:
+          - ["", "Sets the main spawn here."]
+          - ["primeira-entrada", "First-time players will appear here."]
+          - ["vip", "Spawn only for players with the VIP package."]
+      delspawn:
+        parametros:
+          tipo: "The spawn to delete: `principal`, `primeira-entrada` or the name of a permission package."
+        exemplos:
+          - ["vip", "VIPs go back to using the main spawn."]
+      spawns:
+        exemplos:
+          - ["", "Opens the menu with all spawns."]
+
+  # ------------------------------------------------------------------ JAIL
+  cadeia:
+    guia:
+      - "A complete jail: several cells, jailing with a time, reason and announcement, restrictions you choose and menus for staff. It even works with offline players (the jail applies when they join)."
+      - "# Step by step"
+      - "- Go into the cell and create it with `/setjail <nome>`. Create as many as you like (e.g. `cela1`, `solitaria`)."
+      - "- Jail with `/jail <jogador> [cela] [tempo] [motivo]`. Cell and time are optional and can come in any order: `/jail Steve 30m griefing`, `/jail Steve solitaria 1d`. Without a time, they stay jailed until someone releases them. Without a cell, they go to the emptiest one. With `-s`, only staff see the announcement."
+      - "- Release with `/unjail <jogador>` or wait for the time to run out: they go back to where they were (or to the spawn, `ao-soltar`)."
+      - "# Menus"
+      - "- `/jails`: each prisoner's head with cell, reason, who jailed them and how much time is left. Clicking: release, +10 minutes, +1 hour, -10 minutes or go to the cell."
+      - "- `/celas`: each cell with how many prisoners it has. Left click goes to it, right click moves it, Shift + right click deletes it (the prisoners go to another cell)."
+      - "- `/jails <jogador>`: current status and jail **history**, even for players already released."
+      - "# How time is counted"
+      - "With `contar-tempo: online` (default) the sentence only runs while the prisoner is **online**: leaving the server doesn't help. With `sempre`, it runs like a normal clock. The prisoner sees how much is left in the bar above the hotbar and with `/pena`."
+      - "# What a prisoner can't do"
+      - "- Leave the cell: if they walk more than `raio` blocks, they're sent back. Teleports (commands, pearls, portals) are blocked. When they die or rejoin, they go back to the cell."
+      - "- Use commands, except those in `comandos-permitidos` and `/pena`."
+      - "- In `restricoes` you choose whether they can break/place blocks, use doors and chests, deal damage, take damage from players, pick up and drop items (all blocked by default)."
+      - "- Chat: `normal`, `so-presos` (prisoners only talk among themselves and with staff) or `bloqueado`."
+      - "Players with `cpessencial.cadeia.imune` can't be jailed. `tempo-maximo-segundos` limits the time staff can give."
+    comandos:
+      prender:
+        parametros:
+          jogador: "Who to jail (online, or who has joined the server before)."
+          cela: "Cell name (see them with /celas). If omitted: the cell with the fewest prisoners (or `cela-padrao`)."
+          tempo: ["For how long. If omitted: until someone releases them (or `tempo-padrao-segundos`).", "- examples: `30s`, `10m`, `2h`, `1d`, `1d12h`, `2sem`"]
+          motivo: "Why they were jailed (shown to them, in the announcement and in the history)."
+          "-s": "Silent: the announcement goes only to staff (`cpessencial.cadeia.notificar`)."
+        exemplos:
+          - ["Steve 30m griefing", "Jails for 30 minutes in the emptiest cell."]
+          - ["Steve solitaria 1d insulted staff", "Jails in the cell solitaria for 1 day."]
+          - ["Steve", "Jails until someone releases him."]
+          - ["Steve 1h spam -s", "Jails without telling the players."]
+      soltar:
+        parametros:
+          jogador: "Who to release."
+        exemplos:
+          - ["Steve", "Releases Steve."]
+      presos:
+        parametros:
+          jogador: "If omitted: opens the menu with the prisoners. With a name: shows whether they're jailed and their jail history."
+        exemplos:
+          - ["", "Opens the prisoners menu."]
+          - ["Steve", "Steve's status and history."]
+      celas:
+        exemplos:
+          - ["", "Opens the cells menu."]
+      setcela:
+        parametros:
+          nome: "Cell name (up to 24 lowercase letters, numbers, - or _). If it already exists, it's moved."
+        exemplos:
+          - ["cela1", "Creates cela1 where you are."]
+      delcela:
+        parametros:
+          cela: "The cell to delete. Anyone in it goes to another cell."
+        exemplos:
+          - ["cela1", "Deletes cela1."]
+      pena:
+        exemplos:
+          - ["", "Shows how much of your sentence is left, the reason and who jailed you."]
+
+  # ------------------------------------------------------------------ NICK
+  nick:
+    guia:
+      - "With `/nick` a player chooses how they appear in **chat** and in the **TAB list**. The name above their head doesn't change (Minecraft doesn't allow that without extra plugins)."
+      - "# Colors"
+      - "Nicknames accept `&a`, `&#FF8800` and MiniMessage (`<red>`, `<gradient:red:gold>`), but each kind needs a permission: `cpessencial.nick.cores` (colors), `cpessencial.nick.formatacao` (bold, italic...) and `cpessencial.nick.gradiente` (gradient and rainbow). Whatever the player isn't allowed to use is stripped. Click, hover and other tags are never accepted."
+      - "# Rules"
+      - "- Length between `tamanho-minimo` and `tamanho-maximo` letters (colors don't count)."
+      - "- Only the characters in `caracteres-permitidos` (default: letters, numbers and _)."
+      - "- Nothing from `palavras-proibidas` (admin, staff...)."
+      - "- You can't use another player's name or a nickname someone else already uses."
+      - "Players with `cpessencial.nick.livre` ignore these rules (except length). `prefixo-de-apelido` puts a symbol before every nickname (e.g. `~`) so nobody can pretend to be someone else."
+      - "# Finding out who is who"
+      - "`/realname <apelido>` shows the real name (accepts part of the nickname) and `/nicks` opens a menu with online players who are using a nickname."
+    comandos:
+      nick:
+        parametros:
+          "apelido|off": ["The new nickname, or `off` to go back to your normal name.", "- accepts colors according to your permissions: `&aSteve`, `<gradient:red:gold>Steve`"]
+          jogador: "Change another player's nickname (requires `cpessencial.nick.outros`)."
+        exemplos:
+          - ["Pedrinho", "You now appear as Pedrinho."]
+          - ["&6Pedrinho", "Gold nickname (needs cpessencial.nick.cores)."]
+          - ["off", "Goes back to your normal name."]
+          - ["Pedrinho Steve", "Changes Steve's nickname."]
+      nomereal:
+        parametros:
+          apelido: "The nickname (or part of it) to find out who it is."
+        exemplos:
+          - ["Pedrinho", "Shows who is using the nickname Pedrinho."]
+      nicks:
+        exemplos:
+          - ["", "Menu with the nicknames of online players."]
+
+  # ------------------------------------------------------------------ GENERAL
+  geral:
+    guia:
+      - "`config.yml` holds what applies to the whole plugin: the message **prefix**, which **modules** are enabled and the **general messages** (no permission, player not found, correct usage…)."
+      - "# Language"
+      - "All the plugin's messages live in a single file per language: `idiomas/pt_BR.yml` (Portuguese) and `idiomas/en_US.yml` (English) come ready, each one split by module. Choose in `idioma` (e.g. `idioma: en_US`). To create another language, copy `pt_BR.yml` under another name (e.g. `es_ES.yml`) and translate it; the Configurator only offers languages that have every message, and anything missing falls back to Portuguese."
+      - "# Visual identity"
+      - "`identidade-visual` holds the **server name** (used in the prefix with `{servidor}`) and the plugin's **colors**: primary, secondary, normal, soft, highlight, success, error and info. Messages use the roles (`<primaria>`, `<erro>`...), not fixed colors: change a role's color and every message with that role changes together. The easiest way is the Configurator's **Visual identity** page, which has ready-made palettes, prefix templates, a preview and a tool to bulk-replace fixed colors in messages you've already customized."
+      - "The plugin name (cpEssencial) and the copyright always remain in `/cpessencial`."
+      - "- Enabling or disabling a module requires restarting the server."
+      - "- `gerar-documentacao` and `configurador` turn on or off the generation of this page and of CONFIGURADOR.html."
+      - "# /cpessencial"
+      - "`/cpessencial comandos` shows any player the commands they can use, grouped by module (hover to see details). The other options are for admins only (`cpessencial.admin`)."
+    comandos:
+      cpessencial:
+        parametros:
+          "comandos|recarregar|modulos|pacotes|versao":
+            - "What to do (if omitted: shows the version, a description of the plugin and the arguments you can use):"
+            - "- comandos: lists the commands you can use, by module (open to everyone)"
+            - "- recarregar: rereads all configuration files without restarting"
+            - "- modulos: shows which modules are enabled and disabled"
+            - "- pacotes: shows the permission packages from pacotes.yml, the warnings and the ready-to-use LuckPerms command"
+            - "- versao: same as no argument"
+          modulo: "With `comandos`: shows only the commands of one module (e.g. `teleporte`)."
+          pagina: "In chat format, if the list does not fit the open chat (T key; `linhas-do-chat` in config.yml), it comes in pages. E.g. `/cpessencial comandos 2` or `/cpessencial comandos teleporte 2`. You can also click [Next »] in the chat."
+        exemplos:
+          - ["comandos", "Your commands, grouped by module."]
+          - ["comandos warps", "Only the warps commands."]
+          - ["recarregar", "Applies the changes made to the files."]
+          - ["pacotes", "Checks the permission packages."]
+
+  # ------------------------------------------------------------------ TUTORIAL AND HELP
+  tutorial:
+    guia:
+      - "Two ways to welcome newcomers to the server: **help** (`/ajuda`), which players check whenever they want, and the **guided tutorial** (`/tutorial`), a camera tour of the important places."
+      - "# /ajuda"
+      - "You write the help **sections** (rules, first steps, commands, contact…) in `ajuda.secoes` in `tutorial.yml`. Each section has a title, a description and, for the menu, an icon. They're shown in one of these ways (`ajuda.modo`):"
+      - "- **gui**: opens a menu. Each section is an item in a slot (`slot`) with the block/item you choose. On click, the player gets the description in chat and the section title on screen."
+      - "- **texto**: chat only. Choose how to show it (`ajuda.texto.exibicao`): `indice` (clickable list of sections), `tudo` (all at once) or `paginas` (a few at a time, with page buttons)."
+      - "In text mode you control the header, the footer, the format of each section title, a prefix before each line, the line separating sections and the page buttons. Sections with `permissao` only show up for players who have that permission."
+      - "# /tutorial"
+      - "- The player becomes a **camera** (in spectator mode, locked in place): they can't walk, can't use commands (except allowed ones) and can't leave with Shift."
+      - "- The camera goes through the **scenes** in order. In each one it glides in (or hard-cuts), stays still (or rotates) for the configured time and shows a title on screen, an explanation in chat and a sound."
+      - "- At the end, the player goes back to where they were (or to a chosen location) in the game mode they were in. `/skiptutorial` exits right away."
+      - "- If the server goes down mid-tutorial, the player is restored to normal when they join again."
+      - "# Creating the scenes"
+      - "- Go to the spot, look at what the camera should show and use `/tutorial cena adicionar 1` (then 2, 3…). The **number is the scene's order** and stays fixed; the camera sits at your eye level."
+      - "- Edit each scene's title, message and timings in `tutorial.yml` or in CONFIGURADOR.html."
+      - "- `/tutorial cena lista` shows the scenes; `posicionar`, `remover`, `ir` and `mover` adjust a scene by its number. Removing **doesn't change** the other numbers: delete 1 and create 1 again without messing up the order."
+      - "- `/tutorial fim definir` makes the player finish where you are; `/tutorial fim voltar` makes them go back to where they were."
+      - "You can start the tutorial automatically on a player's first join (`iniciar-na-primeira-entrada`) and run commands when it ends, like giving starter items (`comandos-ao-terminar`)."
+    comandos:
+      ajudaservidor:
+        parametros:
+          "secao|pagina": ["What to open (if omitted: the menu, or the index/page 1 in text mode).", "- a section name (e.g. `regras`) or its number in the index: opens that section directly", "- a page number: in text mode with `exibicao: paginas`, goes to that page"]
+        exemplos:
+          - ["", "Opens the help menu (or shows the index in chat)."]
+          - ["regras", "Shows the rules section directly."]
+          - ["2", "Opens section 2 (or page 2, in pages mode)."]
+      tutorial:
+        parametros:
+          "iniciar|pular|cena|fim":
+            - "What to do (if omitted: starts the tutorial for you):"
+            - "- iniciar: starts the tutorial (for you or for another player)"
+            - "- pular: exits the tutorial in progress"
+            - "- cena: creates and adjusts the scenes (requires `cpessencial.tutorial.editar`)"
+            - "- fim: chooses where the player finishes (requires `cpessencial.tutorial.editar`)"
+          "jogador|acao":
+            - "Depends on what came before:"
+            - "- after `iniciar`: the player who will watch the tutorial (requires `cpessencial.tutorial.outros`)"
+            - "- after `cena`: `adicionar` (new scene where you are), `posicionar` (moves a scene to where you are), `remover`, `ir` (takes you to the scene's spot), `mover` (changes a scene's number/order) or `lista`"
+            - "- after `fim`: `definir` (the player finishes where you are) or `voltar` (goes back to where they were)"
+          numero: ["The scene's number (its order). Numbers are fixed: see them in `/tutorial cena lista`.", "- with `adicionar`: the number of the new scene (if omitted: the next free one)", "- with `posicionar`, `remover`, `ir` and `mover`: the scene to change"]
+          novo-numero: "Only with `mover`: the scene's new number (position in the order). It must be free."
+        exemplos:
+          - ["", "Starts the tutorial for you."]
+          - ["iniciar Steve", "Shows the tutorial to Steve."]
+          - ["cena adicionar 1", "Creates scene 1 with the camera at your eyes, looking where you look."]
+          - ["cena posicionar 2", "Moves scene 2 to where you are now."]
+          - ["cena remover 1", "Deletes scene 1; scenes 2 and 3 keep the same numbers."]
+          - ["cena mover 3 5", "Scene 3 becomes scene 5 (moves closer to the end of the tour)."]
+          - ["fim definir", "When it ends, the player comes to where you are."]
+      pulartutorial:
+        exemplos:
+          - ["", "Exits the tutorial right away and goes back to normal."]
+  # ------------------------------------------------------------------ AUTHENTICATION
+  autenticacao:
+    guia:
+      - "Made for **offline-mode** (cracked) servers, where anyone can join with any name. Each player creates a **password** the first time and needs it to join again. In online-mode (premium accounts) it isn't needed: with `desligar-em-modo-online` the module doesn't ask for passwords and warns in the console. The module comes **turned off** (`config.yml > modulos > autenticacao`)."
+      - "# The two modes (`modo`)"
+      - "- **antes-de-entrar** (default): after clicking the server, still on the \"Joining world\" screen, a **Minecraft screen with password fields** shows up. Whoever doesn't get it right never loads the world: they see nothing, nobody sees them and no other plugin is triggered."
+      - "- **no-jogo**: the player joins the world and stays **frozen at the waiting spot** (blind, invisible to others and taking no damage) until they log in. The same screen shows up over the game, and `/register` and `/login` also work in the chat. After logging in, they go back to **where they were when they left** last time (even if the server crashes in between)."
+      - "# The screen"
+      - "The first time, the **sign-up** screen shows up (password, repeat password and an optional e-mail); afterwards, the **login** screen. The texts explain step by step what to do and can be customized (language file, `autenticacao` section). A wrong password shows the screen again with the error; after `tentativas` wrong attempts in a row, or after `tempo-limite-segundos`, the player is disconnected with a clear message. Note: the Minecraft screen **doesn't hide** what is typed (there is no **** field)."
+      - "# Until they log in"
+      - "The player can't talk or read other players' chat, can't use commands (only the login ones), can't move, open inventories, break/place blocks, drop or pick up items, take or deal damage, and mobs ignore them. With `bloquear-nome-em-uso`, nobody can join with the name of someone who is already online and logged in (in offline-mode, that would kick the account owner)."
+      - "# Session"
+      - "With `sessao.ligada`, whoever logged in and comes back **from the same IP** within `sessao.minutos` doesn't need to type the password. `/logout` ends the session right away."
+      - "# Recovering the password by e-mail"
+      - "The player links an e-mail when signing up or with `/email vincular <email>` (with `confirmar-email`, they get a code and confirm it with `/email confirmar <code>`). If they forget the password, they click **Forgot password** on the screen (or use `/recuperarsenha` in no-jogo mode), get a code by e-mail and set a new password. Without e-mail set up, whoever forgets needs an admin: `/contas senha <player> <new>`."
+      - "To turn it on, fill in `email` in `autenticacao.yml` with an e-mail account just for the server and set `ligado: true`. On **Gmail**: turn on 2-step verification, create an **app password** (Google Account → Security → App passwords) and use `host: smtp.gmail.com`, `porta: 587`, `seguranca: starttls`, `usuario` = the Gmail address and `senha` = the 16-letter app password. Other providers: `porta: 465` with `seguranca: ssl` also works. The e-mail texts are in the language file (`email-recuperacao-*` and `email-confirmacao-*`)."
+      - "# For admins"
+      - "`/contas` changes someone's password, deletes the account, lets in whoever is on the login screen, ends sessions, shows information (registration, last login, IP, e-mail and wrong passwords) and lists the accounts of the same IP. `limite-de-contas-por-ip` stops one person from creating dozens of accounts. Passwords are stored scrambled (PBKDF2) in `dados/autenticacao.yml`: not even admins can see anyone's password. With `esconder-senhas-do-console`, the `/login`, `/register`... lines don't show up in the console."
+    comandos:
+      login:
+        parametros:
+          senha: "Your password."
+        exemplos:
+          - ["mypassword123", "Logs in to your account (no-jogo mode, or if you prefer the chat over the screen)."]
+      registrar:
+        parametros:
+          senha: ["The password, twice (the second one checks you typed it right).", "- length between `senha.minimo` and `senha.maximo`, no spaces", "- can't be your name or one of `senha.proibidas`"]
+        exemplos:
+          - ["mypassword123 mypassword123", "Creates your account with that password."]
+      recuperarsenha:
+        parametros:
+          codigo: "The code that arrived in your e-mail (nothing: asks for a new code)."
+          nova-senha: "The new password."
+        exemplos:
+          - ["", "Sends a code to the e-mail linked to your account."]
+          - ["482913 newpassword456", "Changes the password with the code and logs you in."]
+      trocarsenha:
+        parametros:
+          senha-atual: "The password you use today."
+          nova-senha: "The new password (same rules as sign-up)."
+        exemplos:
+          - ["oldpassword newpassword", "Changes your password."]
+      email:
+        parametros:
+          "vincular|confirmar|remover":
+            - "What to do (nothing: shows your account's e-mail):"
+            - "- vincular: links an e-mail to the account (may ask for a confirmation code)"
+            - "- confirmar: confirms the e-mail with the code received"
+            - "- remover: removes the e-mail from the account"
+          "email|codigo": "The e-mail (with vincular) or the code (with confirmar)."
+        exemplos:
+          - ["vincular steve@gmail.com", "Links that e-mail to your account."]
+          - ["confirmar 482913", "Confirms the e-mail with the code."]
+      logout:
+        exemplos:
+          - ["", "Logs out and ends the session: the password will be asked again."]
+      contas:
+        parametros:
+          "senha|apagar|logar|deslogar|info|ip|email|local":
+            - "What to do:"
+            - "- senha: sets a new password for the player (and ends their session)"
+            - "- apagar: deletes the account; the player creates it again"
+            - "- logar: lets in, without a password, a player on the login screen (no-jogo mode)"
+            - "- deslogar: ends the session and disconnects the player"
+            - "- info: registration, last login, IPs, e-mail and wrong passwords"
+            - "- ip: accounts registered or used on the same IP"
+            - "- email: shows, sets or removes the account's e-mail"
+            - "- local: the no-jogo waiting spot becomes where you are"
+          "jogador|ip": "The player (or, with `ip`, an IP address)."
+          valor: "The new password (with `senha`) or the e-mail / `remover` (with `email`)."
+        exemplos:
+          - ["senha Steve newpassword123", "Steve now logs in with newpassword123."]
+          - ["info Steve", "Shows Steve's account data."]
+          - ["ip Steve", "Lists the accounts on Steve's IP."]
+          - ["local", "Players who haven't logged in wait here (no-jogo mode)."]
+  # ------------------------------------------------------------------ KITS
+  kits:
+    guia:
+      - "A **kit** is a set of items the player takes with `/kit <name>` or from the `/kits` menu (left click takes it, right click shows the items). Each kit can have a **wait time** between uses (e.g. `1d`) or be **one-time only**."
+      - "# Creating and editing"
+      - "`/createkit <name>` creates the kit and opens the **editor**: a 6-row menu. Everything in the **top 5 rows** when you save becomes the kit, exactly as it is (enchantments, names, lore, potions, books...). The last row has the buttons:"
+      - "- **Save** stores the kit. Closing the menu also saves."
+      - "- **Icon**: pick up an item with the mouse and click the button to use it as the menu icon."
+      - "- **Info** shows the properties and the commands to change them."
+      - "- **Cancel** closes without saving. The items you put in during this edit go back to you; the kit doesn't change."
+      - "The editor opens with copies of the kit's items: what you take out stays with you, and what you put in leaves your inventory. To change the rest, use `/editkit <kit> <field> <value>` (name, description, icon, wait, one-time, permission, rename) and `/editkit <kit> info` to check."
+      - "# Permissions"
+      - "Each kit has its own permission: `cpessencial.kits.kit.<name>` (the `vip` kit needs `cpessencial.kits.kit.vip`). `cpessencial.kits.kit.*` allows all of them. With `/editkit <kit> permissao <name>` you change it to another one, always starting with `cpessencial.kits.` (e.g. `vip` becomes `cpessencial.kits.vip`), and `permissao nenhuma` makes the kit free for anyone with `cpessencial.kits.usar`."
+      - "Put the kit permissions in the packs of `pacotes.yml` or straight in your permissions plugin."
+      - "# Rules when taking a kit"
+      - "- If the items don't fit, `inventario-cheio` decides: `soltar` (the rest goes to the ground) or `recusar` (nothing is given and the wait doesn't start)."
+      - "- The wait time and one-time use are stored in `dados/kits-usos.yml` and keep counting after a restart. `/editkit <kit> zerar <player>` frees the kit again for someone."
+      - "- `cpessencial.kits.bypass.espera` skips the wait time (one-time use still applies)."
+      - "- `kit-primeira-entrada` gives a kit automatically the first time a player joins."
+    comandos:
+      kit:
+        parametros:
+          kit: "Name of the kit. Without it, opens the kits menu."
+          jogador: "Give the kit to another player (needs `cpessencial.kits.dar`). Doesn't check the wait time nor the kit permission."
+        exemplos:
+          - ["", "Opens the kits menu."]
+          - ["inicial", "Takes the starter kit."]
+          - ["vip Steve", "Gives the vip kit to Steve."]
+      kits:
+        parametros:
+          página: "Menu page, when there are many kits."
+        exemplos:
+          - ["", "Opens the kits menu."]
+      criarkit:
+        parametros:
+          nome: "Name of the kit: lowercase letters, numbers, - and _ (up to 32). It also becomes the permission `cpessencial.kits.kit.<name>`."
+        exemplos:
+          - ["vip", "Creates the vip kit and opens the editor for you to put the items in."]
+      editarkit:
+        parametros:
+          kit: "The kit to edit."
+          "itens|nome|descricao|icone|espera|uso-unico|permissao|renomear|info|zerar":
+            - "What to change (without it: opens the item editor):"
+            - "- itens: opens the item editor"
+            - "- nome: displayed name, with colors (`<gold>VIP Kit`)"
+            - "- descricao: menu text; separate the lines with `|` (or `limpar`)"
+            - "- icone: menu item (`mao` = the item in your hand, or a name like `diamond`)"
+            - "- espera: time between uses (`30m`, `12h`, `1d`, `0` = no wait)"
+            - "- uso-unico: `sim` = each player takes it only once"
+            - "- permissao: `padrao`, `nenhuma` or a name (always with the `cpessencial.kits.` prefix)"
+            - "- renomear: changes the kit name (whoever already took it keeps the wait counting)"
+            - "- info: shows the kit properties"
+            - "- zerar: frees the kit again for a player"
+          valor: "The new value of the field."
+        exemplos:
+          - ["vip", "Opens the item editor of the vip kit."]
+          - ["vip nome <gold><bold>VIP Kit", "Changes the displayed name."]
+          - ["vip espera 1d", "The kit can be taken once a day."]
+          - ["vip permissao nenhuma", "Anyone with cpessencial.kits.usar can take the kit."]
+          - ["inicial zerar Steve", "Steve can take the starter kit again."]
+      delkit:
+        parametros:
+          kit: "The kit to delete."
+        exemplos:
+          - ["vip", "Deletes the vip kit."]
+
+# ═══════════════════════════════════════════════════════════════════
+#   MESSAGE VARIABLES ("Variables" page and configurator)
+#   variaveis.<nome>                         -> general explanation
+#   variaveis-por-modulo.<modulo>.<nome>     -> when the meaning changes in that module
+# ═══════════════════════════════════════════════════════════════════
+variaveis:
+  prefixo: "The plugin prefix (config.yml > prefixo), already with the server name and the visual identity colors."
+  servidor: "The server name (config.yml > identidade-visual > nome-do-servidor)."
+  jogador: "Name of the player in the message (who used the command, the target, or who joined/left, depending on the message)."
+  nome: "Name of the thing the message is about (home, warp, cell, alias, package...)."
+  quantidade: "A number: how many items, players, commands... were counted or affected."
+  mundo: "World name (e.g. world, world_nether)."
+  x: "X coordinate (east/west)."
+  y: "Y coordinate (height)."
+  z: "Z coordinate (north/south)."
+  local: "Full position: world and coordinates (e.g. world 120, 64, -30)."
+  motivo: "Reason given in the command (or the default reason, if nobody wrote one)."
+  autor: "Who performed the action (the staff member's name or the console's name)."
+  duracao: "For how long (e.g. 2h 30m), or the \"no end\" text."
+  tempo: "An already formatted time (e.g. 1d 2h 3m)."
+  restante: "How much time is still left (e.g. 25m 10s)."
+  segundos: "A number of seconds."
+  data: "A date and time (the format is set in formato-data)."
+  desde: "Date and time when it started."
+  expira: "Date and time when it ends."
+  valor: "What the player typed that wasn't accepted."
+  tipo: "The type chosen in the command."
+  comando: "A command name (without the /)."
+  comandos: "A number or list of commands."
+  uso: "The correct way to use the command, already colored (required and optional parts in different colors)."
+  descricao: "The description of the command or item."
+  apelidos: "The command's other names."
+  permissao: "The required permission."
+  pacote: "The smallest permission package (pacotes.yml) that already unlocks the command."
+  modulo: "Module name."
+  modulos: "How many modules appear in the list."
+  categoria: "Name of the module's category (Player, World, Moderation, Server), already colored."
+  ajuda: "The command that shows only that module's commands (e.g. /teleporte ?)."
+  argumento: "An argument of /cpessencial (comandos, recarregar...)."
+  id: "The internal identifier (the name used in the files)."
+  total: "The total."
+  herda: "The permission packages included in this one."
+  padrao: "Who gets the package without you granting it (everyone, OPs or no one)."
+  lp: "The ready-to-use LuckPerms command to grant the package."
+  aviso: "The text of an error warning in the file."
+  maximo: "The maximum allowed value."
+  minimo: "The minimum allowed value."
+  max: "The maximum."
+  min: "The minimum."
+  limite: "The allowed limit."
+  raio: "The radius in blocks."
+  lugar: "Where the action happened (\"within a 50-block radius\", \"in world\"...)."
+  detalhes: "Details of the action (e.g. how many of each type)."
+  pagina: "Current page number."
+  paginas: "Total number of pages."
+  online: "How many players are online."
+  args: "Everything the player typed after the command."
+  item: "Item name."
+  ip: "IP address (part of it is hidden)."
+
+variaveis-por-modulo:
+  geral:
+    nome: "Display name of the permission package."
+    id: "The name of the module or package in the files (e.g. teleporte, vip)."
+    total: "How many permissions the package unlocks in total."
+    servidor: "The server name, or the group in your permissions plugin that receives the package (in /cpessencial pacotes)."
+    valor: "What was typed that isn't a valid number or time."
+    comandos: "How many commands the module has."
+  teleporte:
+    nome: "Home name."
+    casas: "List of home names."
+    alvo: "Player the other one was taken to."
+  warps:
+    nome: "Warp name."
+    warp: "The warp's display name (with colors)."
+    exibicao: "The warp's display name (with colors)."
+    warps: "Number or list of warps."
+    criador: "Who created the warp."
+    icone: "Item used as the icon in the menu."
+    privada: "Whether the warp is private (yes/no)."
+    portais: "How many portals lead to this warp."
+    campo: "What was changed in the warp (name, icon, description...)."
+    tipo: "Portal type (nether or agua)."
+    bloco: "The block that's in the wrong place in the portal frame."
+    permitidos: "The blocks accepted in the portal frame."
+    largura: "Width of the portal frame."
+    altura: "Height of the portal frame."
+    valor: "What was typed that wasn't accepted."
+  cadeia:
+    nome: "Name typed for the cell."
+    cela: "Cell name."
+    modo: "How time is counted (online only or always)."
+    evento: "What happened (jailed, served, released by...)."
+  tempo:
+    periodo: "Period name (dia, noite, meiodia...)."
+    hora: "The clock time (e.g. 18:30)."
+    valor: "What was typed that isn't a valid time or weather."
+  aliases:
+    nome: "Name of the alias (the shortcut)."
+    destino: "The command the alias runs."
+    donos: "Plugin(s) that already have a command with that name."
+    principal: "The main name of the command this one is an alias of."
+    nomes: "List of names."
+    estado: "Whether the alias is on, off or in conflict."
+    detalhe: "Explanation of the alias's state."
+    alias: "Extra text when the name is an alias of another command."
+  entrada-saida:
+    tipo: "Which message: join, quit or first join."
+    estado: "Whether the message is on or off."
+    texto: "The message text."
+  entidades:
+    tipo: "What was removed (hostile mobs, items on the ground...)."
+    valor: "The typed type that doesn't exist."
+  spawn:
+    tipo: "Which spawn: main, first join, or a package's."
+    valor: "The typed spawn type that doesn't exist."
+  nick:
+    nome: "Another player's real name."
+    nick: "The nickname, already with colors."
+    apelido: "The nickname searched for."
+    resultado: "\"nickname → real name\" for each player found."
+  tutorial:
+    nome: "Name of the /ajuda section."
+    secao: "Name of the /ajuda section."
+    titulo: "Scene title."
+    numero: "Scene number (its order)."
+    cenas: "How many scenes exist."
+    de: "Old scene number."
+    para: "New scene number."
+    transicao: "How the camera arrives at the scene (glide or cut)."
+  playtime:
+    status: "Whether the player is online or offline."
+    posicao: "Position in the ranking."
+  reparar:
+    item: "Name of the repaired item."
+  inventario:
+    comando: "Command used to open the inventory."
+  autenticacao:
+    minimo: "Minimum password length (senha.minimo)."
+    maximo: "Maximum password length (senha.maximo)."
+    restantes: "How many password attempts are left before disconnecting."
+    tentativas: "How many wrong passwords in a row disconnect (tentativas)."
+    limite: "How many accounts can be created on the same IP."
+    email: "The account's e-mail (on screens and in the chat it shows partly hidden, e.g. s***@g***.com)."
+    codigo: "The 6-digit code sent by e-mail."
+    minutos: "For how many minutes the e-mail code is valid."
+    registrado: "Date and time the account was created."
+    ultimo-login: "Date and time of the last login."
+    ip: "IP address of the last login (or the IP searched)."
+    ip-registro: "IP address the account was created from."
+    falhas: "Wrong passwords since the last correct login."
+    contas: "Number or list of accounts on the same IP."
+    estado: "Whether the player is offline, logged in or on the login screen."
+  kits:
+    kit: "Pretty name of the kit (with colors)."
+    tempo: "How long until the kit can be taken again (e.g. 5h 30m)."
+    itens: "How many items the kit has."

@@ -1,0 +1,7 @@
+{
+  "java.project.sourcePaths": ["src/main/java"],
+  "java.project.outputPath": ".build/classes",
+  "java.project.referencedLibraries": [".build/libs/**/*.jar"],
+  "files.encoding": "utf8",
+  "java.compile.nullAnalysis.mode": "disabled"
+}

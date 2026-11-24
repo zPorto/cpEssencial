@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: INVENTÁRIO  (/invsee, /endersee, /ec, /limpar + ferramentas de itens para admins)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /invsee e /endersee abrem o inventário real do jogador (alterações são na hora).
+#   Quem tem só cpessencial.inventario.ver apenas OLHA; com .editar pode mexer.
+#   Jogadores com cpessencial.inventario.imune só podem ser editados/limpos por outro imune.
+#
+#   Ferramentas de itens (admins): criar, modificar e remover itens.
+#     /dar <jogador|todos> <item> [qtd]   /item <item> [qtd]   (aceitam a sintaxe com componentes do Minecraft)
+#     /encantar   /renomear   /lore   /editaritem <propriedade> [valor]   /tiraritem <jogador> <item> [qtd]
+
+comandos:
+  # Ajuda do módulo: /inventario ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [inventario]
+  invsee: [invsee, verinv]
+  endersee: [endersee, verender]
+  enderchest: [enderchest, ec, bau]
+  limpar: [limpar, clear, ci]
+  dar: [dar, give]
+  item: [item, i]
+  encantar: [encantar, enchant]
+  renomear: [renomear, rename]
+  lore: [lore]
+  editaritem: [editaritem, itemedit, ie]
+  tiraritem: [tiraritem, removeritem]
+
+configuracoes:
+  limpar:
+    pedir-confirmacao: true      # exige repetir o comando para evitar acidentes
+    segundos-para-confirmar: 10
+    manter-armadura: false
+
+  # Ferramentas de itens para admins (/dar, /item, /encantar, /editaritem...).
+  itens:
+    # Maior quantidade que /dar, /item e /editaritem duplicar entregam de uma vez (2304 = 36 montes de 64).
+    # Quem tem cpessencial.inventario.sem-limite ignora.
+    quantidade-maxima: 2304
+
+    # Itens que não podem ser dados com /dar e /item (nome do Minecraft, sem "minecraft:").
+    # Quem tem cpessencial.inventario.itens-proibidos ignora a lista.
+    itens-proibidos:
+      - bedrock
+      - barrier
+      - command_block
+      - chain_command_block
+      - repeating_command_block
+      - command_block_minecart
+      - structure_block
+      - structure_void
+      - jigsaw
+      - debug_stick
+
+    # Aceita a sintaxe completa do Minecraft com componentes, ex.: /item diamond_sword[enchantments={sharpness:5}]
+    permitir-componentes: true
+
+    # Avisa o jogador que recebeu um item pelo /dar (mensagem "item-recebido").
+    avisar-quem-recebe: true
+
+    # Se o inventário encher, o que sobrar cai no chão perto do jogador (false = o que sobrar é descartado).
+    soltar-no-chao-se-cheio: true
+
+    # Nível máximo do /encantar para quem tem cpessencial.inventario.encantar.inseguro (de 1 a 255).
+    # Sem essa permissão, o limite é o nível máximo normal de cada encantamento.
+    nivel-maximo-inseguro: 255
+
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "inventario:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

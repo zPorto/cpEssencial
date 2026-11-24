@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: TEMPO E CLIMA  (/dia, /noite, /tempo, /sol, /chuva ...)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Exemplos:
+#     /dia                    -> dia no mundo onde você está
+#     /noite todos            -> noite em todos os mundos
+#     /tempo 18:30            -> horário do relógio (HH:MM)
+#     /tempo meiodia world    -> período configurado abaixo, em um mundo específico
+#     /tempo congelar         -> para o ciclo do dia (descongelar volta ao normal)
+#     /sol 1h                 -> céu limpo por 1 hora
+#     /chuva                  -> chuva (duração natural do Minecraft)
+#     /clima tempestade 10m   -> tempestade por 10 minutos
+
+comandos:
+  # Ajuda do módulo: /tempo ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [tempo]
+  dia: [dia, day]
+  noite: [noite, night]
+  tempo: [tempo, horario]
+  sol: [sol, sun]
+  chuva: [chuva, rain]
+  tempestade: [tempestade, storm]
+  clima: [clima, weather]
+
+configuracoes:
+  # Sem informar o mundo: "mundo-atual" (onde o jogador está) ou "todos".
+  aplicar-em: mundo-atual
+
+  # Períodos aceitos por /tempo <período>. Adicione os que quiser (valor em ticks: 0 = 06:00).
+  periodos:
+    amanhecer: 23000
+    dia: 1000
+    meiodia: 6000
+    tarde: 9000
+    entardecer: 12000
+    noite: 13000
+    meianoite: 18000
+
+  clima:
+    # Duração padrão quando não informada (em segundos). 0 = duração natural do Minecraft.
+    duracao-padrao-segundos: 0
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "tempo:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

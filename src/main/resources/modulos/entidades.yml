@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: ENTIDADES  (/remover — o /killall do cpEssencial)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /remover <tipo> [raio|mundo|todos]
+#
+#   Tipos:
+#     mobs          todos os mobs (hostis e passivos)          (all)
+#     hostis        só os que atacam: zumbis, creepers...       (hostile, monsters)
+#     passivos      animais e mobs que não atacam               (animals, passive)
+#     domesticados  lobos, gatos, cavalos... que têm dono       (tamed)
+#     nomeados      mobs que receberam nome (etiqueta)          (named)
+#     itens         itens caídos no chão                        (drops, items)
+#     xp            orbes de experiência
+#     flechas       flechas e tridentes cravados                (arrows)
+#     barcos        barcos (inclusive com baú)                  (boats)
+#     carrinhos     carrinhos de mina                           (minecarts)
+#     tudo          mobs + itens + xp + flechas
+#     ou o nome de um tipo do Minecraft: zombie, creeper, cow, villager...
+#
+#   Onde (opcional):
+#     sem informar  -> o mundo onde você está (pelo console: todos os mundos)
+#     um número     -> só num raio de X blocos ao seu redor (ex.: /remover itens 50)
+#     nome do mundo -> outro mundo (ex.: /remover hostis world_nether)
+#     todos         -> todos os mundos
+#
+#   As entidades são REMOVIDAS (somem sem deixar drops). Jogadores nunca são removidos.
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /entidades ?
+  ajuda: [entidades]
+  remover: [remover, killall, eliminar]
+
+configuracoes:
+  # O que fica protegido mesmo quando o tipo pedido os incluiria (ex.: /remover mobs).
+  proteger:
+    # Mobs que têm dono (lobos, gatos, cavalos...). Ainda saem com /remover domesticados.
+    domesticados: true
+    # Mobs com nome dado por etiqueta. Ainda saem com /remover nomeados.
+    com-nome: true
+    # Mobs presos numa corda (laço).
+    presos-na-corda: true
+    # Mobs ou veículos com um jogador montado.
+    com-alguem-montado: true
+
+  # Tipos que as categorias (mobs, passivos, tudo...) nunca removem.
+  # Eles só saem se você pedir pelo nome, ex.: /remover villager
+  tipos-protegidos:
+    - villager
+    - wandering_trader
+    - allay
+    - ender_dragon
+
+  # Maior raio aceito (em blocos). 0 = sem limite.
+  raio-maximo: 500
+
+  # Escreve no console quem removeu o quê (bom para saber quem limpou o mundo).
+  registrar-no-console: true
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "entidades:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

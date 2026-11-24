@@ -1,0 +1,183 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: TUTORIAL E AJUDA  (/ajuda, /tutorial, /pulartutorial)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /ajuda     -> a ajuda do servidor: um MENU (cada item é uma seção; clicar manda a explicação no
+#                 chat e um título na tela) ou só TEXTO no chat, com as seções formatadas.
+#   /tutorial  -> um passeio guiado: o jogador vira uma câmera que passa pelos pontos (cenas) que você
+#                 configurar, com título e explicação em cada cena. Depois volta para onde estava
+#                 (ou vai para um local escolhido).
+#   /pulartutorial -> sai do tutorial.
+#
+#   Criar as cenas do tutorial (permissão cpessencial.tutorial.editar):
+#     1. Vá até o lugar e olhe para onde a câmera deve olhar.
+#     2. /tutorial cena adicionar <numero>   (o número é a ORDEM da cena: 1, 2, 3... e fica fixo)
+#     3. Edite o título e a mensagem de cada cena aqui ou no CONFIGURADOR.html.
+#     /tutorial cena lista | posicionar <n> | remover <n> | ir <n> | mover <n> <novo-n>
+#     Remover uma cena NÃO muda o número das outras: apague a 1 e crie a 1 de novo sem mexer na ordem.
+#     A câmera fica na altura dos seus olhos, olhando para onde você olha ao criar a cena.
+#     /tutorial fim definir   -> ao terminar, o jogador vai para onde você está agora
+#     /tutorial fim voltar    -> ao terminar, o jogador volta para onde estava
+
+comandos:
+  # A /ajuda do servidor (menu ou texto com as seções configuradas abaixo).
+  # Não confundir com a lista de comandos de cada módulo, que é /<modulo> ? (ex.: /tutorial ?).
+  ajudaservidor: [ajuda]
+  tutorial: [tutorial]
+  pulartutorial: [pulartutorial, skiptutorial]
+
+configuracoes:
+
+  # ---------------------------------------------------------------- /ajuda
+  ajuda:
+    # gui = abre um menu com um item por seção. texto = escreve no chat (veja "texto" abaixo).
+    modo: gui
+
+    # As seções da ajuda (valem para os dois modos). Crie quantas quiser; a ordem aqui é a ordem mostrada.
+    #   titulo:     nome da seção (no menu, no chat e no título da tela)
+    #   subtitulo:  texto menor do título na tela (modo menu)
+    #   resumo:     uma linha que aparece no índice (modo texto)
+    #   descricao:  o que é enviado no chat ao abrir a seção (uma linha por item)
+    #   permissao:  vazio = todos veem; senão, só quem tem a permissão vê a seção
+    #   icone:      como a seção aparece no menu: slot (0 = primeiro espaço), item, nome (vazio = o título),
+    #               lore (linhas embaixo do nome) e brilho (true = item brilhando)
+    #   som:        som tocado ao abrir a seção ("" = nenhum)
+    #   Variáveis nos textos: {jogador} e {online}.
+    secoes:
+      regras:
+        titulo: "<erro><bold>Regras"
+        subtitulo: "<normal>Leia antes de jogar"
+        resumo: "<normal>O que pode e o que não pode no servidor"
+        descricao:
+          - "<normal>1. Respeite todos os jogadores."
+          - "<normal>2. Sem hacks, mods de vantagem ou bugs."
+          - "<normal>3. Não destrua construções dos outros."
+          - "<normal>4. Nada de spam ou propaganda no chat."
+        permissao: ""
+        icone:
+          slot: 10
+          item: BOOK
+          nome: ""
+          lore:
+            - "<normal>O que pode e o que não pode"
+            - ""
+            - "<secundaria>▶ Clique para ler"
+          brilho: false
+        som: "ui.button.click"
+      comecar:
+        titulo: "<sucesso><bold>Primeiros passos"
+        subtitulo: "<normal>Como começar a jogar"
+        resumo: "<normal>Dicas para quem acabou de chegar"
+        descricao:
+          - "<normal>Bem-vindo(a), <destaque>{jogador}</destaque>!"
+          - "<normal>Use <secundaria>/warps</secundaria> para ver os destinos do servidor."
+          - "<normal>Use <secundaria>/tutorial</secundaria> para um passeio guiado."
+          - "<normal>Use <secundaria>/cpessencial comandos</secundaria> para ver seus comandos."
+        permissao: ""
+        icone:
+          slot: 12
+          item: OAK_SAPLING
+          nome: ""
+          lore:
+            - "<normal>Dicas para quem acabou de chegar"
+            - ""
+            - "<secundaria>▶ Clique para ler"
+          brilho: true
+        som: "ui.button.click"
+      comandos:
+        titulo: "<info><bold>Comandos úteis"
+        subtitulo: "<normal>O básico para o dia a dia"
+        resumo: "<normal>Os comandos mais usados"
+        descricao:
+          - "<secundaria>/tpa \\<jogador></secundaria> <normal>- pedir para ir até um amigo"
+          - "<secundaria>/warp</secundaria> <normal>- abrir o menu de warps"
+          - "<secundaria>/voltar</secundaria> <normal>- voltar ao local anterior"
+          - "<secundaria>/playtime</secundaria> <normal>- ver seu tempo de jogo"
+        permissao: ""
+        icone:
+          slot: 14
+          item: COMPASS
+          nome: ""
+          lore:
+            - "<normal>Os comandos mais usados"
+            - ""
+            - "<secundaria>▶ Clique para ler"
+          brilho: false
+        som: "ui.button.click"
+      contato:
+        titulo: "<light_purple><bold>Contato e Discord"
+        subtitulo: "<normal>Fale com a equipe"
+        resumo: "<normal>Como falar com a staff"
+        descricao:
+          - "<normal>Discord: <destaque><click:open_url:'https://discord.gg/seuservidor'><underlined>discord.gg/seuservidor</underlined></click>"
+          - "<normal>Problemas? Chame um moderador no chat."
+        permissao: ""
+        icone:
+          slot: 16
+          item: WRITABLE_BOOK
+          nome: ""
+          lore:
+            - "<normal>Como falar com a staff"
+            - ""
+            - "<secundaria>▶ Clique para ler"
+          brilho: false
+        som: "ui.button.click"
+
+    # Opções do MENU (modo gui).
+    gui:
+      # título do menu: em idiomas/<idioma>.yml > opcoes.tutorial.ajuda.gui.titulo
+      linhas: 3                          # altura do menu: 1 a 6 linhas de 9 espaços
+      preenchimento: GRAY_STAINED_GLASS_PANE   # item dos espaços vazios (NENHUM = deixa vazio)
+      fechar-ao-clicar: true             # fecha o menu ao clicar numa seção
+      titulo-na-tela: true               # mostra o título da seção na tela ao clicar
+
+    # Opções do modo TEXTO (e de como as seções aparecem no chat nos dois modos).
+    texto:
+      # Como o /ajuda sem nada aparece:
+      #   indice  = lista as seções (clicáveis); o jogador abre uma com /ajuda <seção> ou /ajuda <número>
+      #   tudo    = escreve todas as seções de uma vez
+      #   paginas = escreve algumas seções por vez, com botões de página (/ajuda 2, /ajuda 3...)
+      exibicao: indice
+      secoes-por-pagina: 2
+
+      # Cabeçalho, rodapé, linha do índice, título da seção, navegação e botões de página:
+      # em idiomas/<idioma>.yml > opcoes.tutorial.ajuda.texto (copie para cá para mudar só neste servidor).
+      # Colocado antes de cada linha da descrição (ex.: "  " para recuar, "<dark_gray>│ " para uma barra).
+      prefixo-linha: "  "
+      # Linha entre uma seção e outra ("" = nenhuma).
+      separador: "<suave><strikethrough>                              </strikethrough>"
+
+
+  # ---------------------------------------------------------------- /tutorial
+  tutorial:
+    permitir-pular: true
+    # Texto na barra acima da hotbar em cada cena: em idiomas/<idioma>.yml > opcoes.tutorial.tutorial.dica-pular
+    # Ao terminar: voltar = volta para onde estava; local = vai para o local-final (use /tutorial fim definir).
+    ao-terminar: voltar
+    local-final: {}
+    # Movimento da câmera começa e termina devagar (mais bonito). false = velocidade constante.
+    suavizar-movimento: true
+    # Durante o tutorial o jogador só pode usar os comandos desta lista.
+    bloquear-comandos: true
+    comandos-permitidos: [pulartutorial, skiptutorial, tutorial]
+    # Começar o tutorial sozinho na primeira vez que o jogador entra no servidor.
+    iniciar-na-primeira-entrada: false
+    atraso-primeira-entrada-segundos: 3
+    # Comandos executados pelo console quando o tutorial termina (ou é pulado). {jogador} = o jogador.
+    # Ex.: ["give {jogador} bread 16"]
+    comandos-ao-terminar: []
+
+    # As cenas, na ordem dos números (1, 2, 3... pode pular números). Crie com /tutorial cena adicionar <numero>
+    # (guarda a posição dos seus olhos e para onde você está olhando).
+    #   transicao:          deslizar (a câmera viaja desde a cena anterior) ou corte (troca na hora)
+    #   segundos-transicao: quanto tempo a câmera leva viajando até esta cena
+    #   segundos-na-cena:   quanto tempo a câmera fica mostrando a cena
+    #   girar-graus:        quanto a câmera gira para o lado enquanto mostra (0 = parada; 45 = um pouco)
+    #   titulo/subtitulo:   texto grande na tela ao chegar
+    #   mensagem:           explicação enviada no chat (uma linha por item)
+    #   som:                som ao chegar na cena ("" = nenhum)
+    #   Variáveis: {jogador} {cena} {cenas}
+    cenas: {}
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "tutorial:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

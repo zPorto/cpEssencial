@@ -1,0 +1,1788 @@
+# ═══════════════════════════════════════════════════════════════════
+#   cpEssencial — MENSAGENS EM PORTUGUÊS (BRASIL)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Todas as mensagens do plugin, separadas por módulo. Para traduzir: copie este arquivo
+#   (ex.: es_ES.yml), traduza os textos e escolha o idioma em config.yml > idioma.
+#   Chaves que faltarem num idioma usam o texto em português.
+#
+#   Cores da identidade visual (definidas em config.yml > identidade-visual):
+#     <primaria> <secundaria> <normal> <suave> <destaque> <sucesso> <erro> <info>
+#   Também valem as cores comuns (<red>, <#FF8800>, &a...). Variáveis: {jogador}, {quantidade}...
+#   (a lista de variáveis de cada mensagem está no DOCUMENTACAO.html, página "Variáveis").
+#   Deixe uma mensagem como "" para não enviá-la.
+# ═══════════════════════════════════════════════════════════════════
+
+idioma:
+  nome: "Português (Brasil)"
+  autor: "zPorto"
+
+# ────────────────────────────────────────────────────────────────────
+#   GERAL (mensagens usadas por todos os módulos e pelo /cpessencial)
+# ────────────────────────────────────────────────────────────────────
+geral:
+  # Quando o jogador tenta usar um comando ou ação sem ter a permissão. Vale para todos os módulos.
+  sem-permissao: "{prefixo}<erro>Você não tem permissão para isso."
+  # Quando um comando pede um jogador (ex.: /tpa Steve) e ele não está online.
+  jogador-nao-encontrado: "{prefixo}<erro>Jogador <destaque>{jogador}</destaque> não está online."
+  # Quando o jogador repete um comando antes do tempo de recarga (cooldowns de cada módulo) acabar.
+  em-cooldown: "{prefixo}<erro>Aguarde <destaque>{tempo}</destaque> para usar isso novamente."
+
+# ────────────────────────────────────────────────────────────────────
+#   TELEPORTE (/tp, /tpa, /voltar, casas)
+# ────────────────────────────────────────────────────────────────────
+teleporte:
+  # Contagem antes de teleportar (/tpa aceito, /voltar, /casa, /warp, /spawn). Só aparece se houver tempo de espera.
+  aguarde-teleporte: "{prefixo}<normal>Teleportando em <secundaria>{segundos}s</secundaria>... não se mova!"
+  # Quando o jogador se mexe durante a contagem e o teleporte é cancelado.
+  teleporte-cancelado-movimento: "{prefixo}<erro>Teleporte cancelado porque você se moveu."
+  # Quando o jogador leva dano durante a contagem e o teleporte é cancelado.
+  teleporte-cancelado-dano: "{prefixo}<erro>Teleporte cancelado porque você levou dano."
+  # /tpa ou /tpahere: aparece para quem ENVIOU o pedido.
+  tpa-enviado: "{prefixo}<normal>Pedido enviado para <secundaria>{jogador}</secundaria>. Expira em {segundos}s. <suave>(<click:run_command:/tpacancelar><hover:show_text:'Clique para cancelar'><erro>cancelar</erro></hover></click>)"
+  # /tpa Steve: aparece para o Steve (quem RECEBEU), com os botões de aceitar e recusar.
+  tpa-recebido:
+    - "{prefixo}<secundaria>{jogador}</secundaria> <normal>quer se teleportar <destaque>até você</destaque>."
+    - "  <click:run_command:'/tpaceitar {jogador}'><hover:show_text:'<sucesso>Clique para aceitar'><sucesso><bold>[ACEITAR]</bold></sucesso></hover></click>  <click:run_command:'/tpnegar {jogador}'><hover:show_text:'<erro>Clique para recusar'><erro><bold>[RECUSAR]</bold></erro></hover></click>  <suave>expira em {segundos}s"
+  # /tpahere Steve: aparece para o Steve, que foi chamado para ir até quem pediu.
+  tpahere-recebido:
+    - "{prefixo}<secundaria>{jogador}</secundaria> <normal>quer que <destaque>você vá até ele(a)</destaque>."
+    - "  <click:run_command:'/tpaceitar {jogador}'><hover:show_text:'<sucesso>Clique para aceitar'><sucesso><bold>[ACEITAR]</bold></sucesso></hover></click>  <click:run_command:'/tpnegar {jogador}'><hover:show_text:'<erro>Clique para recusar'><erro><bold>[RECUSAR]</bold></erro></hover></click>  <suave>expira em {segundos}s"
+  # Quando o pedido é aceito: aparece para quem enviou.
+  tpa-aceito: "{prefixo}<sucesso>{jogador} aceitou seu pedido de teleporte."
+  # Quando o pedido é recusado (/tpnegar): aparece para quem enviou.
+  tpa-negado: "{prefixo}<erro>{jogador} recusou seu pedido de teleporte."
+  # Quando ninguém responde o pedido a tempo: aparece para quem enviou.
+  tpa-expirou: "{prefixo}<normal>Seu pedido de teleporte para <secundaria>{jogador}</secundaria> expirou."
+  # /voltar: quando o jogador volta para onde estava (ou para onde morreu).
+  voltar: "{prefixo}<normal>Você voltou para o local anterior."
+  # /sethome: quando o jogador cria uma casa.
+  casa-definida: "{prefixo}<normal>Casa <secundaria>{nome}</secundaria> criada aqui! <suave>({quantidade}/{limite})</suave> Use <destaque>/casa {nome}</destaque> para voltar."
+  # /casa: quando o jogador chega em uma casa dele.
+  casa-teleportado: "{prefixo}<normal>Bem-vindo(a) à casa <secundaria>{nome}</secundaria>!"
+  # /sethome: quando o jogador já tem o máximo de casas permitido.
+  casa-limite: "{prefixo}<erro>Você chegou ao limite de <destaque>{limite}</destaque> casa(s). Apague uma com <destaque>/delhome</destaque> ou mude uma de lugar com <destaque>/sethome <nome></destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   TEMPO E CLIMA
+# ────────────────────────────────────────────────────────────────────
+tempo:
+  # /dia, /noite, /tempo: aparece para quem mudou o horário.
+  tempo-definido: "{prefixo}<normal>Horário definido para <secundaria>{periodo}</secundaria> <suave>({hora})</suave> em <secundaria>{mundo}</secundaria>."
+  # /sol (ou /clima sol): aparece para quem mudou o clima.
+  clima-sol: "{prefixo}<normal>Céu limpo ☀ em <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+  # /chuva (ou /clima chuva): aparece para quem mudou o clima.
+  clima-chuva: "{prefixo}<normal>Começou a chover 🌧 em <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+  # /tempestade (ou /clima tempestade): aparece para quem mudou o clima.
+  clima-tempestade: "{prefixo}<normal>Uma tempestade ⚡ começou em <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+
+# ────────────────────────────────────────────────────────────────────
+#   CURA
+# ────────────────────────────────────────────────────────────────────
+cura:
+  # /curar: aparece para quem foi curado.
+  curado: "{prefixo}<sucesso>Você foi curado! ❤"
+  # /curar Steve: aparece para o Steve, dizendo quem o curou.
+  curado-por: "{prefixo}<sucesso>Você foi curado por <destaque>{jogador}</destaque>! ❤"
+  # /alimentar: aparece para quem teve a fome enchida.
+  alimentado: "{prefixo}<sucesso>Sua fome foi saciada! 🍖"
+  # /alimentar Steve: aparece para o Steve, dizendo quem o alimentou.
+  alimentado-por: "{prefixo}<sucesso>Você foi alimentado por <destaque>{jogador}</destaque>! 🍖"
+
+# ────────────────────────────────────────────────────────────────────
+#   REPARAR
+# ────────────────────────────────────────────────────────────────────
+reparar:
+  # /reparar: quando o item da mão é reparado.
+  reparado: "{prefixo}<sucesso>Seu item <destaque>{item}</destaque> foi reparado! 🔧"
+  # /reparar todos: quando os itens do inventário são reparados.
+  reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(ns) reparado(s)! 🔧"
+
+# ────────────────────────────────────────────────────────────────────
+#   WARPS
+# ────────────────────────────────────────────────────────────────────
+warps:
+  # /warp: quando o jogador chega numa warp (pelo comando, menu ou portal).
+  warp-teleportado: "{prefixo}<normal>Você foi para {warp}<normal>."
+  # Quando o jogador tenta ir para uma warp privada sem permissão.
+  warp-sem-acesso: "{prefixo}<erro>Você não tem acesso à warp {warp}<erro>."
+
+# ────────────────────────────────────────────────────────────────────
+#   PUNIÇÕES
+# ────────────────────────────────────────────────────────────────────
+punicoes:
+  # /kick: aviso no chat de que alguém foi expulso (quem vê: opção "anunciar").
+  anuncio-kick: "{prefixo}<erro><destaque>{jogador}</destaque> foi expulso por <destaque>{autor}</destaque>. <normal>Motivo: {motivo}"
+  # /ban: aviso no chat de que alguém foi banido para sempre.
+  anuncio-ban: "{prefixo}<erro><destaque>{jogador}</destaque> foi banido por <destaque>{autor}</destaque>. <normal>Motivo: {motivo}"
+  # /tempban: aviso no chat de que alguém foi banido por um tempo.
+  anuncio-tempban: "{prefixo}<erro><destaque>{jogador}</destaque> foi banido por <destaque>{duracao}</destaque> por <destaque>{autor}</destaque>. <normal>Motivo: {motivo}"
+  # /unban: aviso no chat de que alguém foi desbanido.
+  anuncio-unban: "{prefixo}<sucesso><destaque>{jogador}</destaque> foi desbanido por <destaque>{autor}</destaque>."
+  # /banip: aviso no chat de que um IP foi banido.
+  anuncio-banip: "{prefixo}<erro>O IP de <destaque>{jogador}</destaque> foi banido por <destaque>{autor}</destaque>. <normal>Motivo: {motivo}"
+  # /unbanip: aviso no chat de que um IP foi desbanido.
+  anuncio-unbanip: "{prefixo}<sucesso>O IP <destaque>{ip}</destaque> foi desbanido por <destaque>{autor}</destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   CADEIA
+# ────────────────────────────────────────────────────────────────────
+cadeia:
+  # /prender: aparece para o jogador que foi preso.
+  cadeia-voce-foi-preso:
+    - "{prefixo}<erro><bold>Você foi preso!</bold>"
+    - "<normal>   Cela: <destaque>{cela}</destaque>  ·  Motivo: <destaque>{motivo}</destaque>  ·  Por: <destaque>{autor}</destaque>"
+    - "<normal>   Tempo: <secundaria>{restante}</secundaria>  ·  Use <destaque>/pena</destaque> para ver quanto falta."
+  # /soltar: aparece para o jogador que foi solto.
+  cadeia-voce-foi-solto: "{prefixo}<sucesso>Você foi solto por <destaque>{autor}</destaque>. Comporte-se!"
+  # Quando o tempo da pena acaba: aparece para o jogador que foi solto.
+  cadeia-pena-cumprida: "{prefixo}<sucesso>Você cumpriu a sua pena e está livre!"
+  # Na barra acima da hotbar do preso, o tempo todo, mostrando quanto falta.
+  cadeia-barra: "<erro>⛓ Preso</erro> <suave>·</suave> <normal>falta <secundaria>{restante}</secundaria>"
+  # /prender: aviso no chat de que alguém foi preso (quem vê: opção "anunciar").
+  cadeia-anuncio-preso: "{prefixo}<erro><secundaria>{jogador}</secundaria> foi preso por <destaque>{autor}</destaque> <suave>({duracao})</suave><normal>: {motivo}"
+  # /soltar: aviso no chat de que alguém foi solto.
+  cadeia-anuncio-solto: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi solto por <destaque>{autor}</destaque>."
+  # Aviso no chat de que alguém cumpriu a pena e foi solto.
+  cadeia-anuncio-cumpriu: "{prefixo}<normal><secundaria>{jogador}</secundaria> cumpriu a pena e foi solto."
+  # Quando o preso tenta usar um comando que não está liberado.
+  cadeia-bloqueado-comando: "{prefixo}<erro>Você está preso e não pode usar esse comando. <normal>(/pena mostra quanto falta)"
+
+# ────────────────────────────────────────────────────────────────────
+#   INVENTÁRIO
+# ────────────────────────────────────────────────────────────────────
+inventario:
+  # /limpar: quando o jogador limpa o próprio inventário.
+  limpou: "{prefixo}<sucesso>Seu inventário foi limpo. <suave>({quantidade} itens)"
+  # /limpar Steve: aparece para o Steve, dizendo quem limpou o inventário dele.
+  limpo-por: "{prefixo}<secundaria>Seu inventário foi limpo por <destaque>{jogador}</destaque>."
+  # /dar Steve diamond 5: aparece para o Steve (quem RECEBEU), dizendo o item e quem deu.
+  # (só se inventario.yml > itens.avisar-quem-recebe for true)
+  item-recebido: "{prefixo}<sucesso>Você recebeu <destaque>{quantidade}x {item}</destaque> de <destaque>{autor}</destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   PLAYTIME
+# ────────────────────────────────────────────────────────────────────
+playtime:
+  # /playtime: o tempo de jogo do próprio jogador.
+  playtime-seu: "{prefixo}<normal>Seu tempo de jogo: <secundaria>{tempo}"
+  # /playtime Steve: o tempo de jogo de outro jogador.
+  playtime-outro: "{prefixo}<normal>Tempo de jogo de <secundaria>{jogador}</secundaria> {status}<normal>: <secundaria>{tempo}"
+
+# ────────────────────────────────────────────────────────────────────
+#   ÁRVORES
+# ────────────────────────────────────────────────────────────────────
+arvores:
+  # Quando o jogador derruba uma árvore inteira com o machado.
+  arvore-derrubada: ""
+
+# ────────────────────────────────────────────────────────────────────
+#   SPAWN
+# ────────────────────────────────────────────────────────────────────
+spawn:
+  # /spawn: quando o jogador chega no spawn.
+  spawn-chegou: "{prefixo}<normal>Você está no <secundaria>spawn</secundaria>."
+  # /spawn: título na tela ao chegar (linha 1 = título, linha 2 = subtítulo; "" = sem título).
+  spawn-titulo:
+    - "<primaria><bold>Spawn"
+    - "<normal>Bem-vindo(a) de volta!"
+  # Quando o jogador cai no void e é salvo no spawn.
+  spawn-void: "{prefixo}<normal>Você caiu no void e foi salvo no <secundaria>spawn</secundaria>."
+
+# ────────────────────────────────────────────────────────────────────
+#   NICK
+# ────────────────────────────────────────────────────────────────────
+nick:
+  # /nick: quando o jogador muda o próprio apelido.
+  nick-definido: "{prefixo}<normal>Agora você aparece como {nick}<normal>."
+  # /nick off: quando o jogador volta ao nome normal.
+  nick-removido: "{prefixo}<normal>Você voltou ao seu nome normal."
+
+# ────────────────────────────────────────────────────────────────────
+#   TUTORIAL E AJUDA
+# ────────────────────────────────────────────────────────────────────
+tutorial:
+  # /tutorial: quando o passeio guiado começa.
+  tutorial-iniciado: "{prefixo}<primaria>Começando o tutorial <normal>({cenas} cenas)</normal>. Aproveite o passeio!"
+  # Quando o jogador termina o tutorial.
+  tutorial-concluido: "{prefixo}<sucesso>Tutorial concluído! Bom jogo!"
+
+# ────────────────────────────────────────────────────────────────────
+#   AUTENTICAÇÃO (/login, /registrar, telas de senha)
+# ────────────────────────────────────────────────────────────────────
+autenticacao:
+  # Título da tela de registro: aparece para quem entra pela primeira vez (antes de entrar no mundo, ou dentro dele no modo no-jogo).
+  tela-registro-titulo: "<primaria><bold>Bem-vindo(a) ao {servidor}!"
+  # Instruções da tela de registro (acima dos campos de senha). {segundos} = tempo que falta, {minimo}/{maximo} = tamanho da senha.
+  tela-registro-texto:
+    - "<normal>Olá, <secundaria>{jogador}</secundaria>! Este nome ainda não tem conta aqui."
+    - ""
+    - "<destaque>Crie uma senha</destaque> <normal>para proteger o seu nome: sem ela, ninguém mais consegue entrar como você."
+    - ""
+    - "<suave>1.</suave> <normal>Digite a senha nos dois campos ({minimo} a {maximo} caracteres, sem espaços)."
+    - "<suave>2.</suave> <normal>Se quiser, informe um e-mail para recuperar a senha caso esqueça."
+    - "<suave>3.</suave> <normal>Clique em <sucesso>Criar conta</sucesso>."
+    - ""
+    - "<erro>Não use a mesma senha de outros sites.</erro> <suave>Guarde a senha: você vai precisar dela sempre que entrar."
+  # Título da tela de login: aparece para quem já tem conta, toda vez que entra no servidor.
+  tela-login-titulo: "<primaria><bold>Bem-vindo(a) de volta!"
+  # Instruções da tela de login (acima do campo de senha).
+  tela-login-texto:
+    - "<normal>Olá, <secundaria>{jogador}</secundaria>! Digite a sua senha para entrar."
+    - ""
+    - "<suave>Esqueceu a senha? Use o botão <destaque>Esqueci a senha</destaque> (se tiver um e-mail vinculado) ou fale com a equipe."
+  # Título da tela de recuperação: aparece depois de clicar em "Esqueci a senha".
+  tela-recuperar-titulo: "<primaria><bold>Recuperar senha"
+  # Instruções da tela de recuperação. {email} = o e-mail da conta (parcialmente escondido).
+  tela-recuperar-texto:
+    - "<normal>Enviamos um código para <destaque>{email}</destaque>."
+    - ""
+    - "<suave>1.</suave> <normal>Abra o e-mail (veja também a caixa de spam)."
+    - "<suave>2.</suave> <normal>Digite o código e a senha nova duas vezes."
+    - "<suave>3.</suave> <normal>Clique em <sucesso>Trocar senha</sucesso>."
+  # Modo no-jogo: título na tela de quem ainda não tem conta (linha 1 = título, linha 2 = subtítulo).
+  titulo-espera-registro:
+    - "<primaria>Crie a sua conta"
+    - "<normal>Use <destaque>/registrar <senha> <senha>"
+  # Modo no-jogo: título na tela de quem já tem conta e precisa entrar (linha 1 = título, linha 2 = subtítulo).
+  titulo-espera-login:
+    - "<primaria>Entre na sua conta"
+    - "<normal>Use <destaque>/login <senha>"
+  # Modo no-jogo: lembrete no chat para quem ainda não criou a conta (repete a cada lembrete-segundos).
+  lembrete-registro: "{prefixo}<normal>Crie a sua conta: <destaque>/registrar <senha> <senha></destaque> <suave>({segundos}s)"
+  # Modo no-jogo: lembrete no chat para quem já tem conta e ainda não entrou.
+  lembrete-login: "{prefixo}<normal>Entre na sua conta: <destaque>/login <senha></destaque> <suave>({segundos}s)"
+  # Depois de criar a conta (pela tela ou /registrar): aparece para o jogador.
+  registrado: "{prefixo}<sucesso>Conta criada! Bem-vindo(a), <destaque>{jogador}</destaque>. Lembre-se da sua senha."
+  # Depois de entrar na conta (pela tela ou /login): aparece para o jogador.
+  logado: "{prefixo}<sucesso>Bem-vindo(a) de volta, <destaque>{jogador}</destaque>!"
+  # Ao voltar do mesmo IP dentro do tempo da sessão (não precisou digitar a senha).
+  sessao-restaurada: "{prefixo}<sucesso>Sessão restaurada. Bem-vindo(a) de volta, <destaque>{jogador}</destaque>!"
+  # Depois de trocar a senha pelo código do e-mail (recuperação).
+  senha-recuperada: "{prefixo}<sucesso>Senha trocada! Você já entrou na sua conta."
+  # Tela de desconexão de quem não entrou na conta a tempo (tempo-limite-segundos).
+  kick-tempo-esgotado:
+    - "<erro><bold>Tempo esgotado"
+    - ""
+    - "<normal>Você tinha <destaque>{segundos}s</destaque> para entrar na conta."
+    - "<normal>Conecte de novo e digite a sua senha."
+  # Tela de desconexão de quem errou a senha muitas vezes seguidas (tentativas).
+  kick-tentativas:
+    - "<erro><bold>Muitas tentativas erradas"
+    - ""
+    - "<normal>Você errou a senha <destaque>{tentativas}</destaque> vezes."
+    - "<normal>Esqueceu? Use \"Esqueci a senha\" na tela de login ou fale com a equipe."
+  # Assunto do e-mail com o código de recuperação de senha (texto simples, sem cores). {servidor} {jogador} {codigo} {minutos}
+  email-recuperacao-assunto: "{servidor}: código para recuperar a senha"
+  # Corpo do e-mail de recuperação de senha (texto simples, sem cores).
+  email-recuperacao-corpo:
+    - "Olá, {jogador}!"
+    - ""
+    - "Alguém pediu para recuperar a senha da sua conta no {servidor}."
+    - "Seu código é: {codigo}"
+    - ""
+    - "Ele vale por {minutos} minutos. Se não foi você, ignore este e-mail: a sua senha continua a mesma."
+  # Assunto do e-mail para confirmar o e-mail vinculado à conta (texto simples).
+  email-confirmacao-assunto: "{servidor}: confirme o seu e-mail"
+  # Corpo do e-mail de confirmação (texto simples). O jogador usa /email confirmar <codigo>.
+  email-confirmacao-corpo:
+    - "Olá, {jogador}!"
+    - ""
+    - "Para vincular este e-mail à sua conta no {servidor}, use no jogo:"
+    - "/email confirmar {codigo}"
+    - ""
+    - "O código vale por {minutos} minutos. Se não foi você, ignore este e-mail."
+
+# ────────────────────────────────────────────────────────────────────
+#   KITS (/kit, /kits)
+# ────────────────────────────────────────────────────────────────────
+kits:
+  # /kit <kit> ou clique no menu /kits: aparece para quem recebeu o kit (também quando um admin dá o kit ou no kit da primeira entrada).
+  kit-recebido: "{prefixo}<sucesso>Você recebeu o kit {kit}<sucesso>!"
+  # /kit <kit>: quando o jogador tenta pegar o kit antes do tempo de espera acabar.
+  kit-em-espera: "{prefixo}<erro>Você poderá pegar o kit {kit}<erro> de novo em <destaque>{tempo}</destaque>."
+  # /kit <kit>: quando o kit é de uso único e o jogador já pegou uma vez.
+  kit-ja-usado: "{prefixo}<erro>Você já pegou o kit {kit}<erro>. Ele só pode ser pego uma vez."
+
+# ════════════════════════════════════════════════════════════════════
+#   NOMES DOS MÓDULOS E DAS CATEGORIAS (listas de comandos, menus e ajuda)
+# ════════════════════════════════════════════════════════════════════
+modulos:
+  nucleo: "Geral"
+  teleporte: "Teleporte"
+  tempo: "Tempo e Clima"
+  cura: "Cura e Fome"
+  reparar: "Reparar"
+  entrada-saida: "Entrada e Saída"
+  warps: "Warps"
+  punicoes: "Punições"
+  cadeia: "Cadeia"
+  inventario: "Inventário"
+  playtime: "Tempo de Jogo"
+  aliases: "Aliases"
+  arvores: "Árvores"
+  entidades: "Entidades"
+  spawn: "Spawn"
+  nick: "Nick"
+  tutorial: "Tutorial e Ajuda"
+  autenticacao: "Autenticação"
+  kits: "Kits"
+
+categorias:
+  jogador:
+    nome: "Jogador"
+    descricao: "Comandos para você mesmo: teleporte e casas, kits, cura, reparo, inventário e itens, tempo de jogo e apelido."
+  mundo:
+    nome: "Mundo"
+    descricao: "Mexem no mundo: horário e clima, warps, árvores e entidades."
+  moderacao:
+    nome: "Moderação"
+    descricao: "Ferramentas da equipe para punir, prender e manter a ordem."
+  servidor:
+    nome: "Servidor"
+    descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada/saída, atalhos e o próprio plugin."
+
+# ════════════════════════════════════════════════════════════════════
+#   VISÃO NATIVA (menu do /cpessencial comandos e linhas fixas do /cpessencial)
+#   Traduza à vontade, mas estes textos não são para personalizar: o nome do plugin,
+#   o autor e o "© 2026 zPorto." continuam fixos.
+# ════════════════════════════════════════════════════════════════════
+nativo:
+  versao: "versão"
+  feito-por: "feito por"
+  feito-por-maiusculo: "Feito por"
+  direitos: "Todos os direitos reservados."
+  menu-titulo: "<dark_gray>Seus comandos <gray>({total})"
+  categoria-rodape: "<dark_gray>Módulos desta categoria →"
+  ajuda-nome: "<#34C77B>Como usar"
+  ajuda-lore: "<gray>Os módulos estão separados por categoria.\n<gray>Clique num módulo para ver no chat\n<gray>os comandos que <white>você</white> pode usar nele."
+  modulo-categoria: "<gray>Categoria: {c}"
+  modulo-um-comando: "<gray>1 comando"
+  modulo-comandos: "<gray>{n} comandos"
+  modulo-mais: "<dark_gray>  e mais {n}…"
+  modulo-clique: "<#3FC8D0>▶ Clique para ver os comandos no chat"
+  # Aviso no console quando o plugin liga. {modulos} {comandos} {idioma} {ms} {n} {docs} {configurador}
+  banner-ok: "<green>✔ carregado sem erros"
+  banner-problemas: "<yellow>⚠ carregado com {n} problema(s) — veja as mensagens acima"
+  banner-resumo: "<gray>{modulos} módulos ligados · {comandos} comandos · idioma {idioma} · {ms} ms"
+  banner-desligado: "<dark_gray>(desligado no config.yml)"
+  # Só na primeira vez (plugin recém-instalado)
+  banner-primeira-vez:
+    - "<yellow><bold>Primeira vez por aqui? Antes de abrir o servidor:"
+    - " <#3FC8D0>1.</#3FC8D0> <white>Leia a documentação:</white> {docs}"
+    - " <#3FC8D0>2.</#3FC8D0> <white>Faça a configuração inicial no configurador:</white>"
+    - "    {configurador}"
+    - "    <gray>(nome do servidor, cores, idioma e pacotes de permissões)"
+    - " <gray>Abra os dois arquivos no navegador (Edge ou Chrome)."
+  # Da segunda vez em diante
+  banner-depois:
+    - "<gray>Dúvidas? Veja a documentação: {docs}"
+    - "<gray>Quer um visual mais agradável? Personalize no configurador: {configurador}"
+
+# ════════════════════════════════════════════════════════════════════
+#   COMANDOS: descrição, forma de usar e cada parte, por módulo
+#   descricao: o que o comando faz (aparece nas listas e no "uso correto")
+#   uso:       os argumentos. <obrigatório> [opcional] e | separa opções.
+#              Palavras que o jogador digita (todos, cama, off, top, pular, cena...) devem
+#              continuar iguais: são elas que o comando entende. Traduza só os nomes, como <jogador>.
+#   partes:    as formas de usar mostradas nas listas, na mesma ordem
+#   usos:      a forma certa de um subcomando, mostrada quando ele é digitado errado
+# ════════════════════════════════════════════════════════════════════
+comandos:
+  nucleo:
+    cpessencial:
+      descricao: Mostra a versão do plugin e os argumentos que você pode usar
+      uso: '[comandos|recarregar|modulos|pacotes|versao] [modulo] [pagina]'
+      partes:
+      - uso: ''
+        descricao: Mostra a versão do plugin e os argumentos que você pode usar
+      - uso: comandos [modulo] [pagina]
+        descricao: Lista os comandos que você pode usar
+      - uso: recarregar
+        descricao: Recarrega as configurações do plugin
+      - uso: <modulos|pacotes>
+        descricao: Mostra os módulos ou os pacotes de permissões
+  teleporte:
+    tp:
+      descricao: Teleporta até um jogador (ou um jogador até outro)
+      uso: <jogador> [alvo]
+      partes:
+      - uso: <jogador>
+        descricao: Teleporta você até um jogador
+      - uso: <jogador> <alvo>
+        descricao: Teleporta um jogador até outro
+    tphere:
+      descricao: Puxa um jogador até você
+      uso: <jogador>
+    tpall:
+      descricao: Puxa todos os jogadores até você
+      uso: ''
+    tppos:
+      descricao: Teleporta para coordenadas
+      uso: <x> <y> <z> [mundo]
+    tpa:
+      descricao: Pede para se teleportar até um jogador
+      uso: <jogador>
+    tpahere:
+      descricao: Pede para um jogador se teleportar até você
+      uso: <jogador>
+    tpaceitar:
+      descricao: Aceita um pedido de teleporte
+      uso: '[jogador]'
+    tpnegar:
+      descricao: Recusa um pedido de teleporte
+      uso: '[jogador]'
+    tpacancelar:
+      descricao: Cancela seus pedidos de teleporte
+      uso: ''
+    tptoggle:
+      descricao: Bloqueia/desbloqueia pedidos de TPA
+      uso: ''
+    voltar:
+      descricao: Volta para o local anterior
+      uso: ''
+    casa:
+      descricao: 'Vai para uma das suas casas (sem nome: abre o menu)'
+      uso: '[casa]'
+      partes:
+      - uso: '[casa|cama]'
+        descricao: 'Vai para uma das suas casas (sem nome: abre o menu)'
+      - uso: <jogador:casa>
+        descricao: Vai para a casa de outro jogador
+    casas:
+      descricao: Abre o menu com as suas casas
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre o menu com as suas casas
+      - uso: <jogador>
+        descricao: Abre o menu de casas de outro jogador
+    sethome:
+      descricao: Cria (ou muda de lugar) uma casa onde você está
+      uso: '[nome]'
+    delhome:
+      descricao: Apaga uma das suas casas
+      uso: <casa>
+    ajuda:
+      descricao: Lista os comandos do módulo Teleporte
+      uso: '[?]'
+  tempo:
+    dia:
+      descricao: Muda para o dia
+      uso: '[mundo|todos]'
+    noite:
+      descricao: Muda para a noite
+      uso: '[mundo|todos]'
+    tempo:
+      descricao: Define o horário do mundo
+      uso: <período|HH:MM|ticks|congelar|descongelar> [mundo|todos]
+      partes:
+      - uso: <período|HH:MM|ticks> [mundo|todos]
+        descricao: Define o horário do mundo
+      - uso: <congelar|descongelar> [mundo|todos]
+        descricao: Para ou volta a passagem do tempo
+    sol:
+      descricao: Deixa o céu limpo
+      uso: '[duração] [mundo|todos]'
+    chuva:
+      descricao: Faz chover
+      uso: '[duração] [mundo|todos]'
+    tempestade:
+      descricao: Faz uma tempestade com raios
+      uso: '[duração] [mundo|todos]'
+    clima:
+      descricao: Define o clima do mundo
+      uso: <sol|chuva|tempestade> [duração] [mundo|todos]
+    ajuda:
+      descricao: Lista os comandos do módulo Tempo e Clima
+      uso: '[?]'
+  cura:
+    curar:
+      descricao: Recupera vida, fome e remove efeitos ruins
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Recupera sua vida, fome e remove efeitos ruins
+      - uso: <jogador>
+        descricao: Cura outro jogador
+    alimentar:
+      descricao: Enche a barra de fome
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Enche a sua barra de fome
+      - uso: <jogador>
+        descricao: Enche a fome de outro jogador
+    ajuda:
+      descricao: Lista os comandos do módulo Cura e Fome
+      uso: '[?]'
+  reparar:
+    reparar:
+      descricao: Repara o item da mão (ou todos)
+      uso: '[todos]'
+      partes:
+      - uso: ''
+        descricao: Repara o item da sua mão
+      - uso: todos
+        descricao: Repara todos os itens do inventário
+    ajuda:
+      descricao: Lista os comandos do módulo Reparar
+      uso: '[?]'
+  entrada-saida:
+    entradasaida:
+      descricao: Configura as mensagens de entrada e saída
+      uso: <ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada] [texto]
+      usos:
+        definir <entrada|saida|primeira-entrada> <texto>: definir <entrada|saida|primeira-entrada> <texto>
+        ligar <entrada|saida|primeira-entrada>: ligar <entrada|saida|primeira-entrada>
+        desligar <entrada|saida|primeira-entrada>: desligar <entrada|saida|primeira-entrada>
+    ajuda:
+      descricao: Lista os comandos do módulo Entrada e Saída
+      uso: '[?]'
+  warps:
+    warp:
+      descricao: Vai para uma warp (sem nome abre o menu)
+      uso: '[warp] [jogador]'
+      partes:
+      - uso: '[warp]'
+        descricao: Vai para uma warp (sem nome abre o menu)
+      - uso: <warp> <jogador>
+        descricao: Manda outro jogador para uma warp
+    warps:
+      descricao: Abre o menu de warps
+      uso: '[página]'
+    setwarp:
+      descricao: Cria uma warp no seu local
+      uso: <nome>
+    delwarp:
+      descricao: Apaga uma warp (e os portais dela)
+      uso: <warp>
+    editwarp:
+      descricao: Personaliza uma warp
+      uso: <warp> <nome|icone|descricao|local|privada|renomear|info> [valor]
+      usos:
+        <warp> nome <texto>: <warp> nome <texto>
+        <warp> descricao <texto|limpar>: <warp> descricao <texto|limpar>
+        <warp> privada <sim|nao>: <warp> privada <sim|nao>
+        <warp> renomear <novo-nome>: <warp> renomear <novo-nome>
+    portalwarp:
+      descricao: Recebe o item que transforma uma moldura em portal para uma warp ou um comando de teleporte
+      uso: <warp|comando> <destino> [nether|agua] [jogador]
+      usos:
+        comando <comando> [nether|agua] [jogador]: comando <comando> [nether|agua] [jogador]
+        warp <warp> [nether|agua] [jogador]: warp <warp> [nether|agua] [jogador]
+    delportal:
+      descricao: Remove o portal que você está olhando (ou todos de uma warp ou de um comando)
+      uso: '[warp|comando] [destino]'
+      usos:
+        comando <destino>: comando <destino>
+    ajuda:
+      descricao: Lista os comandos do módulo Warps
+      uso: '[?]'
+  punicoes:
+    kick:
+      descricao: Expulsa um jogador
+      uso: <jogador> [motivo] [-s]
+    ban:
+      descricao: Bane um jogador permanentemente
+      uso: <jogador> [motivo] [-s]
+    tempban:
+      descricao: 'Bane um jogador por um tempo (ex: 1d, 12h, 30m)'
+      uso: <jogador> <tempo> [motivo] [-s]
+    unban:
+      descricao: Remove o banimento de um jogador
+      uso: <jogador>
+    banip:
+      descricao: Bane o IP de um jogador
+      uso: <jogador|ip> [motivo] [-s]
+    unbanip:
+      descricao: Remove o banimento de um IP
+      uso: <ip>
+    verban:
+      descricao: Mostra as informações de banimento de um jogador
+      uso: <jogador>
+    ajuda:
+      descricao: Lista os comandos do módulo Punições
+      uso: '[?]'
+  inventario:
+    invsee:
+      descricao: Vê (e edita) o inventário de um jogador
+      uso: <jogador>
+    endersee:
+      descricao: Vê (e edita) o baú do fim de um jogador
+      uso: <jogador>
+    enderchest:
+      descricao: Abre o seu baú do fim
+      uso: ''
+    limpar:
+      descricao: Limpa o inventário
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Limpa o seu inventário
+      - uso: <jogador>
+        descricao: Limpa o inventário de outro jogador
+    ajuda:
+      descricao: Lista os comandos do módulo Inventário
+      uso: '[?]'
+    dar:
+      descricao: Dá um item a um jogador (ou a todos)
+      uso: <jogador|todos> <item> [quantidade]
+    item:
+      descricao: Pega um item para você
+      uso: <item> [quantidade]
+    encantar:
+      descricao: Encanta o item da mão
+      uso: <encantamento|remover|lista> [nivel]
+      partes:
+      - uso: <encantamento> [nivel]
+        descricao: 'Encanta o item da mão (sem nível: o máximo)'
+      - uso: remover <encantamento|todos>
+        descricao: Tira um encantamento (ou todos) do item da mão
+      - uso: lista
+        descricao: Mostra os encantamentos que servem no item da mão
+      usos:
+        "remover <encantamento|todos>": "remover <encantamento|todos>"
+    renomear:
+      descricao: Muda o nome do item da mão (aceita cores)
+      uso: <nome|limpar>
+    lore:
+      descricao: Edita a descrição (lore) do item da mão
+      uso: <adicionar|definir|inserir|remover|limpar> [linha] [texto]
+      partes:
+      - uso: adicionar <texto>
+        descricao: Adiciona linhas no fim (use | para várias)
+      - uso: definir <linha> <texto>
+        descricao: Troca o texto de uma linha
+      - uso: inserir <linha> <texto>
+        descricao: Insere uma linha nessa posição
+      - uso: remover <linha>
+        descricao: Apaga uma linha
+      - uso: limpar
+        descricao: Apaga toda a lore
+      usos:
+        "adicionar <texto>": "adicionar <texto>"
+        "definir <linha> <texto>": "definir <linha> <texto>"
+        "inserir <linha> <texto>": "inserir <linha> <texto>"
+        "remover <linha>": "remover <linha>"
+    editaritem:
+      descricao: Edita qualquer propriedade do item da mão
+      uso: <propriedade> [valor]
+      usos:
+        "quantidade <1-99>": "quantidade <1-99>"
+        "inquebravel <sim|nao>": "inquebravel <sim|nao>"
+        "planar <sim|nao>": "planar <sim|nao>"
+        "resistente-fogo <sim|nao>": "resistente-fogo <sim|nao>"
+        "esconder-descricao <sim|nao>": "esconder-descricao <sim|nao>"
+        "brilho <sim|nao>": "brilho <sim|nao>"
+        "durabilidade <restante|cheia>": "durabilidade <restante|cheia>"
+        "durabilidade-maxima <numero|padrao>": "durabilidade-maxima <numero|padrao>"
+        "empilhar <1-99|padrao>": "empilhar <1-99|padrao>"
+        "encantabilidade <numero|padrao>": "encantabilidade <numero|padrao>"
+        "raridade <comum|incomum|raro|epico|padrao>": "raridade <comum|incomum|raro|epico|padrao>"
+        "modelo <namespace:id|padrao>": "modelo <namespace:id|padrao>"
+        "cabeca <jogador>": "cabeca <jogador>"
+        "flags <adicionar|remover|todas|limpar> [flag]": "flags <adicionar|remover|todas|limpar> [flag]"
+        "flags adicionar <flag>": "flags adicionar <flag>"
+        "flags remover <flag>": "flags remover <flag>"
+        "atributo <adicionar|remover|limpar> [atributo] [valor] [operacao] [slot]": "atributo <adicionar|remover|limpar> [atributo] [valor] [operacao] [slot]"
+        "atributo remover <atributo>": "atributo remover <atributo>"
+        "atributo adicionar <atributo> <valor> [somar|somar-porcentagem|multiplicar] [slot]": "atributo adicionar <atributo> <valor> [somar|somar-porcentagem|multiplicar] [slot]"
+        "cor <#RRGGBB|nome>": "cor <#RRGGBB|nome>"
+        "pocao <efeito|limpar> [segundos] [nivel]": "pocao <efeito|limpar> [segundos] [nivel]"
+    tiraritem:
+      descricao: Tira itens do inventário de um jogador
+      uso: <jogador> <item> [quantidade]
+  playtime:
+    playtime:
+      descricao: Mostra o tempo de jogo
+      uso: '[jogador|top] [página]'
+      partes:
+      - uso: ''
+        descricao: Mostra o seu tempo de jogo
+      - uso: <jogador>
+        descricao: Mostra o tempo de jogo de outro jogador
+      - uso: top [página]
+        descricao: Ranking de quem mais jogou
+    ajuda:
+      descricao: Lista os comandos do módulo Tempo de Jogo
+      uso: '[?]'
+  aliases:
+    aliases:
+      descricao: Cria e gerencia atalhos para qualquer comando do servidor
+      uso: '[lista|criar|remover|forcar|verificar|info] [nome] [comando]'
+      usos:
+        criar <nome> <comando>: criar <nome> <comando>
+        remover <nome>: remover <nome>
+        forcar <nome> [sim|nao]: forcar <nome> [sim|nao]
+        verificar <nome>: verificar <nome>
+        info <comando>: info <comando>
+    ajuda:
+      descricao: Lista os comandos do módulo Aliases
+      uso: '[?]'
+  arvores:
+    ajuda:
+      descricao: Lista os comandos do módulo Árvores
+      uso: '[?]'
+  entidades:
+    remover:
+      descricao: Remove todas as entidades de um tipo (mobs, itens no chão, xp...) no mundo
+      uso: <tipo> [raio|mundo|todos]
+    ajuda:
+      descricao: Lista os comandos do módulo Entidades
+      uso: '[?]'
+  spawn:
+    spawn:
+      descricao: Vai para o spawn do servidor
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Vai para o spawn do servidor
+      - uso: <jogador>
+        descricao: Manda outro jogador para o spawn
+    setspawn:
+      descricao: Define o spawn onde você está (principal, de novatos ou de um pacote de permissões)
+      uso: '[tipo]'
+    delspawn:
+      descricao: Apaga o spawn de novatos ou de um pacote de permissões
+      uso: <tipo>
+    spawns:
+      descricao: Menu com todos os spawns definidos (ir, mudar ou apagar)
+      uso: ''
+    ajuda:
+      descricao: Lista os comandos do módulo Spawn
+      uso: '[?]'
+  cadeia:
+    prender:
+      descricao: Prende um jogador numa cela (com tempo e motivo opcionais)
+      uso: <jogador> [cela] [tempo] [motivo] [-s]
+    soltar:
+      descricao: Solta um jogador da cadeia
+      uso: <jogador>
+    presos:
+      descricao: Menu com os presos (ou detalhes e histórico de um jogador)
+      uso: '[jogador]'
+    celas:
+      descricao: 'Menu com as celas: ir até elas, ver quem está preso ou apagar'
+      uso: ''
+    setcela:
+      descricao: Cria uma cela (ou muda de lugar) onde você está
+      uso: <nome>
+    delcela:
+      descricao: Apaga uma cela (quem estava nela vai para outra)
+      uso: <cela>
+    pena:
+      descricao: Mostra quanto tempo falta da sua pena na cadeia
+      uso: ''
+    ajuda:
+      descricao: Lista os comandos do módulo Cadeia
+      uso: '[?]'
+  nick:
+    nick:
+      descricao: Muda o seu nome no chat e na lista do TAB
+      uso: <apelido|off> [jogador]
+      partes:
+      - uso: <apelido|off>
+        descricao: Muda o seu nome no chat e na lista do TAB (off = volta ao normal)
+      - uso: <apelido|off> <jogador>
+        descricao: Muda o apelido de outro jogador
+    nomereal:
+      descricao: Mostra o nome verdadeiro de quem usa um apelido
+      uso: <apelido>
+    nicks:
+      descricao: Menu com os apelidos de quem está online e o nome real de cada um
+      uso: ''
+    ajuda:
+      descricao: Lista os comandos do módulo Nick
+      uso: '[?]'
+  tutorial:
+    ajudaservidor:
+      descricao: Mostra a ajuda do servidor
+      uso: '[secao|pagina]'
+    tutorial:
+      descricao: 'Começa o tutorial guiado do servidor (admins: configuram as cenas)'
+      uso: '[iniciar|pular|cena|fim] [jogador|acao] [numero] [novo-numero]'
+      partes:
+      - uso: '[pular]'
+        descricao: Começa o tutorial guiado do servidor (ou sai dele com pular)
+      - uso: iniciar <jogador>
+        descricao: Mostra o tutorial para outro jogador
+      - uso: cena <adicionar|posicionar|remover|ir|mover|lista> [numero]
+        descricao: Cria e edita as cenas do tutorial (use /tutorial cena lista)
+      - uso: fim <definir|voltar>
+        descricao: Escolhe onde o jogador fica quando o tutorial acaba
+      usos:
+        fim <definir|voltar>: fim <definir|voltar>
+        cena <adicionar|posicionar|remover|ir|mover|lista> [numero]: cena <adicionar|posicionar|remover|ir|mover|lista> [numero]
+        cena posicionar <numero>: cena posicionar <numero>
+        cena remover <numero>: cena remover <numero>
+        cena ir <numero>: cena ir <numero>
+        cena mover <numero> <novo-numero>: cena mover <numero> <novo-numero>
+    pulartutorial:
+      descricao: Sai do tutorial que está sendo exibido
+      uso: ''
+    ajuda:
+      descricao: Lista os comandos do módulo Tutorial e Ajuda
+      uso: '[?]'
+  autenticacao:
+    login:
+      descricao: Entra na sua conta com a sua senha
+      uso: <senha>
+    registrar:
+      descricao: Cria a sua conta no servidor (digite a senha duas vezes)
+      uso: <senha> <senha>
+    recuperarsenha:
+      descricao: Recupera a senha com um código enviado ao seu e-mail
+      uso: '[codigo] [nova-senha]'
+      usos:
+        <codigo> <nova-senha>: <codigo> <nova-senha>
+    trocarsenha:
+      descricao: Troca a sua senha
+      uso: <senha-atual> <nova-senha>
+    email:
+      descricao: Vincula um e-mail à sua conta para recuperar a senha
+      uso: '[vincular|confirmar|remover] [email|codigo]'
+      usos:
+        vincular <email>: vincular <email>
+        confirmar <codigo>: confirmar <codigo>
+    logout:
+      descricao: Sai da sua conta (vai pedir a senha de novo)
+      uso: ''
+    contas:
+      descricao: Gerencia senhas e acessos dos jogadores
+      uso: <senha|apagar|logar|deslogar|info|ip|email|local> [jogador|ip] [valor]
+      partes:
+      - uso: senha <jogador> <nova-senha>
+        descricao: Define uma senha nova para o jogador
+      - uso: apagar <jogador>
+        descricao: Apaga o registro (o jogador cria a conta de novo)
+      - uso: logar <jogador>
+        descricao: Libera um jogador que está na tela de login
+      - uso: deslogar <jogador>
+        descricao: Encerra a sessão do jogador (desconecta se estiver online)
+      - uso: info <jogador>
+        descricao: Registro, último login, IP, e-mail e tentativas erradas
+      - uso: ip <jogador|ip>
+        descricao: Contas registradas ou usadas no mesmo IP
+      - uso: email <jogador> [email|remover]
+        descricao: Mostra, define ou remove o e-mail de uma conta
+      - uso: local
+        descricao: Define o local de espera (onde quem não entrou na conta fica no modo no-jogo)
+      usos:
+        senha <jogador> <nova-senha>: senha <jogador> <nova-senha>
+        apagar <jogador>: apagar <jogador>
+        deslogar <jogador>: deslogar <jogador>
+        info <jogador>: info <jogador>
+        ip <jogador|ip>: ip <jogador|ip>
+        email <jogador> [email|remover]: email <jogador> [email|remover]
+    ajuda:
+      descricao: Lista os comandos do módulo Autenticação
+      uso: '[?]'
+  kits:
+    kit:
+      descricao: Pega um kit (sem nome abre o menu)
+      uso: '[kit] [jogador]'
+      partes:
+      - uso: '[kit]'
+        descricao: Pega um kit (sem nome abre o menu de kits)
+      - uso: <kit> <jogador>
+        descricao: Dá um kit a outro jogador (sem conferir espera nem permissão)
+    kits:
+      descricao: Abre o menu de kits
+      uso: '[página]'
+    criarkit:
+      descricao: Cria um kit e abre o editor de itens
+      uso: <nome>
+    editarkit:
+      descricao: 'Edita um kit (sem campo: abre o editor de itens)'
+      uso: <kit> [itens|nome|descricao|icone|espera|uso-unico|permissao|renomear|info|zerar] [valor]
+      usos:
+        <kit> nome <texto>: <kit> nome <texto>
+        <kit> descricao <texto|limpar>: <kit> descricao <texto|limpar>
+        <kit> espera <tempo|0>: <kit> espera <tempo|0>
+        <kit> uso-unico <sim|nao>: <kit> uso-unico <sim|nao>
+        <kit> permissao <permissao|padrao|nenhuma>: <kit> permissao <permissao|padrao|nenhuma>
+        <kit> renomear <novo-nome>: <kit> renomear <novo-nome>
+        <kit> zerar <jogador>: <kit> zerar <jogador>
+    delkit:
+      descricao: Apaga um kit
+      uso: <kit>
+    ajuda:
+      descricao: Lista os comandos do módulo Kits
+      uso: '[?]'
+
+# ════════════════════════════════════════════════════════════════════
+#   TEXTOS DAS OPÇÕES (telas, menus e mensagens que ficam nas opções dos módulos)
+#   Valem como padrão: se o dono do servidor escrever o mesmo texto no modulos/<modulo>.yml
+#   (em configuracoes:, com o mesmo caminho), vale o dele.
+# ════════════════════════════════════════════════════════════════════
+opcoes:
+  entrada-saida:
+    entrada:
+      # Mensagem para todos quando alguém entra. Variáveis: {jogador} {online} {max}
+      mensagem: "<suave>[<sucesso>+</sucesso>]</suave> <normal>{jogador}"
+    saida:
+      # Mensagem para todos quando alguém sai. Variáveis: {jogador} {online} {max}
+      mensagem: "<suave>[<erro>-</erro>]</suave> <normal>{jogador}"
+    primeira-entrada:
+      # Mensagem na primeira vez que o jogador entra. {numero} = quantos jogadores já entraram
+      mensagem: "<suave>[<primaria>★</primaria>]</suave> <secundaria>{jogador}</secundaria> <normal>entrou pela primeira vez! <suave>(#{numero})"
+    boas-vindas:
+      # Mensagem privada para quem entrou (uma linha por item). Variáveis: {jogador} {online} {max}
+      linhas:
+        - ""
+        - "  <primaria><bold>Bem-vindo(a), {jogador}!</bold></primaria>"
+        - "  <normal>Jogadores online: <destaque>{online}/{max}</destaque>"
+        - "  <normal>Digite <secundaria><click:run_command:/ajuda>/ajuda</click></secundaria> para aprender mais sobre o servidor."
+        - ""
+    titulo:
+      # Título na tela de quem entrou
+      titulo: "<primaria><bold>Bem-vindo!"
+      subtitulo: "<normal>{jogador}"
+
+  warps:
+    menu:
+      # Título do menu de warps. Variáveis: {pagina} {paginas}
+      titulo: "<suave>Warps <normal>({pagina}/{paginas})"
+      # Descrição de cada warp no menu. Variáveis: {descricao} {mundo} {x} {y} {z} {nome} {criador}
+      lore:
+        - "<normal>{descricao}"
+        - ""
+        - "<suave>{mundo} • {x}, {y}, {z}"
+        - "<secundaria>▶ Clique para teleportar"
+      # Linhas a mais para quem não pode usar a warp
+      lore-sem-acesso:
+        - "<erro>✖ Você não tem acesso a esta warp"
+      navegacao:
+        anterior: "<secundaria>« Página anterior"
+        proxima: "<secundaria>Próxima página »"
+    portal:
+      item:
+        # O item "Criador de Portal" (/portalwarp). Variáveis: {warp} {nome} {tipo}
+        nome: "<light_purple><bold>Criador de Portal"
+        lore:
+          - "<normal>Destino: {warp}"
+          - "<normal>Preenchimento: <destaque>{tipo}"
+          - ""
+          - "<secundaria>Clique com o botão direito na"
+          - "<secundaria>moldura de um portal para criá-lo."
+
+  punicoes:
+    # Motivo quando o comando não informa nenhum
+    motivo-padrao: "Você quebrou as regras do servidor."
+    # Nome mostrado como autor quando a punição vem do console
+    nome-do-console: "Console"
+    # Antes do aviso de punições silenciosas (-s)
+    prefixo-silencioso: "<suave>[<normal>silencioso</normal>]</suave> "
+    # Tela mostrada para o jogador punido (cada item da lista é uma linha). {motivo} {autor} {expira} {duracao}
+    telas:
+      kick:
+        - "<erro><bold>Você foi expulso do servidor!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+      ban:
+        - "<erro><bold>Você está banido permanentemente!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+        - ""
+        - "<suave>Acha que foi um engano? Fale com a staff."
+      tempban:
+        - "<erro><bold>Você está banido temporariamente!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+        - "<normal>Expira em: <destaque>{expira}</destaque> <suave>(faltam {duracao})"
+      banip:
+        - "<erro><bold>Seu IP está banido deste servidor!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+
+  cadeia:
+    # Motivo quando o /prender não informa nenhum
+    motivo-padrao: "Sem motivo"
+    # Nome mostrado como autor quando a prisão vem do console
+    nome-do-console: "Console"
+    # Antes do aviso de prisões silenciosas (-s)
+    prefixo-silencioso: "<normal>[Silencioso]</normal> "
+
+  tutorial:
+    ajuda:
+      gui:
+        # Título do menu da /ajuda
+        titulo: "<suave>Ajuda — clique num item"
+      texto:
+        # Linhas antes e depois da /ajuda no chat. Variáveis: {jogador} {online} e, no modo paginas, {pagina} {paginas}
+        cabecalho:
+          - "<suave><strikethrough>                                                            </strikethrough>"
+          - "<primaria><bold>  AJUDA DO SERVIDOR</bold></primaria> <suave>— olá, {jogador}!"
+          - ""
+        rodape:
+          - ""
+          - "<suave>  Clique numa seção ou use /ajuda \\<número>"
+          - "<suave><strikethrough>                                                            </strikethrough>"
+        # Uma linha por seção no índice. Variáveis: {numero} {id} {titulo} {resumo}
+        item-indice: "  <suave>{numero}.</suave> <click:run_command:'/ajuda {id}'><hover:show_text:'<normal>Clique para abrir'>{titulo}</hover></click> <suave>—</suave> {resumo}"
+        # Título de cada seção quando ela é mostrada. Variáveis: {numero} {id} {titulo}
+        titulo-secao: "<suave>»</suave> {titulo}"
+        # Navegação do modo paginas. {anterior} e {proxima} viram os botões abaixo
+        navegacao: "  {anterior} <normal>Página {pagina}/{paginas}</normal> {proxima}"
+        botao-anterior: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Página anterior'><secundaria>[« Anterior]</secundaria></hover></click>"
+        botao-proxima: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Próxima página'><secundaria>[Próxima »]</secundaria></hover></click>"
+    tutorial:
+      # Texto na barra acima da hotbar em cada cena ("" = nenhum)
+      dica-pular: "<normal>Use <secundaria>/pulartutorial</secundaria> para pular"
+
+# ════════════════════════════════════════════════════════════════════
+#   TEXTOS DE INTERFACE (só para tradução)
+#   Erros, avisos de validação, respostas de comandos de administração, menus e botões.
+#   Não aparecem no configurador nem na documentação: só mude aqui se estiver traduzindo
+#   o plugin para outro idioma. As mensagens que valem a pena personalizar estão acima,
+#   na seção de cada módulo.
+# ════════════════════════════════════════════════════════════════════
+interface:
+  geral:
+    # ---- Pedaços de texto usados dentro de outras mensagens
+    texto-todos: "todos"
+    texto-nenhum: "nenhum"
+    texto-sem-permissao: "nenhuma (liberado para todos)"
+    texto-nenhum-pacote: "nenhum (dar individualmente)"
+    texto-mundo-nao-carregado: "mundo não carregado"
+    # Quem recebe um pacote sem você dar (/cpessencial pacotes)
+    texto-padrao-todos: "todos"
+    texto-padrao-ops: "OPs"
+    texto-padrao-nao-ops: "quem não é OP"
+    texto-padrao-ninguem: "ninguém"
+    # Botão de voltar dos menus
+    menu-voltar: "<secundaria>« Voltar"
+    # Argumentos mostrados no /cpessencial (sem argumentos)
+    sobre-uso-comandos: "[modulo] [pagina]"
+    sobre-arg-comandos: "Lista os comandos que você pode usar"
+    sobre-arg-recarregar: "Recarrega as configurações (config.yml, módulos e pacotes de permissões)"
+    sobre-arg-modulos: "Mostra quais módulos estão ligados ou desligados"
+    sobre-arg-pacotes: "Mostra os pacotes de permissões e o comando pronto do LuckPerms"
+    apenas-jogadores: "{prefixo}<erro>Este comando só pode ser usado dentro do jogo."
+    jogador-nunca-entrou: "{prefixo}<erro>O jogador <destaque>{jogador}</destaque> nunca entrou no servidor."
+    mundo-nao-encontrado: "{prefixo}<erro>Mundo <destaque>{mundo}</destaque> não encontrado."
+    numero-invalido: "{prefixo}<erro><destaque>{valor}</destaque> não é um número válido."
+    tempo-invalido: "{prefixo}<erro>Tempo inválido: <destaque>{valor}</destaque>. Exemplos: <destaque>30m</destaque>, <destaque>2h</destaque>, <destaque>7d</destaque>, <destaque>1d12h</destaque>."
+    # Quando o comando é digitado errado. {uso} já vem colorido: <secundaria> = obrigatório,
+    # <info> = opcional, e " | " separa as opções. Também tem {comando} e {descricao}.
+    uso:
+      - "{prefixo}<erro>Uso correto: <destaque>/{comando}</destaque> {uso}"
+      - "<suave>   <secundaria>assim</secundaria> = obrigatório · <info>assim</info> = opcional · <normal>|</normal> = escolha uma opção"
+    erro-interno: "{prefixo}<erro>Ocorreu um erro ao executar o comando. Veja o console."
+    # ---- Listas de comandos no chat ----
+    #   /cpessencial comandos [modulo]  -> todos os seus comandos, separados por módulo
+    #   /<modulo> ?                      -> só os comandos de um módulo (ex.: /teleporte ?, /tpa ?)
+    #
+    # "ajuda-linha" é a linha de cada comando nas DUAS listas. Passar o mouse mostra os detalhes;
+    # clicar já digita o comando. Placeholders da linha:
+    #   {comando} {uso} {descricao} {apelidos} {permissao} {pacote} {modulo}
+    #   ({pacote} = o menor pacote de permissões do pacotes.yml que já libera o comando)
+    ajuda-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} '><hover:show_text:'<primaria><bold>/{comando}</bold></primaria> {uso}<newline><destaque>{descricao}</destaque><newline><newline><normal>Módulo: <destaque>{modulo}</destaque><newline><normal>Apelidos: <destaque>{apelidos}</destaque><newline><normal>Permissão: <info>{permissao}</info><newline><normal>Liberado a partir do pacote: <destaque>{pacote}</destaque><newline><newline><secundaria>▶ Clique para digitar o comando'><primaria>/{comando}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    # /<modulo> ?   ({modulo} {quantidade})
+    ajuda-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Comandos de <secundaria><bold>{modulo}</bold></secundaria> <suave>({quantidade})"
+    ajuda-rodape:
+      - "<suave>Passe o mouse num comando para ver os detalhes · clique para digitar"
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    ajuda-vazio: "{prefixo}<erro>Você não tem acesso a nenhum comando de <destaque>{modulo}</destaque>."
+    # /cpessencial comandos   (cabeçalho: {quantidade} {modulos} · título de cada módulo: {modulo} {quantidade} {ajuda})
+    comandos-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Seus comandos</primaria> <suave>({quantidade} em {modulos} módulos)"
+    # Título de cada categoria de módulos (Jogador, Mundo, Moderação, Servidor): {categoria} {descricao}
+    comandos-categoria:
+      - ""
+      - "<suave>▬▬▬▬ <hover:show_text:'<normal>{descricao}'>{categoria}</hover> <suave>▬▬▬▬"
+    comandos-modulo:
+      - "<primaria>■</primaria> <secundaria><bold>{modulo}</bold></secundaria> <suave>({quantidade})</suave>  <click:run_command:'{ajuda}'><hover:show_text:'<normal>Mostrar só os comandos de <destaque>{modulo}</destaque><newline><suave>{ajuda}'><suave>[ver só este]</suave></hover></click>"
+    comandos-rodape:
+      - "<suave>Passe o mouse num comando para ver os detalhes · clique para digitar"
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    # Páginas da lista no chat ({pagina} {paginas} {anterior} {proxima}; {comando} = o comando que abre a página)
+    comandos-paginas: "  {anterior}  <normal>Página <destaque>{pagina}</destaque> de <destaque>{paginas}</destaque></normal>  {proxima}"
+    comandos-botao-anterior: "<click:run_command:'{comando}'><hover:show_text:'<normal>Ver a página anterior'><secundaria>[« Anterior]</secundaria></hover></click>"
+    comandos-botao-proxima: "<click:run_command:'{comando}'><hover:show_text:'<normal>Ver a próxima página'><secundaria>[Próxima »]</secundaria></hover></click>"
+    comandos-botao-anterior-off: "<suave>[« Anterior]"
+    comandos-botao-proxima-off: "<suave>[Próxima »]"
+    comandos-pagina-invalida: "{prefixo}<erro>A lista tem só <destaque>{paginas}</destaque> página(s)."
+    comandos-vazio: "{prefixo}<erro>Você não tem acesso a nenhum comando."
+    # Quando lista-de-comandos.quem-pode-usar não deixa o jogador usar /cpessencial comandos
+    comandos-bloqueado: "{prefixo}<erro>A lista de comandos não está liberada para você."
+    modulo-nao-encontrado: "{prefixo}<erro>Módulo <destaque>{modulo}</destaque> não encontrado ou desligado."
+    # /cpessencial (sem argumentos): versão, descrição e os argumentos que o jogador pode usar.
+    # Depois do cabeçalho vem sempre a linha "Feito por zPorto · © 2026" (fixa, não muda por aqui).
+    # Linha de cima do /cpessencial. Logo depois vêm, sempre, o nome do plugin com a versão e a linha
+    # "Feito por zPorto · © 2026" (fixas: não mudam por aqui nem pela identidade visual).
+    sobre-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    # Descrição curta mostrada no /cpessencial, abaixo do nome do plugin.
+    sobre-descricao:
+      - "<normal>Comandos essenciais em português, organizados em módulos que você liga, desliga e configura."
+    sobre-argumentos:
+      - ""
+      - "<primaria>Use assim:"
+    # Cada argumento: {comando} {argumento} {uso} {descricao}. Clicar já digita o comando.
+    sobre-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} {argumento} '><hover:show_text:'<secundaria>Clique para digitar'><primaria>/{comando} {argumento}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    sobre-rodape: "<suave><strikethrough>                                                            </strikethrough>"
+    # /cpessencial (admin)
+    recarregado: "{prefixo}<sucesso>Configurações recarregadas!"
+    modulos-cabecalho: "{prefixo}<normal>Módulos:"
+    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} comandos)"
+    modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — desligado"
+    # /cpessencial pacotes  (os pacotes de permissões do pacotes.yml)
+    # Linha: {id} {nome} {permissao} {descricao} {total} {herda} {padrao} {servidor} {lp}
+    pacotes-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Pacotes de permissões</primaria> <suave>({quantidade}, do menor para o maior)"
+    pacotes-linha: "  <suave>▪</suave> <hover:show_text:'<primaria><bold>{nome}</bold></primaria> <suave>({permissao})</suave><newline><destaque>{descricao}</destaque><newline><newline><normal>Permissões no total: <destaque>{total}</destaque><newline><normal>Inclui os pacotes: <destaque>{herda}</destaque><newline><normal>Quem tem sem você dar: <destaque>{padrao}</destaque><newline><normal>Vai para o grupo do servidor: <destaque>{servidor}</destaque>'><primaria>{nome}</primaria></hover> <suave>»</suave> <normal>{total} permissões</normal>  <click:suggest_command:'{lp}'><hover:show_text:'<normal>Coloca no chat:<newline><destaque>{lp}'><info>[LuckPerms]</info></hover></click>"
+    pacotes-rodape:
+      - "<suave>Cada pacote é um kit de permissões: entregue ao grupo certo do seu LuckPerms."
+      - "<suave>Edite em plugins/cpEssencial/pacotes.yml e use /cpessencial recarregar."
+      - "<suave>[LuckPerms] = comando pronto para dar o pacote ao grupo do seu servidor."
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    pacotes-vazio: "{prefixo}<erro>Nenhum pacote definido. Crie os pacotes em <destaque>plugins/cpEssencial/pacotes.yml</destaque>."
+    pacotes-avisos: "{prefixo}<secundaria>⚠ {quantidade} aviso(s) no pacotes.yml:"
+    pacotes-aviso: "  <secundaria>•</secundaria> <normal>{aviso}"
+  teleporte:
+    # ---- Menu de casas (/casas). {nome} {local} {data} {n} {lim} {dono} {limite}
+    menu-casas-titulo: "<suave>Suas casas <normal>({n}/{lim})"
+    menu-casas-titulo-outro: "<suave>Casas de {dono}"
+    menu-casa-nome: "<primaria><bold>{nome}"
+    menu-casa-lore:
+      - "<normal>Local: <destaque>{local}"
+      - "<normal>Criada em: <destaque>{data}"
+      - ""
+      - "<secundaria>▶ Clique esquerdo: <destaque>ir até a casa"
+    menu-casa-lore-sua:
+      - "<secundaria>▶ Clique direito: <destaque>usar o item da mão como ícone"
+      - "<erro>▶ Shift + clique direito: <destaque>apagar"
+    menu-casa-lore-outro:
+      - "<erro>▶ Shift + clique direito: <destaque>apagar"
+    menu-casa-apagar-nome: "<erro><bold>Apagar a casa {nome}?"
+    menu-casa-apagar-lore:
+      - "<normal>Clique de novo para <erro>apagar</erro>."
+      - "<normal>Clique em outra coisa para cancelar."
+    menu-casa-nova-nome: "<sucesso><bold>+ Nova casa aqui"
+    menu-casa-nova-lore:
+      - "<normal>Cria uma casa onde você está agora."
+      - "<normal>Para escolher o nome: <destaque>/sethome \\<nome>"
+    menu-casa-cama-nome: "<info><bold>Cama / âncora"
+    menu-casa-cama-lore:
+      - "<normal>Vai até onde você renasce."
+      - "<normal>Também: <destaque>/casa cama"
+    menu-casas-ajuda-nome: "<primaria>Como usar"
+    menu-casas-ajuda-lore:
+      - "<destaque>/sethome [nome]</destaque> <normal>cria uma casa"
+      - "<destaque>/casa [nome]</destaque> <normal>vai até ela"
+      - "<destaque>/delhome \\<nome></destaque> <normal>apaga"
+      - "<normal>Limite: <destaque>{limite}</destaque> casa(s)"
+    tp: "{prefixo}<normal>Teleportado até <secundaria>{jogador}</secundaria>."
+    tp-outros: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi teleportado até <secundaria>{alvo}</secundaria>."
+    tp-voce-mesmo: "{prefixo}<erro>Você não pode se teleportar até você mesmo."
+    tphere: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi puxado até você."
+    tphere-alvo: "{prefixo}<normal>Você foi puxado por <secundaria>{jogador}</secundaria>."
+    tpall: "{prefixo}<normal><secundaria>{quantidade}</secundaria> jogador(es) puxado(s) até você."
+    tppos: "{prefixo}<normal>Teleportado para <secundaria>{x}, {y}, {z}</secundaria> em <secundaria>{mundo}</secundaria>."
+    tpa-aceito-voce: "{prefixo}<sucesso>Você aceitou o pedido de {jogador}."
+    tpa-negado-voce: "{prefixo}<normal>Você recusou o pedido de <secundaria>{jogador}</secundaria>."
+    tpa-cancelado: "{prefixo}<normal>{quantidade} pedido(s) de teleporte cancelado(s)."
+    tpa-nenhum-enviado: "{prefixo}<erro>Você não tem pedidos de teleporte pendentes."
+    tpa-sem-pedidos: "{prefixo}<erro>Você não tem pedidos de teleporte."
+    tpa-sem-pedido-de: "{prefixo}<erro>Você não tem pedido de <destaque>{jogador}</destaque>."
+    tpa-ja-enviado: "{prefixo}<erro>Você já enviou um pedido para <destaque>{jogador}</destaque>. Aguarde a resposta."
+    tpa-voce-mesmo: "{prefixo}<erro>Você não pode enviar um pedido para você mesmo."
+    tpa-alvo-bloqueado: "{prefixo}<erro><destaque>{jogador}</destaque> não está aceitando pedidos de teleporte."
+    tptoggle-bloqueado: "{prefixo}<normal>Pedidos de teleporte <erro>bloqueados</erro>."
+    tptoggle-desbloqueado: "{prefixo}<normal>Pedidos de teleporte <sucesso>liberados</sucesso>."
+    voltar-sem-local: "{prefixo}<erro>Não há nenhum local para voltar."
+    voltar-morte-sem-permissao: "{prefixo}<erro>Você não tem permissão para voltar ao local onde morreu."
+    casa-atualizada: "{prefixo}<normal>A casa <secundaria>{nome}</secundaria> mudou para onde você está."
+    casa-apagada: "{prefixo}<normal>Casa <secundaria>{nome}</secundaria> de <destaque>{jogador}</destaque> apagada."
+    casa-teleportado-outro: "{prefixo}<normal>Você foi até a casa <secundaria>{nome}</secundaria> de <destaque>{jogador}</destaque>."
+    casa-cama: "{prefixo}<normal>Você foi até a sua cama."
+    casa-sem-cama: "{prefixo}<erro>Você não tem cama nem âncora definida."
+    casa-nenhuma: "{prefixo}<erro>Você ainda não tem casa. Use <destaque>/sethome</destaque> onde quiser morar."
+    casa-nao-existe: "{prefixo}<erro>A casa <destaque>{nome}</destaque> não existe. Veja as suas com <destaque>/casas</destaque>."
+    casa-nome-invalido: "{prefixo}<erro>Nome inválido: <destaque>{nome}</destaque>. Use até 16 letras, números, - ou _ (e não use \"cama\")."
+    casa-mundo-bloqueado: "{prefixo}<erro>Não é permitido criar casas no mundo <destaque>{mundo}</destaque>."
+    casa-mundo-sumiu: "{prefixo}<erro>O mundo da casa <destaque>{nome}</destaque> não está carregado."
+    casa-icone-trocado: "{prefixo}<normal>Ícone da casa <secundaria>{nome}</secundaria> trocado."
+    casa-icone-mao-vazia: "{prefixo}<erro>Segure na mão o item que vai virar o ícone."
+    casas-chat: "{prefixo}<normal>Casas de <destaque>{jogador}</destaque> ({quantidade}): <secundaria>{casas}"
+  tempo:
+    tempo-congelado: "{prefixo}<normal>O tempo foi <info>congelado</info> em <secundaria>{mundo}</secundaria>."
+    tempo-descongelado: "{prefixo}<normal>O tempo voltou a <sucesso>correr</sucesso> em <secundaria>{mundo}</secundaria>."
+    clima-invalido: "{prefixo}<erro>Clima inválido: <destaque>{valor}</destaque>. Use sol, chuva ou tempestade."
+    duracao-natural: "duração natural"
+  cura:
+    curou-outro: "{prefixo}<sucesso>Você curou <destaque>{jogador}</destaque>."
+    cura-alvo-morto: "{prefixo}<erro><destaque>{jogador}</destaque> está morto e não pode ser curado."
+    alimentou-outro: "{prefixo}<sucesso>Você alimentou <destaque>{jogador}</destaque>."
+  reparar:
+    reparar-mao-vazia: "{prefixo}<erro>Segure um item na mão."
+    reparar-nao-precisa: "{prefixo}<erro>Este item não precisa (ou não pode) ser reparado."
+    reparar-nada: "{prefixo}<erro>Nenhum item do seu inventário precisa de reparo."
+    reparar-bloqueado: "{prefixo}<erro>O item <destaque>{item}</destaque> não pode ser reparado por comando."
+  entrada-saida:
+    es-ver-linha: " <secundaria>{tipo}</secundaria> {estado} <suave>»</suave> <normal>{texto}"
+    es-ligado: "<sucesso>(ligado)</sucesso>"
+    es-desligado: "<erro>(desligado)</erro>"
+    es-definido: "{prefixo}<sucesso>Mensagem de <destaque>{tipo}</destaque> atualizada. Use <destaque>/entradasaida testar</destaque> para ver."
+    es-ligou: "{prefixo}<sucesso>Mensagem de <destaque>{tipo}</destaque> ligada."
+    es-desligou: "{prefixo}<erro>Mensagem de <destaque>{tipo}</destaque> desligada."
+    es-tipo-invalido: "{prefixo}<erro>Tipo inválido: <destaque>{tipo}</destaque>. Use entrada, saida ou primeira-entrada."
+  warps:
+    warp-enviou: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi enviado para {warp}<normal>."
+    warp-nao-existe: "{prefixo}<erro>A warp <destaque>{warp}</destaque> não existe."
+    warp-mundo-indisponivel: "{prefixo}<erro>O mundo <destaque>{mundo}</destaque> da warp {warp} <erro>não está carregado."
+    warp-nenhuma: "{prefixo}<erro>Nenhuma warp foi criada ainda."
+    warp-lista: "{prefixo}<normal>Warps ({quantidade}): <secundaria>{warps}"
+    warp-criada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> criada! Personalize com <destaque>/editwarp {warp}</destaque>."
+    warp-deletada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> apagada (e {portais} portal(is) dela)."
+    warp-ja-existe: "{prefixo}<erro>A warp <destaque>{warp}</destaque> já existe. Use <destaque>/editwarp {warp} local</destaque> para mover."
+    warp-nome-invalido: "{prefixo}<erro>Nome inválido. Use apenas letras, números, - e _ (até 32 caracteres)."
+    warp-limite: "{prefixo}<erro>O limite de <destaque>{limite}</destaque> warps foi atingido."
+    warp-editada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> atualizada (<destaque>{campo}</destaque>)."
+    warp-icone-mao-vazia: "{prefixo}<erro>Segure um item na mão ou informe o nome do item."
+    warp-icone-invalido: "{prefixo}<erro>Item inválido: <destaque>{valor}</destaque>."
+    warp-info:
+      - "{prefixo}<primaria>Warp <destaque>{warp}</destaque>"
+      - " <normal>Nome: {exibicao}"
+      - " <normal>Ícone: <destaque>{icone}</destaque>  Privada: <destaque>{privada}</destaque>  Portais: <destaque>{portais}</destaque>"
+      - " <normal>Local: <destaque>{mundo} {x}, {y}, {z}</destaque>  Criada por: <destaque>{criador}"
+    # ---- portais
+    portal-tipo-nether: "textura do Nether"
+    portal-tipo-agua: "água parada"
+    portal-qualquer-bloco: "qualquer bloco sólido"
+    portal-item-recebido: "{prefixo}<light_purple>Você recebeu o <bold>Criador de Portal</bold> para {warp}<light_purple> ({tipo}). <normal>Clique com o botão direito na moldura."
+    portal-item-dado: "{prefixo}<sucesso>Criador de Portal para {warp} <sucesso>entregue a <destaque>{jogador}</destaque>."
+    portal-tipo-invalido: "{prefixo}<erro>Tipo inválido: <destaque>{tipo}</destaque>. Use <destaque>nether</destaque> ou <destaque>agua</destaque>."
+    portal-criado: "{prefixo}<sucesso>Portal de <destaque>{largura}x{altura}</destaque> ({tipo}) criado para {warp}<sucesso>!"
+    portal-moldura-aberta: "{prefixo}<erro>Não achei uma moldura fechada aqui. Clique num bloco da moldura de um retângulo em pé, com o miolo vazio de <destaque>{min}</destaque> até <destaque>{max}</destaque>."
+    portal-nao-retangulo: "{prefixo}<erro>O miolo da moldura precisa ser um retângulo vazio, sem blocos no meio."
+    portal-tamanho: "{prefixo}<erro>Miolo de <destaque>{largura}x{altura}</destaque> não é permitido. Use de <destaque>{min}</destaque> até <destaque>{max}</destaque> (largura x altura)."
+    portal-moldura-incompleta: "{prefixo}<erro>A moldura tem um bloco faltando ou não aceito em <destaque>{x} {y} {z}</destaque> ({bloco}). <normal>Aceitos: {permitidos}."
+    portal-ja-existe: "{prefixo}<erro>Este bloco já faz parte de um portal."
+    portal-warp-sumiu: "{prefixo}<erro>A warp <destaque>{warp}</destaque> deste portal não existe mais."
+    portal-removido: "{prefixo}<sucesso><destaque>{quantidade}</destaque> portal(is) removido(s)."
+    portal-nenhum-da-warp: "{prefixo}<erro>A warp {warp} <erro>não tem portais."
+    portal-nao-e-portal: "{prefixo}<erro>Olhe para um portal (ou para a moldura dele) a até 8 blocos."
+    portal-protegido: "{prefixo}<erro>Este bloco faz parte de um portal e não pode ser alterado."
+    portal-quebrado: "{prefixo}<secundaria>Você quebrou a moldura: o portal para {warp} <secundaria>foi removido."
+    portal-comando-nao-liberado: "{prefixo}<erro>O comando <destaque>/{comando}</destaque> não está liberado para portais. <normal>Só comandos de teleporte: coloque a primeira palavra dele em <destaque>warps.yml > portal.comandos.liberados</destaque>. Liberados agora: {liberados}"
+    portal-comando-proibido: "{prefixo}<erro>O comando <destaque>/{comando}</destaque> nunca pode ser usado num portal: ele não é de teleporte."
+    portal-comando-nao-existe: "{prefixo}<erro>O comando <destaque>/{comando}</destaque> não existe neste servidor. <normal>Confira o nome (o plugin dele está instalado?)."
+    portal-comando-desativado: "{prefixo}<erro>Este portal está desativado no momento."
+    portal-nenhum-do-comando: "{prefixo}<erro>Não há portais para {comando}<erro>."
+  punicoes:
+    unban-nao-banido: "{prefixo}<erro><destaque>{jogador}</destaque> não está banido."
+    unbanip-nao-banido: "{prefixo}<erro>O IP <destaque>{ip}</destaque> não está banido."
+    verban-nao-banido: "{prefixo}<sucesso><destaque>{jogador}</destaque> não está banido."
+    verban:
+      - "{prefixo}<erro>Banimento de <destaque>{jogador}</destaque>"
+      - " <normal>Motivo: <destaque>{motivo}"
+      - " <normal>Por: <destaque>{autor}</destaque>  em <destaque>{data}"
+      - " <normal>Expira: <destaque>{expira}"
+    permanente: "nunca (permanente)"
+    punicao-voce-mesmo: "{prefixo}<erro>Você não pode punir a si mesmo."
+    punicao-imune: "{prefixo}<erro><destaque>{jogador}</destaque> não pode ser punido."
+    ip-invalido: "{prefixo}<erro><destaque>{ip}</destaque> não é um IP válido nem um jogador online."
+  cadeia:
+    # ---- Menus (/presos e /celas). {jogador} {cela} {motivo} {autor} {desde} {restante} {local} {n} {nomes}
+    menu-presos-titulo: "<suave>Presos <normal>({n})"
+    menu-presos-vazio: "<sucesso>Ninguém está preso agora."
+    menu-presos-ver-celas-nome: "<primaria>Ver as celas"
+    menu-presos-ver-celas-lore:
+      - "<normal>Abre o menu de celas."
+    menu-preso-nome: "<primaria><bold>{jogador}"
+    menu-preso-online: "<sucesso>● online"
+    menu-preso-offline: "<normal>○ offline"
+    menu-preso-lore:
+      - "<normal>Cela: <destaque>{cela}"
+      - "<normal>Motivo: <destaque>{motivo}"
+      - "<normal>Preso por: <destaque>{autor}"
+      - "<normal>Desde: <destaque>{desde}"
+      - "<normal>Falta: <secundaria>{restante}"
+      - ""
+      - "<secundaria>▶ Clique: <destaque>opções (soltar, mudar o tempo...)"
+    menu-preso-titulo: "<suave>Preso: {jogador}"
+    menu-preso-resumo:
+      - "<normal>Cela: <destaque>{cela}"
+      - "<normal>Motivo: <destaque>{motivo}"
+      - "<normal>Falta: <secundaria>{restante}"
+    menu-preso-soltar: "<sucesso><bold>Soltar agora"
+    menu-preso-mais-10m: "<secundaria><bold>+10 minutos"
+    menu-preso-mais-1h: "<secundaria><bold>+1 hora"
+    menu-preso-menos-10m: "<info><bold>-10 minutos"
+    menu-preso-aumenta:
+      - "<normal>Aumenta a pena."
+    menu-preso-diminui:
+      - "<normal>Diminui a pena."
+    menu-preso-ir-nome: "<light_purple><bold>Ir até o preso"
+    menu-preso-ir-lore:
+      - "<normal>Vai até a cela dele."
+    menu-celas-titulo: "<suave>Celas <normal>({n})"
+    menu-cela-nome: "<primaria><bold>{cela}"
+    menu-cela-lore:
+      - "<normal>Local: <destaque>{local}"
+      - "<normal>Presos: <destaque>{n}</destaque> <suave>{nomes}"
+      - ""
+      - "<secundaria>▶ Clique esquerdo: <destaque>ir até a cela"
+      - "<secundaria>▶ Clique direito: <destaque>mudar para onde você está"
+      - "<erro>▶ Shift + clique direito: <destaque>apagar"
+    menu-cela-apagar-nome: "<erro><bold>Apagar a cela {cela}?"
+    menu-cela-apagar-lore:
+      - "<normal>Clique de novo para confirmar."
+      - "<normal>Os presos dela vão para outra cela."
+    menu-celas-ajuda-nome: "<primaria>Como criar uma cela"
+    menu-celas-ajuda-lore:
+      - "<normal>Fique dentro da cela e digite"
+      - "<destaque>/setcela \\<nome>"
+      - "<normal>Depois: <destaque>/prender \\<jogador> [cela] [tempo] [motivo]"
+    menu-celas-ver-presos: "<primaria>Ver os presos"
+    # O que aconteceu, no histórico (/presos <jogador>). {autor} = quem soltou
+    cadeia-evento-preso: "preso"
+    cadeia-evento-cumpriu: "cumpriu a pena"
+    cadeia-evento-solto: "solto por {autor}"
+    cadeia-ainda-preso: "{prefixo}<erro>Você ainda está preso. <normal>Falta: <secundaria>{restante}</secundaria> · Motivo: <destaque>{motivo}"
+    cadeia-soltou: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi solto."
+    cadeia-pena-atualizada: "{prefixo}<normal><secundaria>{jogador}</secundaria> já estava preso: a pena foi substituída pela nova."
+    cadeia-sem-fim: "sem fim"
+    cadeia-pena:
+      - "{prefixo}<primaria>Sua pena"
+      - "<normal>   Cela: <destaque>{cela}</destaque>  ·  Motivo: <destaque>{motivo}</destaque>  ·  Por: <destaque>{autor}"
+      - "<normal>   Falta: <secundaria>{restante}</secundaria> <suave>({modo})"
+    cadeia-modo-online: "o tempo só passa com você online"
+    cadeia-modo-sempre: "o tempo passa mesmo offline"
+    cadeia-bloqueado-teleporte: "{prefixo}<erro>Você está preso e não pode se teleportar."
+    cadeia-bloqueado-sair: "{prefixo}<erro>Você não pode sair da cela."
+    cadeia-bloqueado-blocos: "{prefixo}<erro>Presos não podem quebrar nem colocar blocos."
+    cadeia-bloqueado-chat: "{prefixo}<erro>Presos não podem falar no chat."
+    # Celas
+    cadeia-cela-criada: "{prefixo}<normal>Cela <secundaria>{cela}</secundaria> criada em <destaque>{local}</destaque>."
+    cadeia-cela-movida: "{prefixo}<normal>Cela <secundaria>{cela}</secundaria> mudou para <destaque>{local}</destaque>."
+    cadeia-cela-apagada: "{prefixo}<normal>Cela <secundaria>{cela}</secundaria> apagada."
+    cadeia-cela-nao-existe: "{prefixo}<erro>A cela <destaque>{cela}</destaque> não existe. Veja as celas com <destaque>/celas</destaque>."
+    cadeia-sem-celas: "{prefixo}<erro>Nenhuma cela criada. Entre na cela e use <destaque>/setcela <nome></destaque>."
+    cadeia-nome-invalido: "{prefixo}<erro>Nome inválido: <destaque>{nome}</destaque>. Use até 24 letras minúsculas, números, - ou _."
+    # Erros e informações
+    cadeia-nao-preso: "{prefixo}<erro><destaque>{jogador}</destaque> não está preso."
+    cadeia-nao-esta-preso: "{prefixo}<normal>Você não está preso."
+    cadeia-ninguem-preso: "{prefixo}<normal>Ninguém está preso agora."
+    cadeia-voce-mesmo: "{prefixo}<erro>Você não pode prender você mesmo."
+    cadeia-imune: "{prefixo}<erro><destaque>{jogador}</destaque> não pode ser preso."
+    cadeia-tempo-maximo: "{prefixo}<erro>O tempo máximo de prisão é <destaque>{maximo}</destaque>."
+    cadeia-tempo-mudou: "{prefixo}<normal>Pena de <secundaria>{jogador}</secundaria> agora: falta <destaque>{restante}</destaque>."
+    cadeia-seu-tempo-mudou: "{prefixo}<normal>A sua pena mudou: falta <secundaria>{restante}</secundaria>."
+    cadeia-lista-linha: "<normal> • <secundaria>{jogador}</secundaria> <suave>[{cela}]</suave> <normal>falta <destaque>{restante}</destaque> · {motivo}"
+    cadeia-info-preso: "{prefixo}<secundaria>{jogador}</secundaria> <erro>está preso</erro> <normal>na cela <destaque>{cela}</destaque> desde {desde}. Falta: <destaque>{restante}</destaque> · Motivo: <destaque>{motivo}</destaque> · Por: <destaque>{autor}"
+    cadeia-info-livre: "{prefixo}<secundaria>{jogador}</secundaria> <sucesso>não está preso.</sucesso>"
+    cadeia-historico-cabecalho: "<primaria>Histórico de {jogador}</primaria> <suave>(preso {quantidade} vez(es))"
+    cadeia-historico-linha: "<suave> • <normal>{data}</normal> <destaque>{evento}</destaque> <suave>·</suave> <normal>{duracao} · {motivo} · por {autor}"
+  inventario:
+    inv-abrindo-edicao: "{prefixo}<normal>Abrindo o inventário de <secundaria>{jogador}</secundaria> <sucesso>(edição)</sucesso>."
+    inv-abrindo-leitura: "{prefixo}<normal>Abrindo o inventário de <secundaria>{jogador}</secundaria> <info>(somente leitura)</info>."
+    ender-abrindo-edicao: "{prefixo}<normal>Abrindo o baú do fim de <secundaria>{jogador}</secundaria> <sucesso>(edição)</sucesso>."
+    ender-abrindo-leitura: "{prefixo}<normal>Abrindo o baú do fim de <secundaria>{jogador}</secundaria> <info>(somente leitura)</info>."
+    inv-proprio: "{prefixo}<erro>Para ver seu próprio inventário, basta apertar E. 😉"
+    inv-imune: "{prefixo}<erro>O inventário de <destaque>{jogador}</destaque> é protegido."
+    limpar-confirmar: "{prefixo}<secundaria>⚠ Isso apagará todos os itens! <normal>Digite <destaque><click:run_command:'/{comando}'>/{comando}</click></destaque> novamente em {segundos}s para confirmar."
+    limpou-outro: "{prefixo}<sucesso>Inventário de <destaque>{jogador}</destaque> limpo. <suave>({quantidade} itens)"
+    # Pedaços de texto
+    texto-sim: "sim"
+    texto-nao: "não"
+    texto-nenhum: "nenhum"
+    texto-padrao: "padrão"
+    # /dar e /item
+    dar-feito: "{prefixo}<sucesso>Você deu <destaque>{quantidade}x {item}</destaque> para <destaque>{jogador}</destaque>."
+    dar-todos: "{prefixo}<sucesso>Você deu <destaque>{quantidade}x {item}</destaque> para <destaque>{jogadores}</destaque> jogador(es)."
+    item-pegou: "{prefixo}<sucesso>Você pegou <destaque>{quantidade}x {item}</destaque>."
+    sobrou-no-chao: "{prefixo}<normal>O inventário de <destaque>{jogador}</destaque> encheu: <destaque>{quantidade}</destaque> item(ns) não couberam."
+    item-invalido: "{prefixo}<erro>O item <destaque>{item}</destaque> não existe. <normal>Use o nome do Minecraft (ex.: diamond_sword) ou a sintaxe com componentes (diamond_sword[...])."
+    item-proibido: "{prefixo}<erro>O item <destaque>{item}</destaque> está na lista de proibidos (inventario.yml > itens-proibidos)."
+    componentes-desligados: "{prefixo}<erro>A sintaxe com componentes ([...]) está desligada (inventario.yml > permitir-componentes)."
+    quantidade-invalida: "{prefixo}<erro>Quantidade inválida: use de <destaque>1</destaque> a <destaque>{maximo}</destaque>."
+    mao-vazia: "{prefixo}<erro>Segure um item na mão principal."
+    # /tiraritem
+    tirou: "{prefixo}<sucesso>Você tirou <destaque>{quantidade}x {item}</destaque> de <destaque>{jogador}</destaque>."
+    tirou-nada: "{prefixo}<erro><destaque>{jogador}</destaque> não tem <destaque>{item}</destaque>."
+    # /encantar
+    encantado: "{prefixo}<sucesso>Encantamento <destaque>{encantamento} {nivel}</destaque> colocado em <destaque>{item}</destaque>."
+    encantamento-invalido: "{prefixo}<erro>O encantamento <destaque>{encantamento}</destaque> não existe. <normal>Use /encantar lista."
+    encantamento-nao-serve: "{prefixo}<erro><destaque>{encantamento}</destaque> não serve em <destaque>{item}</destaque>. <normal>(quem tem cpessencial.inventario.encantar.inseguro pode forçar)"
+    encantamento-nivel-alto: "{prefixo}<erro>O nível máximo de <destaque>{encantamento}</destaque> é <destaque>{maximo}</destaque>. <normal>(quem tem cpessencial.inventario.encantar.inseguro pode passar)"
+    encantamento-nivel-invalido: "{prefixo}<erro>Nível inválido: use de <destaque>1</destaque> a <destaque>{maximo}</destaque>."
+    encantamento-conflito: "{prefixo}<erro><destaque>{encantamento}</destaque> não combina com <destaque>{outro}</destaque>, que o item já tem. <normal>(quem tem cpessencial.inventario.encantar.inseguro pode forçar)"
+    encantamento-removido: "{prefixo}<sucesso>Encantamento <destaque>{encantamento}</destaque> removido."
+    encantamentos-removidos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> encantamento(s) removido(s)."
+    encantamento-nao-tem: "{prefixo}<erro>O item não tem <destaque>{encantamento}</destaque>."
+    encantamentos-nenhum: "{prefixo}<erro><destaque>{item}</destaque> não tem encantamentos."
+    encantamentos-nenhum-serve: "{prefixo}<erro>Nenhum encantamento serve em <destaque>{item}</destaque>."
+    encantamentos-lista: "{prefixo}<primaria>Encantamentos para {item} <suave>({quantidade}, com o nível máximo)</suave><normal>: {lista}"
+    # /renomear e /lore
+    renomeado: "{prefixo}<sucesso>Item renomeado para {nome}<sucesso>."
+    nome-removido: "{prefixo}<sucesso>O item voltou ao nome normal."
+    lore-adicionada: "{prefixo}<sucesso><destaque>{quantidade}</destaque> linha(s) adicionada(s) na lore."
+    lore-definida: "{prefixo}<sucesso>Linha <destaque>{linha}</destaque> da lore alterada."
+    lore-inserida: "{prefixo}<sucesso>Linha inserida na posição <destaque>{linha}</destaque>."
+    lore-removida: "{prefixo}<sucesso>Linha <destaque>{linha}</destaque> da lore apagada."
+    lore-limpa: "{prefixo}<sucesso>Lore apagada."
+    lore-linha-invalida: "{prefixo}<erro>A linha <destaque>{linha}</destaque> não existe <normal>(a lore tem {total} linha(s))."
+    # /editaritem
+    editado: "{prefixo}<sucesso><destaque>{propriedade}</destaque> do item: <destaque>{valor}</destaque>"
+    propriedade-invalida: "{prefixo}<erro>Propriedade <destaque>{propriedade}</destaque> não existe. <normal>Use: {lista}"
+    nao-suporta: "{prefixo}<erro>Este item não tem <destaque>{propriedade}</destaque>."
+    valor-invalido: "{prefixo}<erro>Valor inválido para <destaque>{propriedade}</destaque>: <destaque>{valor}</destaque>."
+    atributo-invalido: "{prefixo}<erro>O atributo <destaque>{atributo}</destaque> não existe."
+    atributo-nao-tem: "{prefixo}<erro>O item não tem o atributo <destaque>{atributo}</destaque>."
+    cor-invalida: "{prefixo}<erro>Cor inválida: <destaque>{cor}</destaque>. <normal>Use #RRGGBB ou um nome (vermelho, azul...)."
+    efeito-invalido: "{prefixo}<erro>O efeito <destaque>{efeito}</destaque> não existe."
+    duplicado: "{prefixo}<sucesso>Você recebeu <destaque>{quantidade}</destaque> cópia(s) de <destaque>{item}</destaque>."
+    apagado: "{prefixo}<sucesso><destaque>{item}</destaque> apagado da sua mão."
+    # /editaritem info
+    item-info:
+      - "{prefixo}<primaria>Item na mão: {item}"
+      - "  <normal>Material: <destaque>{material}</destaque> <suave>·</suave> <normal>Quantidade: <destaque>{quantidade}</destaque><suave>/{monte}</suave>"
+      - "  <normal>Nome: {nome}"
+      - "  <normal>Lore: {lore}"
+      - "  <normal>Encantamentos: <destaque>{encantamentos}"
+      - "  <normal>Durabilidade: <destaque>{durabilidade}</destaque> <suave>·</suave> <normal>Inquebrável: <destaque>{inquebravel}"
+      - "  <normal>Flags (escondidos): <destaque>{flags}"
+      - "  <normal>Atributos: <destaque>{atributos}"
+      - "  <normal>Outros: <destaque>{extras}"
+    item-info-copiar: "  <info>[Copiar comando que recria este item]"
+    info-raridade: "raridade"
+    info-monte: "monte de"
+    info-modelo: "modelo"
+    info-brilho: "brilho"
+    info-planar: "planador"
+    info-resistente-fogo: "resistente a fogo"
+    info-esconder-descricao: "descrição escondida"
+    info-encantabilidade: "encantabilidade"
+    info-cor: "cor"
+    info-cabeca: "cabeça de"
+  playtime:
+    status-online: "<sucesso>●</sucesso>"
+    status-offline: "<suave>●</suave>"
+    top-cabecalho: "{prefixo}<primaria><bold>Mais tempo de jogo</bold> <normal>(página {pagina}/{paginas})"
+    top-linha: " <secundaria>#{posicao}</secundaria> <destaque>{jogador}</destaque> <suave>-</suave> <normal>{tempo}"
+    top-vazio: " <normal>Ninguém registrado ainda."
+  aliases:
+    # Quando o alias não pede permissão própria (mostrado em /aliases info)
+    texto-sem-permissao-extra: "nenhuma extra"
+    aliases-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Aliases</primaria> <suave>({quantidade})"
+    aliases-linha: "  <suave>▪</suave> <hover:show_text:'<primaria><bold>/{nome}</bold></primaria><newline><normal>Executa: <destaque>{comandos}</destaque><newline><normal>Descrição: <destaque>{descricao}</destaque><newline><normal>Permissão: <destaque>{permissao}</destaque><newline><newline>{detalhe}'><primaria>/{nome}</primaria></hover> <suave>→</suave> <destaque>/{destino}</destaque>  {estado}"
+    aliases-rodape:
+      - "<suave>Passe o mouse num alias para ver os detalhes."
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    aliases-vazio: "{prefixo}<normal>Nenhum alias criado. Use <destaque>/aliases criar \\<nome> \\<comando></destaque>."
+    estado-ativo: "<sucesso>● ativo"
+    estado-conflito: "<secundaria>● desativado"
+    estado-sobrescrevendo: "<primaria>● sobrescrevendo"
+    detalhe-ativo: "<sucesso>Funcionando."
+    detalhe-conflito: "<secundaria>Desativado: /{nome} já existe em <destaque>{donos}</destaque>.<newline><normal>Use /aliases forcar {nome} para substituir."
+    detalhe-sobrescrevendo: "<primaria>Substituindo o /{nome} de <destaque>{donos}</destaque>."
+    alias-criado: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> → <destaque>/{destino}</destaque> criado e já funcionando! <normal>(o Tab completa após reiniciar)"
+    alias-criado-conflito: "{prefixo}<secundaria>Alias <destaque>/{nome}</destaque> criado, mas <bold>desativado</bold>: esse nome já existe em <destaque>{donos}</destaque>. <normal>Use <destaque>/aliases forcar {nome}</destaque> para substituir."
+    alias-removido: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> removido."
+    alias-removido-reinicie: "{prefixo}<erro>O alias /{nome} foi removido. Reinicie o servidor para ele sumir de vez."
+    alias-nao-existe: "{prefixo}<erro>Não existe alias <destaque>/{nome}</destaque>. Veja a lista com <destaque>/aliases</destaque>."
+    alias-ja-existe: "{prefixo}<erro>O alias <destaque>/{nome}</destaque> já existe. Remova antes com <destaque>/aliases remover {nome}</destaque>."
+    alias-nome-invalido: "{prefixo}<erro>Nome inválido: use letras minúsculas, números, - _ ou . (até 32 caracteres)."
+    alias-circular: "{prefixo}<erro>Um alias não pode chamar ele mesmo."
+    alias-forcado: "{prefixo}<primaria>/{nome} agora substitui qualquer comando com o mesmo nome."
+    alias-nao-forcado: "{prefixo}<sucesso>/{nome} não substitui mais outros comandos (fica desativado se houver conflito)."
+    verificar-livre: "{prefixo}<sucesso>/{nome} está livre: nenhum plugin, nem o Paper ou o Minecraft, usa esse nome."
+    verificar-usado: "{prefixo}<secundaria>/{nome} já existe em <destaque>{donos}</destaque>{alias}."
+    verificar-alias-de: " <normal>(é um alias nativo de <destaque>/{principal}</destaque>)"
+    verificar-nosso: "{prefixo}<normal>/{nome} é um alias seu → <destaque>/{destino}</destaque> {estado}<newline>  {detalhe}"
+    info-cabecalho: "{prefixo}<primaria>/{comando}</primaria> <normal>— comando de <destaque>{donos}</destaque>"
+    info-alias-de: "  <normal>/{comando} é um alias nativo de <destaque>/{principal}</destaque>"
+    info-nativos: "  <normal>Nomes que já existem: <destaque>{nomes}</destaque>"
+    info-nossos: "  <normal>Seus aliases para ele: <destaque>{nomes}</destaque>"
+    info-nao-existe: "{prefixo}<erro>Nenhum comando <destaque>/{comando}</destaque> está registrado no servidor."
+  arvores:
+    muda-protegida: "{prefixo}<erro>Esta muda foi replantada pelo reflorestamento e não pode ser quebrada."
+    solo-da-muda-protegido: "{prefixo}<erro>Não dá para quebrar o bloco embaixo de uma muda do reflorestamento."
+  entidades:
+    # {quantidade} {tipo} {lugar} {detalhes} (ex.: "12 zombie, 5 creeper")
+    entidades-removidas:
+      - "{prefixo}<normal>Foram removidos <secundaria>{quantidade}</secundaria> <destaque>{tipo}</destaque> {lugar}."
+      - "<suave>   {detalhes}"
+    entidades-nada: "{prefixo}<normal>Nenhum(a) <destaque>{tipo}</destaque> para remover {lugar}."
+    entidades-tipo-invalido: "{prefixo}<erro>Tipo desconhecido: <destaque>{valor}</destaque>. Use <destaque>mobs</destaque>, <destaque>hostis</destaque>, <destaque>passivos</destaque>, <destaque>itens</destaque>, <destaque>xp</destaque>, <destaque>tudo</destaque>... ou o nome de um mob (ex.: <destaque>zombie</destaque>)."
+    entidades-raio-grande: "{prefixo}<erro>O raio máximo é <destaque>{maximo}</destaque> blocos."
+    # Onde a limpeza aconteceu (vira o {lugar} das mensagens acima)
+    entidades-lugar-raio: "num raio de {raio} blocos"
+    entidades-lugar-mundo: "em {mundo}"
+    entidades-lugar-todos: "em todos os mundos"
+    # Nome de cada tipo (vira o {tipo} das mensagens acima)
+    entidades-tipo-mobs: "mobs"
+    entidades-tipo-hostis: "mobs hostis"
+    entidades-tipo-passivos: "mobs passivos"
+    entidades-tipo-domesticados: "mobs domesticados"
+    entidades-tipo-nomeados: "mobs com nome"
+    entidades-tipo-itens: "itens no chão"
+    entidades-tipo-xp: "orbes de xp"
+    entidades-tipo-flechas: "flechas e tridentes"
+    entidades-tipo-barcos: "barcos"
+    entidades-tipo-carrinhos: "carrinhos de mina"
+    entidades-tipo-tudo: "mobs, itens, xp e flechas"
+  spawn:
+    # ---- Menu de spawns (/spawns). {tipo} {local} {pacote}
+    menu-spawns-titulo: "<suave>Spawns do servidor"
+    menu-spawn-nome: "<primaria><bold>Spawn {tipo}"
+    menu-spawn-desc-principal: "<suave>Para onde o /spawn leva todo mundo."
+    menu-spawn-desc-novatos: "<suave>Onde aparece quem entra pela primeira vez."
+    menu-spawn-desc-pacote: "<suave>Spawn de quem tem o pacote {pacote}."
+    menu-spawn-lore-definido:
+      - "<normal>Local: <destaque>{local}"
+      - ""
+      - "<secundaria>▶ Clique esquerdo: <destaque>ir até lá"
+      - "<secundaria>▶ Clique direito: <destaque>mudar para onde você está"
+    menu-spawn-lore-apagar:
+      - "<erro>▶ Shift + clique direito: <destaque>apagar"
+    menu-spawn-lore-sem-principal:
+      - "<normal>Não definido: usa o spawn do mundo."
+      - ""
+      - "<secundaria>▶ Clique: <destaque>definir onde você está"
+    menu-spawn-lore-sem:
+      - "<normal>Não definido: usa o spawn principal."
+      - ""
+      - "<secundaria>▶ Clique: <destaque>definir onde você está"
+    menu-spawn-apagar-nome: "<erro><bold>Apagar o spawn {tipo}?"
+    menu-spawn-apagar-lore:
+      - "<normal>Clique de novo para confirmar."
+    menu-spawns-ajuda-nome: "<primaria>Como funciona"
+    menu-spawns-ajuda-lore:
+      - "<normal>Quem tem um pacote de permissões com spawn"
+      - "<normal>próprio vai para ele no <destaque>/spawn</destaque> (vale o maior)."
+      - "<normal>Os outros vão para o spawn <destaque>principal</destaque>."
+      - "<normal>Novatos aparecem no spawn de <destaque>primeira entrada</destaque>."
+    spawn-enviou: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi enviado ao spawn."
+    spawn-definido: "{prefixo}<normal>Spawn <secundaria>{tipo}</secundaria> definido em <destaque>{local}</destaque>."
+    spawn-apagado: "{prefixo}<normal>Spawn <secundaria>{tipo}</secundaria> apagado."
+    spawn-nao-definido: "{prefixo}<erro>O spawn {tipo} não está definido."
+    spawn-tipo-invalido: "{prefixo}<erro><destaque>{valor}</destaque> não é um tipo de spawn. Use <destaque>principal</destaque>, <destaque>primeira-entrada</destaque> ou o nome de um pacote do pacotes.yml."
+    # Nome de cada spawn (vira o {tipo} das mensagens acima)
+    spawn-nome-principal: "principal"
+    spawn-nome-novatos: "de primeira entrada"
+    spawn-nome-pacote: "do pacote {pacote}"
+  nick:
+    # ---- Menu de apelidos (/nicks). {n} {nick} {nome}
+    menu-nicks-titulo: "<suave>Apelidos online <normal>({n})"
+    menu-nick-lore:
+      - "<normal>Nome real: <destaque>{nome}"
+      - ""
+      - "<secundaria>▶ Clique: <destaque>digitar /tell para ele"
+    menu-nicks-vazio: "<normal>Ninguém online está usando apelido."
+    nick-definido-outro: "{prefixo}<normal><secundaria>{jogador}</secundaria> agora aparece como {nick}<normal>."
+    nick-removido-outro: "{prefixo}<normal>O apelido de <secundaria>{jogador}</secundaria> foi removido."
+    nick-tamanho: "{prefixo}<erro>O apelido precisa ter de <destaque>{minimo}</destaque> a <destaque>{maximo}</destaque> letras (sem contar as cores)."
+    nick-caracteres: "{prefixo}<erro>O apelido só pode ter letras, números e _."
+    nick-proibido: "{prefixo}<erro>Esse apelido tem uma palavra que não é permitida."
+    nick-nome-de-outro: "{prefixo}<erro><destaque>{nome}</destaque> é o nome de outro jogador."
+    nick-em-uso: "{prefixo}<erro>Outro jogador já usa esse apelido."
+    # {resultado} = "apelido → nome real"
+    nick-nomereal: "{prefixo}<normal>{resultado}"
+    nick-ninguem: "{prefixo}<erro>Ninguém usa o apelido <destaque>{apelido}</destaque>."
+    nick-nenhum-online: "{prefixo}<normal>Ninguém online está usando apelido."
+    nick-clique-tell: "{prefixo}<click:suggest_command:'/tell {nome} '><hover:show_text:'Clique para digitar'><secundaria><u>Clique aqui para mandar mensagem para {nome}</u></secundaria></hover></click>"
+  tutorial:
+    # Texto que uma cena nova recebe ao ser criada ({numero} = número da cena)
+    tutorial-cena-texto-inicial: "<normal>Descreva aqui o que o jogador está vendo na cena {numero}."
+    ajuda-vazia: "{prefixo}<erro>A ajuda ainda não foi configurada."
+    ajuda-secao-nao-existe: "{prefixo}<erro>Não existe a seção <destaque>{secao}</destaque>. Use <destaque>/ajuda</destaque> para ver todas."
+    tutorial-iniciado-outro: "{prefixo}<sucesso>Tutorial iniciado para <destaque>{jogador}</destaque>."
+    tutorial-pulado: "{prefixo}<normal>Você pulou o tutorial. Use <secundaria>/tutorial</secundaria> para ver de novo quando quiser."
+    tutorial-nao-esta: "{prefixo}<erro>Você não está em um tutorial."
+    tutorial-ja-em-andamento: "{prefixo}<erro>Este jogador já está no tutorial."
+    tutorial-sem-cenas: "{prefixo}<erro>O tutorial ainda não tem cenas. <normal>(Admins: /tutorial cena adicionar)"
+    tutorial-pular-desativado: "{prefixo}<erro>Este tutorial não pode ser pulado."
+    tutorial-comando-bloqueado: "{prefixo}<erro>Você não pode usar comandos durante o tutorial. <normal>Use /pulartutorial para sair."
+    tutorial-restaurado: "{prefixo}<normal>O servidor reiniciou durante o seu tutorial: você voltou para onde estava."
+    tutorial-cena-adicionada: "{prefixo}<sucesso>Cena <destaque>{numero}</destaque> criada aqui. <normal>Edite o título e a mensagem no tutorial.yml ou no CONFIGURADOR.html."
+    tutorial-cena-posicionada: "{prefixo}<sucesso>Cena <destaque>{numero}</destaque> agora fica aqui."
+    tutorial-cena-removida: "{prefixo}<sucesso>Cena <destaque>{numero}</destaque> removida. <normal>As outras cenas continuam com o mesmo número."
+    tutorial-cena-ja-existe: "{prefixo}<erro>Já existe a cena <destaque>{numero}</destaque>. <normal>Use <destaque>/tutorial cena posicionar {numero}</destaque> para mudar o lugar dela, ou escolha outro número."
+    tutorial-cena-numero-invalido: "{prefixo}<erro>O número da cena precisa estar entre 1 e 9999."
+    tutorial-cena-movida: "{prefixo}<sucesso>A cena <destaque>{de}</destaque> agora é a cena <destaque>{para}</destaque>."
+    tutorial-cena-nao-existe: "{prefixo}<erro>Não existe a cena <destaque>{numero}</destaque>. Veja com <destaque>/tutorial cena lista</destaque>."
+    tutorial-cena-mundo: "{prefixo}<erro>O mundo da cena <destaque>{numero}</destaque> não está carregado."
+    tutorial-cena-teleportado: "{prefixo}<normal>Você está no ponto da cena <destaque>{numero}</destaque>."
+    tutorial-cena-lista-cabecalho: "{prefixo}<primaria>Cenas do tutorial <suave>({quantidade})"
+    tutorial-cena-lista-linha: "  <secundaria>{numero}.</secundaria> {titulo} <suave>— {local} · {transicao} · {segundos}s"
+    tutorial-fim-definido: "{prefixo}<sucesso>Ao terminar o tutorial, o jogador virá para cá."
+    tutorial-fim-voltar: "{prefixo}<sucesso>Ao terminar o tutorial, o jogador volta para onde estava."
+  autenticacao:
+    # campos e botões das telas
+    campo-senha: "<normal>Senha"
+    campo-confirmar: "<normal>Repita a senha"
+    campo-email: "<normal>E-mail (opcional, para recuperar a senha)"
+    campo-codigo: "<normal>Código recebido por e-mail"
+    campo-nova-senha: "<normal>Senha nova"
+    botao-registrar: "<sucesso>Criar conta"
+    botao-entrar: "<sucesso>Entrar"
+    botao-esqueci: "<info>Esqueci a senha"
+    botao-recuperar: "<sucesso>Trocar senha"
+    botao-voltar: "<normal>« Voltar"
+    botao-sair: "<erro>Sair do servidor"
+    barra-espera: "<normal>Entre na sua conta <suave>·</suave> <secundaria>{segundos}s"
+    estado-offline: "<suave>offline"
+    estado-logado: "<sucesso>online, logado"
+    estado-esperando: "<secundaria>online, na tela de login"
+    # erros e avisos (tela e comandos)
+    ja-registrado: "<erro>Este nome já tem conta. Use a senha dele para entrar."
+    nao-registrado: "<erro>Este nome ainda não tem conta. Crie uma com <destaque>/registrar <senha> <senha>"
+    limite-ip: "<erro>Limite de <destaque>{limite}</destaque> contas por conexão atingido."
+    senha-curta: "<erro>A senha precisa ter pelo menos <destaque>{minimo}</destaque> caracteres."
+    senha-longa: "<erro>A senha pode ter no máximo <destaque>{maximo}</destaque> caracteres."
+    senha-espaco: "<erro>A senha não pode ter espaços."
+    senha-nome: "<erro>A senha não pode ser o seu nome."
+    senha-fraca: "<erro>Essa senha é muito fácil de adivinhar. Escolha outra."
+    senhas-diferentes: "<erro>As duas senhas não são iguais."
+    senha-errada: "<erro>Senha errada. <normal>Tentativas restantes: <destaque>{restantes}"
+    email-invalido: "<erro>E-mail inválido: <destaque>{email}"
+    sem-email: "<erro>Esta conta não tem e-mail vinculado. Fale com a equipe para recuperar a senha."
+    recuperacao-desligada: "<erro>A recuperação por e-mail está desligada neste servidor. Fale com a equipe."
+    aguarde-envio: "<erro>Espere <destaque>{segundos}s</destaque> para pedir outro e-mail."
+    email-falhou: "<erro>Não foi possível enviar o e-mail agora. Tente mais tarde ou fale com a equipe."
+    codigo-invalido: "<erro>Código errado ou vencido."
+    codigo-enviado: "<sucesso>Código enviado para <destaque>{email}</destaque>. <normal>Vale por {minutos} minutos."
+    codigo-enviado-comando: "{prefixo}<sucesso>Código enviado para <destaque>{email}</destaque>. <normal>Use <destaque>/recuperarsenha <codigo> <nova-senha></destaque> (vale por {minutos} minutos)."
+    precisa-logar: "{prefixo}<erro>Entre na sua conta primeiro: <destaque>/login <senha></destaque> ou <destaque>/registrar <senha> <senha>"
+    ja-logado: "{prefixo}<erro>Você já entrou na sua conta."
+    nao-necessario: "{prefixo}<erro>Este servidor não está pedindo senha."
+    recuperar-logado: "{prefixo}<erro>Você já entrou na conta. Para mudar a senha use <destaque>/trocarsenha <atual> <nova>"
+    email-vinculado: "{prefixo}<sucesso>E-mail <destaque>{email}</destaque> vinculado à sua conta."
+    email-confirmar-enviado: "{prefixo}<normal>Enviamos um código para <destaque>{email}</destaque>. Use <destaque>/email confirmar <codigo></destaque> ({minutos} minutos)."
+    email-confirmado: "{prefixo}<sucesso>E-mail <destaque>{email}</destaque> confirmado e vinculado."
+    email-removido: "{prefixo}<sucesso>E-mail removido da sua conta."
+    email-atual: "{prefixo}<normal>E-mail da sua conta: <destaque>{email}</destaque>. <suave>(/email vincular <email> para trocar)"
+    email-nenhum: "{prefixo}<normal>Sua conta não tem e-mail. Vincule um com <destaque>/email vincular <email></destaque> para poder recuperar a senha."
+    senha-trocada: "{prefixo}<sucesso>Senha trocada!"
+    senha-atual-errada: "{prefixo}<erro>A senha atual está errada."
+    deslogou: "{prefixo}<normal>Você saiu da sua conta."
+    logado-por-admin: "{prefixo}<sucesso>Um admin liberou a sua entrada."
+    # desconexões
+    kick-saiu: "<normal>Até a próxima!"
+    kick-nome-em-uso: "<erro>O jogador <destaque>{jogador}</destaque> já está online neste servidor."
+    kick-logout: "<normal>Você saiu da sua conta. Conecte de novo para entrar."
+    kick-conta-apagada: "<erro>A sua conta foi apagada por um admin. Conecte de novo para criar outra."
+    kick-deslogado-admin: "<erro>A sua sessão foi encerrada por um admin."
+    # /contas (admins)
+    admin-sem-conta: "{prefixo}<erro><destaque>{jogador}</destaque> não tem conta registrada."
+    admin-sem-ip: "{prefixo}<erro>Não há IP salvo para <destaque>{jogador}</destaque>."
+    admin-senha-definida: "{prefixo}<sucesso>Senha de <destaque>{jogador}</destaque> trocada. <normal>A sessão dele foi encerrada."
+    admin-apagada: "{prefixo}<sucesso>Conta de <destaque>{jogador}</destaque> apagada."
+    admin-logou: "{prefixo}<sucesso><destaque>{jogador}</destaque> foi liberado sem senha."
+    admin-nao-esperando: "{prefixo}<erro><destaque>{jogador}</destaque> não está na tela de login."
+    admin-deslogou: "{prefixo}<sucesso>Sessão de <destaque>{jogador}</destaque> encerrada."
+    admin-info:
+      - "{prefixo}<primaria>Conta de <secundaria>{jogador}</secundaria> <suave>({estado}<suave>)"
+      - "  <normal>Registrada em: <destaque>{registrado}</destaque> <suave>(IP {ip-registro})"
+      - "  <normal>Último login: <destaque>{ultimo-login}</destaque> <suave>(IP {ip})"
+      - "  <normal>E-mail: <destaque>{email}"
+      - "  <normal>Senhas erradas desde o último login: <destaque>{falhas}"
+      - "  <normal>Contas no mesmo IP: <destaque>{contas}</destaque> <suave>(/contas ip {jogador})"
+    admin-ip: "{prefixo}<normal>Contas do IP <destaque>{ip}</destaque> <suave>({quantidade})</suave><normal>: <secundaria>{contas}"
+    admin-email-ver: "{prefixo}<normal>E-mail de <secundaria>{jogador}</secundaria>: <destaque>{email}"
+    admin-email-definido: "{prefixo}<sucesso>E-mail de <destaque>{jogador}</destaque> agora é <destaque>{email}</destaque>."
+    admin-email-removido: "{prefixo}<sucesso>E-mail de <destaque>{jogador}</destaque> removido."
+    admin-local-definido: "{prefixo}<sucesso>Local de espera definido em <destaque>{local}</destaque>."
+  kits:
+    kit-nao-existe: "{prefixo}<erro>O kit <destaque>{kit}</destaque> não existe. Veja os kits com <destaque>/kits</destaque>."
+    kit-sem-permissao: "{prefixo}<erro>Você não tem permissão para pegar o kit {kit}<erro>."
+    kit-vazio: "{prefixo}<erro>O kit {kit}<erro> está vazio."
+    kit-inventario-cheio: "{prefixo}<erro>Os itens do kit {kit}<erro> não cabem no seu inventário. Libere espaço e tente de novo."
+    kit-itens-no-chao: "{prefixo}<normal>Seu inventário encheu: o resto dos itens foi para o chão."
+    kit-dado: "{prefixo}<sucesso>Kit {kit}<sucesso> entregue para <destaque>{jogador}</destaque>."
+    kit-nenhum: "{prefixo}<erro>Ainda não há nenhum kit."
+    kit-lista: "{prefixo}<normal>Kits ({quantidade}): <secundaria>{kits}"
+    kit-nome-invalido: "{prefixo}<erro>Nome inválido: <destaque>{kit}</destaque>. Use só letras minúsculas, números, - e _ (até 32)."
+    kit-ja-existe: "{prefixo}<erro>Já existe um kit chamado <destaque>{kit}</destaque>."
+    kit-criado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> criado! Coloque os itens no menu e feche para salvar. <suave>(permissão: {permissao})"
+    kit-em-edicao: "{prefixo}<erro>O kit <destaque>{kit}</destaque> está aberto no editor agora. Espere fechar."
+    kit-deletado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> apagado."
+    kit-editado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> atualizado (<destaque>{campo}</destaque>)."
+    kit-icone-mao-vazia: "{prefixo}<erro>Segure na mão o item que vai ser o ícone."
+    kit-icone-invalido: "{prefixo}<erro>Item inválido: <destaque>{valor}</destaque>. Ex.: <destaque>diamond_sword</destaque>."
+    kit-permissao-invalida: "{prefixo}<erro>Permissão inválida: <destaque>{permissao}</destaque>. Ela precisa começar com <destaque>{inicio}</destaque> (ou use padrao / nenhuma)."
+    kit-zerado: "{prefixo}<sucesso>A espera do kit {kit}<sucesso> foi zerada para <destaque>{jogador}</destaque>."
+    kit-info:
+      - "{prefixo}<primaria>Kit {exibicao} <suave>({kit})"
+      - "  <normal>Itens: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Espera: <destaque>{espera}</destaque>  <suave>·</suave>  <normal>Uso único: <destaque>{uso-unico}"
+      - "  <normal>Ícone: <destaque>{icone}</destaque>  <suave>·</suave>  <normal>Permissão: <destaque>{permissao}"
+    texto-sim: "sim"
+    texto-nao: "não"
+    texto-sem-espera: "sem espera"
+    texto-permissao-nenhuma: "nenhuma (livre)"
+    # ---- editor (admins)
+    kit-editor-aberto: "{prefixo}<normal>Editando o kit {kit}<normal>: o que estiver nas 5 primeiras linhas vira o kit. Feche o menu para salvar."
+    kit-salvo: "{prefixo}<sucesso>Kit {kit}<sucesso> salvo com <destaque>{itens}</destaque> item(ns)."
+    kit-edicao-cancelada: "{prefixo}<normal>Edição do kit {kit}<normal> cancelada; nada mudou. <suave>({devolvidos} item(ns) que você colocou voltaram para você)"
+    kit-icone-cursor-vazio: "{prefixo}<erro>Pegue um item com o mouse e clique no botão do ícone com ele."
+    kit-icone-trocado: "{prefixo}<sucesso>Ícone do kit {kit}<sucesso> trocado para <destaque>{icone}</destaque>."
+    editor-titulo: "<suave>Editando kit: {kit}"
+    editor-salvar-nome: "<sucesso><bold>Salvar"
+    editor-salvar-lore:
+      - "<normal>Grava os itens das 5 linhas de cima"
+      - "<normal>como o novo conteúdo do kit."
+      - ""
+      - "<suave>Fechar o menu também salva."
+    editor-cancelar-nome: "<erro><bold>Cancelar"
+    editor-cancelar-lore:
+      - "<normal>Fecha sem salvar: o kit não muda."
+      - "<normal>Os itens que você colocou nesta"
+      - "<normal>edição voltam para o seu inventário."
+    editor-icone-nome: "<primaria><bold>Ícone do kit"
+    editor-icone-lore:
+      - "<normal>Atual: <destaque>{icone}"
+      - ""
+      - "<secundaria>▶ Pegue um item com o mouse e clique"
+      - "<secundaria>  aqui para usá-lo como ícone."
+    editor-info-nome: "<primaria><bold>Kit {exibicao}"
+    editor-info-lore:
+      - "<normal>Espera: <destaque>{espera}"
+      - "<normal>Uso único: <destaque>{uso-unico}"
+      - "<normal>Permissão: <destaque>{permissao}"
+      - ""
+      - "<suave>Para mudar:"
+      - "<suave>/editarkit {kit} nome <texto>"
+      - "<suave>/editarkit {kit} descricao <linha1|linha2>"
+      - "<suave>/editarkit {kit} espera <tempo|0>"
+      - "<suave>/editarkit {kit} uso-unico <sim|nao>"
+      - "<suave>/editarkit {kit} permissao <nome|padrao|nenhuma>"
+    # ---- menu dos jogadores
+    menu-titulo: "<suave>Kits <normal>({pagina}/{paginas})"
+    menu-kit-nome: "{kit}"
+    menu-status-disponivel:
+      - "<sucesso>✔ Disponível"
+    menu-status-espera:
+      - "<erro>⌛ Disponível em <destaque>{tempo}"
+    menu-status-usado:
+      - "<erro>✖ Você já pegou este kit"
+    menu-status-bloqueado:
+      - "<erro>🔒 Sem permissão"
+    menu-kit-lore:
+      - "<normal>Itens: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Espera: <destaque>{espera}"
+      - ""
+      - "<secundaria>▶ Clique esquerdo: <destaque>pegar o kit"
+      - "<secundaria>▶ Clique direito: <destaque>ver os itens"
+    menu-kit-lore-unico:
+      - "<normal>Itens: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Só pode ser pego <destaque>uma vez"
+      - ""
+      - "<secundaria>▶ Clique esquerdo: <destaque>pegar o kit"
+      - "<secundaria>▶ Clique direito: <destaque>ver os itens"
+    menu-anterior: "<secundaria>« Página anterior"
+    menu-proxima: "<secundaria>Próxima página »"
+    menu-previa-titulo: "<suave>Itens do kit {kit}"
+    menu-voltar-kits: "<secundaria>« Voltar aos kits"

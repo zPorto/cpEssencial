@@ -1,0 +1,93 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: CADEIA  (/prender, /soltar, /presos, /celas, /setcela, /delcela, /pena)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   1. Fique dentro da cela e crie:     /setcela <nome>      (crie quantas quiser)
+#   2. Prenda:                          /prender <jogador> [cela] [tempo] [motivo] [-s]
+#        cela, tempo e motivo são opcionais e podem vir em qualquer ordem antes do motivo:
+#        /prender Steve 30m griefing         /prender Steve solitaria 1d xingou a staff
+#        /prender Steve                      (sem tempo: fica preso até alguém soltar)
+#        -s = silencioso (só a equipe vê o aviso)
+#   3. Solte:                           /soltar <jogador>   (ou espere o tempo acabar)
+#
+#   /presos            menu com os presos: soltar, +10 min, +1 h, -10 min, ir até a cela
+#   /presos <jogador>  situação e histórico de prisões do jogador (também para quem já foi solto)
+#   /celas             menu com as celas: ir, mudar de lugar, apagar, ver quem está em cada uma
+#   /pena              o preso vê quanto falta, o motivo e quem prendeu
+#
+#   Funciona com jogadores offline: a prisão vale quando ele entrar.
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /cadeia ?
+  ajuda: [cadeia]
+  prender: [prender, jail]
+  soltar: [soltar, unjail]
+  presos: [presos, jails]
+  celas: [celas]
+  setcela: [setcela, setjail, criarcela]
+  delcela: [delcela, deljail]
+  pena: [pena, tempopreso]
+
+configuracoes:
+  # Como o tempo da pena é contado:
+  #   online -> só passa com o preso online (sair do servidor não "cumpre" a pena)
+  #   sempre -> passa mesmo com ele offline (como um relógio normal)
+  contar-tempo: online
+
+  # Cela usada quando /prender não diz qual. "" = a cela com menos presos (ou a primeira).
+  cela-padrao: ""
+  # Sem cela-padrao: true = espalha os presos pela cela mais vazia; false = sempre a primeira.
+  distribuir-entre-celas: true
+
+  # Tempo quando /prender não informa (em segundos). 0 = sem fim (até alguém soltar).
+  tempo-padrao-segundos: 0
+  # Maior tempo que um jogador da equipe pode dar (em segundos). 0 = sem limite.
+  # Quem não pode /soltar também não pode prender "para sempre": recebe este tempo.
+  tempo-maximo-segundos: 0
+
+  # Distância máxima (em blocos) que o preso pode se afastar do ponto da cela. 0 = não limita.
+  raio: 8
+
+  # O que acontece ao ser solto:
+  #   voltar -> volta para onde estava antes de ser preso (padrão)
+  #   spawn  -> vai para o spawn (usa o módulo Spawn, se estiver ligado)
+  #   ficar  -> continua onde está
+  ao-soltar: voltar
+
+  # Mostra o tempo que falta na barra acima da hotbar.
+  barra-de-acao: true
+
+  # Chat dos presos:
+  #   normal    -> falam normalmente
+  #   so-presos -> só os presos (e a equipe com cpessencial.cadeia.notificar) veem o que eles falam
+  #   bloqueado -> não podem falar
+  chat: normal
+
+  # Comandos que o preso pode usar (sem a /). O /pena sempre funciona. Todo o resto é bloqueado.
+  comandos-permitidos:
+    - msg
+    - tell
+    - r
+    - ajuda
+    - regras
+
+  # O que o preso PODE fazer (false = bloqueado).
+  restricoes:
+    quebrar-e-colocar-blocos: false
+    # abrir portas, baús, botões, alavancas...
+    usar-blocos: false
+    causar-dano: false
+    receber-dano-de-jogadores: false
+    pegar-itens: false
+    soltar-itens: false
+
+  # Quem vê o aviso de prisão: todos | staff (cpessencial.cadeia.notificar) | ninguem
+  anunciar: todos
+  # O motivo padrão, o prefixo silencioso e o nome do console ficam em idiomas/<idioma>.yml >
+  # opcoes.cadeia (copie para cá com o mesmo nome para mudar só neste servidor).
+  formato-data: "dd/MM/yyyy HH:mm"
+  # Quantas prisões ficam no histórico de cada jogador.
+  historico-maximo: 20
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "cadeia:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

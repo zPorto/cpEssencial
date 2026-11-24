@@ -1,0 +1,74 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: ÁRVORES  (derrubar a árvore inteira, estilo TreeAssist)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Com um machado, quebre o tronco da BASE de uma árvore: a árvore inteira cai, a madeira vai
+#   para o jogador e uma muda é replantada no lugar (reflorestamento, sem árvores "flutuando").
+#
+#   Só funciona em árvores NATURAIS: o tronco precisa estar sobre terra e ter folhas naturais
+#   encostadas (folhas colocadas por jogadores não contam). Casas e construções de madeira
+#   ficam a salvo. Respeita plugins de proteção de terreno: só quebra o que o jogador poderia
+#   quebrar sozinho.
+#
+#   Permissões:
+#     cpessencial.arvores.usar           -> derrubar árvores assim
+#     cpessencial.arvores.quebrar-mudas  -> quebrar as mudas replantadas pelo módulo
+
+# Este módulo não tem comandos: tudo acontece ao quebrar a árvore com um machado.
+comandos: {}
+
+configuracoes:
+  # Ferramentas que derrubam a árvore. QUALQUER_MACHADO = todos os machados do jogo.
+  # Também dá para listar itens específicos, ex.: [DIAMOND_AXE, NETHERITE_AXE]
+  ferramentas: [QUALQUER_MACHADO]
+
+  # true = só derruba quebrando o tronco de baixo (apoiado no solo). false = qualquer tronco.
+  apenas-pela-base: true
+
+  # Agachado (Shift) o jogador quebra só o bloco, como no Minecraft normal.
+  agachar-quebra-normal: true
+
+  # Funciona também no modo criativo?
+  funcionar-no-criativo: false
+
+  # Quantas folhas naturais a árvore precisa ter para ser considerada árvore (protege construções).
+  folhas-minimas: 4
+
+  # Árvores com mais troncos que isto são ignoradas (provavelmente é uma construção).
+  limite-de-troncos: 300
+
+  # Para onde vai a madeira: inventario (direto pro jogador; o que não couber cai no pé dele),
+  # jogador (cai no pé do jogador) ou arvore (cai onde cada tronco estava, como no Minecraft).
+  destino-dos-itens: inventario
+
+  # O machado gasta durabilidade por tronco derrubado? (false = gasta só pelo primeiro bloco)
+  gastar-durabilidade: true
+
+  # Replantar a muda da mesma espécie onde a árvore estava.
+  replantar:
+    ativado: true
+    atraso-segundos: 1
+
+  # Mudas replantadas PELO MÓDULO não podem ser quebradas (nem o bloco embaixo delas) por quem
+  # não tem cpessencial.arvores.quebrar-mudas. Quando a muda vira árvore, a proteção acaba.
+  # Mudas plantadas por jogadores nunca são protegidas.
+  mudas-protegidas: true
+
+  # Blocos que contam como "solo" da base da árvore (e onde a muda pode ser replantada).
+  solos:
+    - GRASS_BLOCK
+    - DIRT
+    - COARSE_DIRT
+    - PODZOL
+    - ROOTED_DIRT
+    - MYCELIUM
+    - MOSS_BLOCK
+    - PALE_MOSS_BLOCK
+    - MUD
+    - MUDDY_MANGROVE_ROOTS
+    - MANGROVE_ROOTS
+    - CRIMSON_NYLIUM
+    - WARPED_NYLIUM
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "arvores:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

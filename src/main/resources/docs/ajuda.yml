@@ -1,0 +1,1131 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Textos de ajuda da DOCUMENTACAO.html (vem dentro do .jar; não é um arquivo de configuração)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   modulos.<id>.guia                         -> aba "Como funciona" do módulo
+#   modulos.<id>.comandos.<comando>.parametros -> o que cada parâmetro da sintaxe significa
+#        a chave é o texto de dentro de <...> ou [...] da sintaxe (ex.: "mundo|todos")
+#        o valor é um texto, ou uma lista (1ª linha = resumo; "- x: y" = explicação de cada opção)
+#   modulos.<id>.comandos.<comando>.exemplos   -> [argumentos, explicação] (o nome do comando é colocado sozinho)
+#
+#   Formatação nos textos: `código`, **negrito**; no guia, "# " = subtítulo e "- " = item de lista.
+
+modulos:
+
+  # ------------------------------------------------------------------ TELEPORTE
+  teleporte:
+    guia:
+      - "Teleporte entre jogadores de dois jeitos: o **administrativo** (`/tp`, `/tphere`, `/tpall`, `/tppos`), que é instantâneo e não pede permissão a ninguém, e o **TPA**, em que um jogador pede e o outro aceita ou recusa."
+      - "# TPA passo a passo"
+      - "- O jogador A digita `/tpa B`. B recebe a mensagem com os botões **[ACEITAR]** e **[RECUSAR]** (dá para clicar)."
+      - "- Se B aceitar, A é levado até B. Com `/tpahere B` é o contrário: B vai até A."
+      - "- O pedido expira sozinho depois de um tempo (`tpa.expirar-segundos`, padrão 60s). `/tpacancelar` desiste dos pedidos enviados."
+      - "- Quem não quer receber pedidos usa `/tptoggle`. Isso fica salvo mesmo depois de reiniciar."
+      - "# Tempo de espera"
+      - "Antes de teleportes de jogadores (`/tpa`, `/voltar` e `/warp`) há uma espera de alguns segundos (`espera.segundos`). Se o jogador se mexer ou levar dano, o teleporte é cancelado (dá para desligar cada coisa). Quem tem `cpessencial.bypass.espera` teleporta na hora. O teleporte administrativo nunca espera."
+      - "# /voltar"
+      - "O plugin guarda o lugar onde o jogador estava antes de qualquer teleporte e o lugar onde ele morreu. `/voltar` leva de volta para o último desses. Voltar ao local da morte exige `cpessencial.teleporte.voltar.morte` (vem no pacote VIP)."
+      - "# Casas (/casa)"
+      - "- `/sethome` cria uma casa onde você está. Sem nome, ela se chama `casa`; com nome (`/sethome mina`) dá para ter várias. Usar o mesmo nome de novo muda a casa de lugar."
+      - "- `/casa` leva até a casa: com uma só, vai direto; com várias, abre o **menu**. `/casa mina` vai direto para a casa mina. `/casa cama` vai até a cama ou âncora onde você renasce."
+      - "- No menu (`/casas`): clique **esquerdo** vai até a casa, clique **direito** troca o ícone pelo item que está na sua mão, **Shift + direito** apaga (pede para clicar de novo para confirmar). A esmeralda cria uma casa onde você está."
+      - "- Quantas casas cada um pode ter: `casas.limite-padrao` (padrão 1) e limites maiores por permissão em `casas.limites`. Quem tem `cpessencial.teleporte.casas.vip` recebe o limite `vip` (3), e assim por diante; vale o maior. `cpessencial.teleporte.casas.ilimitado` não tem limite."
+      - "- A equipe com `cpessencial.teleporte.casa.outros` vê e visita as casas dos outros: `/casas Steve`, `/casa Steve:mina`, `/delhome Steve:mina`."
+      - "- Dá para proibir casas em alguns mundos (`casas.mundos-bloqueados`). As casas ficam em `dados/casas.yml`."
+    comandos:
+      tp:
+        parametros:
+          jogador: "Com um nome só: você vai até esse jogador. Com dois nomes: este é o jogador que será levado."
+          alvo: "Para onde o primeiro jogador vai (outro jogador online). Mover outra pessoa exige `cpessencial.teleporte.tp.outros`."
+        exemplos:
+          - ["Steve", "Você vai até o Steve."]
+          - ["Steve Alex", "O Steve é levado até o Alex."]
+      tphere:
+        parametros:
+          jogador: "O jogador que será puxado até você."
+        exemplos:
+          - ["Steve", "O Steve aparece onde você está."]
+      tpall:
+        exemplos:
+          - ["", "Todos os jogadores online são puxados até você."]
+      tppos:
+        parametros:
+          x: ["Coordenada leste/oeste.", "- número inteiro (ex.: `100`): vai para o centro desse bloco", "- `~`: fica na sua posição atual; `~5` = 5 blocos a mais, `~-5` = 5 a menos"]
+          y: "Altura. Aceita `~` como no x (ex.: `~10` = 10 blocos acima de você)."
+          z: "Coordenada norte/sul. Aceita `~` como no x."
+          mundo: "Nome do mundo (ex.: `world_nether`). Sem informar: o mundo onde você está."
+        exemplos:
+          - ["100 64 -200", "Vai para x=100, y=64, z=-200 no seu mundo."]
+          - ["~ ~20 ~", "Sobe 20 blocos, sem sair do lugar."]
+          - ["0 100 0 world_nether", "Vai para o centro do Nether."]
+      tpa:
+        parametros:
+          jogador: "Para quem você está pedindo. Ele precisa aceitar; se não responder, o pedido expira."
+        exemplos:
+          - ["Steve", "Pede para ir até o Steve."]
+      tpahere:
+        parametros:
+          jogador: "Quem você está chamando para vir até você. Ele precisa aceitar."
+        exemplos:
+          - ["Steve", "Pede para o Steve vir até você."]
+      tpaceitar:
+        parametros:
+          jogador: "De quem aceitar o pedido. Sem informar: aceita o pedido mais recente (útil quando só há um)."
+        exemplos:
+          - ["", "Aceita o último pedido que você recebeu."]
+          - ["Steve", "Aceita o pedido do Steve, mesmo tendo outros."]
+      tpnegar:
+        parametros:
+          jogador: "De quem recusar o pedido. Sem informar: recusa o mais recente."
+        exemplos:
+          - ["", "Recusa o último pedido."]
+          - ["Steve", "Recusa o pedido do Steve."]
+      tpacancelar:
+        exemplos:
+          - ["", "Cancela todos os pedidos de teleporte que você enviou."]
+      tptoggle:
+        exemplos:
+          - ["", "Liga ou desliga o recebimento de pedidos de TPA (quem tem /tp ignora o bloqueio)."]
+      voltar:
+        exemplos:
+          - ["", "Volta para onde você estava antes do último teleporte (ou para onde morreu)."]
+      casa:
+        parametros:
+          casa:
+            - "Qual casa:"
+            - "- nome de uma casa sua (veja com /casas)"
+            - "- `cama`: a cama ou âncora onde você renasce"
+            - "- `jogador:casa`: a casa de outro jogador (exige `cpessencial.teleporte.casa.outros`)"
+            - "- sem informar: com uma casa vai direto; com várias abre o menu"
+        exemplos:
+          - ["", "Vai para a sua casa (ou abre o menu se tiver várias)."]
+          - ["mina", "Vai para a casa chamada mina."]
+          - ["cama", "Vai até a sua cama."]
+          - ["Steve:base", "Vai para a casa base do Steve (equipe)."]
+      casas:
+        parametros:
+          jogador: "De quem ver as casas. Sem informar: as suas. Ver as de outro exige `cpessencial.teleporte.casa.outros`."
+        exemplos:
+          - ["", "Abre o menu com as suas casas."]
+          - ["Steve", "Abre o menu com as casas do Steve (equipe)."]
+      sethome:
+        parametros:
+          nome: "Nome da casa (até 16 letras, números, - ou _). Sem informar: `casa`. Se já existir, a casa muda para onde você está."
+        exemplos:
+          - ["", "Cria a casa principal onde você está."]
+          - ["mina", "Cria (ou muda) a casa mina."]
+      delhome:
+        parametros:
+          casa: "Nome da casa a apagar. Para apagar a de outro jogador: `jogador:casa` (exige `cpessencial.teleporte.casa.outros`)."
+        exemplos:
+          - ["mina", "Apaga a sua casa mina."]
+          - ["Steve:base", "Apaga a casa base do Steve (equipe)."]
+
+  # ------------------------------------------------------------------ TEMPO E CLIMA
+  tempo:
+    guia:
+      - "Comandos curtos para mudar o horário e o clima, sem precisar decorar o `/time set` e o `/weather` do Minecraft."
+      - "# Em qual mundo?"
+      - "Sem informar o mundo, vale para o mundo onde você está (ou para **todos**, se `aplicar-em: todos`). Pelo console vale para todos. `todos` = todos os mundos normais (não muda o Nether nem o End)."
+      - "# Horários"
+      - "Os nomes de período (`dia`, `meiodia`, `noite`…) ficam em `periodos` no `tempo.yml` e dá para criar outros. Também aceita a hora do relógio (`18:30`) e o valor do Minecraft em ticks (0 = 06:00, 6000 = meio-dia, 18000 = meia-noite)."
+      - "`/tempo congelar` para o ciclo do dia naquele horário (o sol para no céu); `/tempo descongelar` volta ao normal."
+      - "# Clima"
+      - "`/sol`, `/chuva` e `/tempestade` aceitam uma duração opcional. Sem duração, o clima dura o tempo natural do Minecraft (ou `clima.duracao-padrao-segundos`)."
+    comandos:
+      dia:
+        parametros:
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["", "Vira dia no seu mundo."]
+          - ["todos", "Vira dia em todos os mundos."]
+      noite:
+        parametros:
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["", "Vira noite no seu mundo."]
+      tempo:
+        parametros:
+          "período|HH:MM|ticks|congelar|descongelar":
+            - "O horário desejado, de um destes jeitos:"
+            - "- período: um nome do `tempo.yml` (amanhecer, dia, meiodia, tarde, entardecer, noite, meianoite)"
+            - "- HH:MM: hora do relógio, de 00:00 a 23:59"
+            - "- ticks: número de 0 a 23999 (0 = 06:00)"
+            - "- congelar: para o ciclo do dia (exige `cpessencial.tempo.congelar`)"
+            - "- descongelar: o tempo volta a passar"
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["meianoite", "Deixa meia-noite no seu mundo."]
+          - ["18:30", "Coloca o relógio às 18:30."]
+          - ["6000 todos", "Meio-dia (6000 ticks) em todos os mundos."]
+          - ["congelar", "Para o tempo onde está."]
+      sol:
+        parametros:
+          "duração": "Quanto tempo o céu fica limpo: `30s`, `10m`, `2h`, `1d`… dá para combinar (`1h30m`). Sem informar: duração natural."
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["", "Céu limpo agora."]
+          - ["1h todos", "Céu limpo por 1 hora em todos os mundos."]
+      chuva:
+        parametros:
+          "duração": "Quanto tempo a chuva dura (`10m`, `1h`…). Sem informar: duração natural."
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["10m", "Chove por 10 minutos."]
+      tempestade:
+        parametros:
+          "duração": "Quanto tempo a tempestade com raios dura (`5m`, `1h`…). Sem informar: duração natural."
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["5m", "Tempestade por 5 minutos."]
+      clima:
+        parametros:
+          "sol|chuva|tempestade": ["O clima desejado.", "- sol: céu limpo", "- chuva: chuva (ou neve em biomas frios)", "- tempestade: chuva com raios"]
+          "duração": "Quanto tempo dura (`30s`, `10m`, `2h`…). Sem informar: duração natural."
+          "mundo|todos": ["Onde aplicar.", "- nome de um mundo: só nele", "- `todos`: em todos os mundos normais", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["tempestade 10m", "Tempestade por 10 minutos no seu mundo."]
+          - ["sol world", "Céu limpo no mundo world."]
+
+  # ------------------------------------------------------------------ CURA
+  cura:
+    guia:
+      - "`/curar` enche a vida e, pelas opções do `cura.yml`, também a fome, apaga o fogo e remove efeitos ruins (veneno, lentidão, fraqueza…). `/alimentar` só enche a fome."
+      - "Os dois têm tempo de recarga (cooldown) configurável. Quem tem `cpessencial.bypass.cooldown` não espera."
+      - "Usar em outra pessoa exige a permissão `.outros` (vem no pacote Moderador)."
+    comandos:
+      curar:
+        parametros:
+          jogador: "Quem curar. Sem informar: você mesmo. Curar outra pessoa exige `cpessencial.cura.curar.outros`."
+        exemplos:
+          - ["", "Cura você."]
+          - ["Steve", "Cura o Steve (ele recebe um aviso)."]
+      alimentar:
+        parametros:
+          jogador: "Quem alimentar. Sem informar: você mesmo. Outra pessoa exige `cpessencial.cura.alimentar.outros`."
+        exemplos:
+          - ["", "Enche a sua fome."]
+          - ["Steve", "Enche a fome do Steve."]
+
+  # ------------------------------------------------------------------ REPARAR
+  reparar:
+    guia:
+      - "Conserta a durabilidade de ferramentas, armas e armaduras."
+      - "- `/reparar`: só o item que está na sua mão."
+      - "- `/reparar todos`: todo o inventário, inclusive a armadura vestida (exige `cpessencial.reparar.todos`)."
+      - "Itens listados em `itens-bloqueados` (ex.: ELYTRA) nunca são reparados por comando. Cada forma tem seu cooldown."
+    comandos:
+      reparar:
+        parametros:
+          todos: "Escreva `todos` para reparar o inventário inteiro. Sem escrever nada: só o item da mão."
+        exemplos:
+          - ["", "Repara o item que você está segurando."]
+          - ["todos", "Repara tudo do inventário."]
+
+  # ------------------------------------------------------------------ ENTRADA E SAÍDA
+  entrada-saida:
+    guia:
+      - "Personaliza as mensagens que aparecem para todos quando alguém **entra** ou **sai** do servidor, mais uma mensagem especial na **primeira entrada**."
+      - "Também manda, só para quem entrou, uma mensagem de **boas-vindas**, um **título** na tela e um **som**."
+      - "# Formatos especiais (por permissão)"
+      - "Em `grupos` no `entrada-saida.yml`, cada grupo tem uma permissão (pode ser qualquer nome, ex.: `entradasaida.vip`) e o seu próprio texto. O jogador usa o primeiro grupo da lista cuja permissão ele tenha. Com `ignorar-ops-nos-grupos: true`, OPs usam o formato geral."
+      - "# Entrar em silêncio"
+      - "Quem tem `cpessencial.entrada-saida.silencioso` entra e sai sem aviso nenhum (ela não vem em nenhum pacote: dê de propósito)."
+      - "Variáveis nos textos: `{jogador}`, `{online}`, `{max}` e `{numero}` (quantos jogadores diferentes já entraram)."
+    comandos:
+      entradasaida:
+        parametros:
+          "ver|definir|testar|ligar|desligar":
+            - "O que fazer:"
+            - "- ver: mostra as três mensagens atuais e se estão ligadas"
+            - "- definir: troca o texto de uma mensagem (informe o tipo e o texto)"
+            - "- testar: envia para você como as mensagens e as boas-vindas ficariam"
+            - "- ligar / desligar: liga ou desliga uma das mensagens (informe o tipo)"
+          "entrada|saida|primeira-entrada": ["Qual mensagem (usado com definir, ligar e desligar).", "- entrada: quando alguém entra", "- saida: quando alguém sai", "- primeira-entrada: na primeira vez que o jogador entra no servidor"]
+          texto: "O novo texto (só com definir). Pode ter espaços, cores (`<green>`, `&a`…) e as variáveis `{jogador}`, `{online}`, `{max}`, `{numero}`."
+        exemplos:
+          - ["ver", "Mostra as mensagens atuais."]
+          - ["definir entrada <green>+ {jogador} chegou!", "Troca a mensagem de entrada."]
+          - ["desligar saida", "Para de anunciar quando alguém sai."]
+          - ["testar", "Mostra para você como ficou."]
+
+  # ------------------------------------------------------------------ WARPS
+  warps:
+    guia:
+      - "Warps são locais salvos para onde os jogadores podem ir com um comando, pelo **menu** (um baú com um ícone para cada warp) ou passando por um **portal**."
+      - "# Criar e personalizar"
+      - "- Vá até o local e use `/setwarp loja`: a warp guarda a posição e a direção em que você está olhando."
+      - "- Personalize com `/editwarp`: nome bonito com cores, ícone no menu, descrição, mudar o local, deixar privada ou renomear."
+      - "- Warp **privada** só pode ser usada por quem tem `cpessencial.warps.warp.<nome>` (ou `cpessencial.warps.warp.*`)."
+      - "# Portais"
+      - "- Construa uma moldura retangular **em pé**, igual à do portal do Nether, com o miolo vazio (de 2x3 até 21x21). Por padrão qualquer bloco sólido serve; o `warps.yml` pode limitar (ex.: só obsidiana)."
+      - "- Use `/portalwarp warp loja` para ganhar o item **Criador de Portal** e clique com o botão direito em qualquer bloco da moldura."
+      - "- **Portal para comando de teleporte:** `/portalwarp comando rtp` cria um portal que executa `/rtp` (ex.: o teleporte aleatório de outro plugin) para quem entrar. Só comandos de **teleporte** são aceitos: a primeira palavra precisa estar em `portal.comandos.liberados` no warps.yml, e comandos como op, give, ban ou gamemode são sempre recusados. O comando roda como o próprio jogador (com as permissões dele), nunca pelo console."
+      - "- Comandos com argumentos: dê um nome em `portal.comandos.destinos` (ex.: `mundo-rtp: \"rtp world\"`) e use `/portalwarp comando mundo-rtp`."
+      - "- O miolo vira a textura roxa do Nether (ou água parada) e quem passar por ele vai para a warp. Ele nunca leva ao Nether, não faz nascer piglins e a água não escorre."
+      - "- Para remover: quebre a moldura (com `cpessencial.warps.portal`), olhe para ele e use `/delportal`, `/delportal loja` para todos os portais da warp, ou `/delportal comando rtp` para todos os portais do comando."
+    comandos:
+      warp:
+        parametros:
+          warp: "Nome da warp. Sem informar: abre o menu de warps."
+          jogador: "Mandar outro jogador para a warp, na hora e sem espera (exige `cpessencial.warps.usar.outros`)."
+        exemplos:
+          - ["", "Abre o menu de warps."]
+          - ["loja", "Vai para a warp loja."]
+          - ["loja Steve", "Manda o Steve para a loja."]
+      warps:
+        parametros:
+          "página": "Qual página do menu abrir (quando há mais de 45 warps). Sem informar: a primeira."
+        exemplos:
+          - ["", "Abre o menu de warps."]
+      setwarp:
+        parametros:
+          nome: "Nome da nova warp: letras minúsculas, números, - e _ (até 32). É o nome usado nos comandos; o nome bonito com cores se coloca depois com /editwarp."
+        exemplos:
+          - ["loja", "Cria a warp loja onde você está."]
+      delwarp:
+        parametros:
+          warp: "Nome da warp que será apagada (os portais dela também são removidos)."
+        exemplos:
+          - ["loja", "Apaga a warp loja."]
+      editwarp:
+        parametros:
+          warp: "A warp que será alterada."
+          "nome|icone|descricao|local|privada|renomear|info":
+            - "O que mudar:"
+            - "- nome: o nome bonito mostrado no menu e nas mensagens (aceita cores)"
+            - "- icone: o item do menu; sem valor (ou `mao`) usa o item da sua mão, ou informe o item (ex.: `EMERALD`)"
+            - "- descricao: o texto do menu; use `|` para pular linha, ou `limpar` para apagar"
+            - "- local: move a warp para onde você está agora"
+            - "- privada: `sim` ou `nao` (privada exige permissão para usar)"
+            - "- renomear: troca o nome usado nos comandos"
+            - "- info: mostra os dados da warp"
+          valor: "O novo valor do campo escolhido (veja a lista ao lado). Não é usado em `local` e `info`."
+        exemplos:
+          - ["loja nome <gradient:gold:yellow>Loja Central", "Nome colorido no menu."]
+          - ["loja icone EMERALD", "Ícone de esmeralda."]
+          - ["loja descricao Compre e venda|Aberta 24h", "Descrição em duas linhas."]
+          - ["loja privada sim", "Só quem tem cpessencial.warps.warp.loja pode usar."]
+      portalwarp:
+        parametros:
+          "warp|comando": ["Para onde o portal leva:", "- warp: para uma warp deste plugin", "- comando: executa um comando de teleporte (ex.: /rtp de outro plugin)", "- sem `warp`/`comando` (ex.: `/portalwarp loja`): vale como warp"]
+          destino: ["O nome da warp, ou o comando de teleporte.", "Para comando: a primeira palavra (ex.: `rtp`) ou o nome de um destino de `portal.comandos.destinos` no warps.yml. Precisa estar liberado em `portal.comandos.liberados`."]
+          "nether|agua": ["Como o miolo do portal vai ficar.", "- nether: a textura roxa do portal do Nether", "- agua: água parada (que não escorre)", "- sem informar: o `portal.tipo-padrao` do warps.yml"]
+          jogador: "Quem recebe o item Criador de Portal. Sem informar: você."
+        exemplos:
+          - ["warp loja", "Recebe o item para criar um portal até a loja."]
+          - ["warp spawn agua", "Portal de água até o spawn."]
+          - ["warp arena nether Steve", "Entrega o item para o Steve."]
+          - ["comando rtp", "Portal que executa /rtp (teleporte aleatório de outro plugin)."]
+          - ["comando mundo-rtp agua", "Portal de água que executa o destino mundo-rtp do warps.yml."]
+      delportal:
+        parametros:
+          "warp|comando": "Uma warp (remove todos os portais dela) ou a palavra `comando`. Sem informar: remove o portal que você está olhando (até 8 blocos)."
+          destino: "Depois de `comando`: o comando ou destino cujos portais serão removidos (ex.: `rtp`)."
+        exemplos:
+          - ["", "Remove o portal à sua frente."]
+          - ["loja", "Remove todos os portais da loja."]
+          - ["comando rtp", "Remove todos os portais que executam /rtp."]
+
+  # ------------------------------------------------------------------ PUNIÇÕES
+  punicoes:
+    guia:
+      - "Expulsar e banir jogadores, por tempo ou para sempre, ou pelo IP. Usa a lista oficial de banimentos do servidor, então funciona junto com o `/ban` do Minecraft."
+      - "- A tela que o jogador punido vê (motivo, quem puniu, quando expira) é personalizável em `telas` no `punicoes.yml`."
+      - "- O anúncio da punição vai para **todos**, só para a **staff** (`cpessencial.punicoes.notificar`) ou para **ninguém** (`anunciar`)."
+      - "- Escreva `-s` em qualquer lugar do comando para punir em silêncio: só a staff vê."
+      - "- Quem tem `cpessencial.punicoes.imune` não pode ser punido por outros jogadores (o console pode)."
+      - "Tempos aceitos: `30s` (segundos), `10m` (minutos), `2h` (horas), `7d` (dias), `2sem` (semanas), `1mes` (meses). Pode combinar: `1d12h`."
+    comandos:
+      kick:
+        parametros:
+          jogador: "Quem expulsar (precisa estar online)."
+          motivo: "Por quê. Pode ter espaços. Sem informar: o `motivo-padrao` do punicoes.yml."
+          "-s": "Escreva `-s` para expulsar em silêncio (só a staff vê o anúncio)."
+        exemplos:
+          - ["Steve Spam no chat", "Expulsa o Steve com esse motivo."]
+          - ["Steve -s", "Expulsa sem anunciar para todos."]
+      ban:
+        parametros:
+          jogador: "Quem banir para sempre. Pode estar offline, mas precisa já ter entrado no servidor alguma vez."
+          motivo: "Por quê. Pode ter espaços. Sem informar: o motivo padrão."
+          "-s": "Escreva `-s` para banir em silêncio (só a staff vê o anúncio)."
+        exemplos:
+          - ["Steve Uso de hack", "Bane o Steve permanentemente."]
+      tempban:
+        parametros:
+          jogador: "Quem banir. Pode estar offline (se já entrou alguma vez)."
+          tempo: "Por quanto tempo: `30m`, `12h`, `7d`, `2sem`, `1mes`… ou combinado (`1d12h`)."
+          motivo: "Por quê. Pode ter espaços. Sem informar: o motivo padrão."
+          "-s": "Escreva `-s` para banir em silêncio."
+        exemplos:
+          - ["Steve 7d Ofensa no chat", "Bane o Steve por 7 dias."]
+          - ["Steve 1d12h -s", "Bane por um dia e meio, sem anunciar."]
+      unban:
+        parametros:
+          jogador: "Quem desbanir."
+        exemplos:
+          - ["Steve", "Tira o banimento do Steve."]
+      banip:
+        parametros:
+          "jogador|ip": ["De quem banir o IP.", "- nome de um jogador online: bane o IP que ele está usando", "- um IP digitado (ex.: `123.45.67.89`)"]
+          motivo: "Por quê. Pode ter espaços. Sem informar: o motivo padrão."
+          "-s": "Escreva `-s` para banir em silêncio."
+        exemplos:
+          - ["Steve Contas falsas", "Bane o IP do Steve e expulsa todos que estão nesse IP."]
+      unbanip:
+        parametros:
+          ip: "O IP que será desbanido (ex.: `123.45.67.89`)."
+        exemplos:
+          - ["123.45.67.89", "Tira o banimento desse IP."]
+      verban:
+        parametros:
+          jogador: "De quem ver o banimento."
+        exemplos:
+          - ["Steve", "Mostra o motivo, quem baniu, quando e até quando."]
+
+  # ------------------------------------------------------------------ INVENTÁRIO
+  inventario:
+    guia:
+      - "Ferramentas para a staff olhar e mexer nos itens dos jogadores, e para limpar inventários."
+      - "- `/invsee` e `/endersee` abrem os itens **de verdade** do jogador: o que for mudado vale na hora."
+      - "- Quem tem só `cpessencial.inventario.ver` (ou `.ender`) apenas **olha**. Com `.editar` pode mexer."
+      - "- Jogadores com `cpessencial.inventario.imune` só podem ser editados ou limpos por quem também é imune (ex.: admins entre si)."
+      - "- `/limpar` pede confirmação: repita o comando em até 10 segundos (dá para desligar em `limpar.pedir-confirmacao`)."
+      - "# Ferramentas de itens (admins)"
+      - "Ferramentas de itens para a equipe: criar itens, encantar, renomear, mudar a lore, editar qualquer propriedade do item da mão e tirar itens de jogadores. Todos os comandos são de admin (nenhum vem nos pacotes Jogador, VIP ou Moderador)."
+      - "# Criar itens"
+      - "- `/item diamond_sword 1` pega um item para você; `/dar Steve diamond 64` dá para outro jogador (`/dar todos ...` para todos online). A quantidade pode passar de 64: o item vem em vários montes e o que não couber cai no chão."
+      - "- Além do nome do item, vale a **sintaxe completa do Minecraft** com componentes, igual à do `/give` do jogo: `/item diamond_sword[enchantments={sharpness:5},unbreakable={}]`. Desligue em `permitir-componentes` no inventario.yml."
+      - "- Itens perigosos (bloco de comando, barreira, bedrock...) ficam em `itens-proibidos`; só quem tem `cpessencial.inventario.itens-proibidos` consegue dá-los."
+      - "# Modificar o item da mão"
+      - "- `/encantar afiacao 5`: aceita o nome do Minecraft (`sharpness`) ou o apelido em português (`afiacao`, `protecao`, `eficiencia`, `inquebravel`, `fortuna`, `toque-suave`, `remendo`, `saque`...). Sem nível, usa o máximo. Níveis acima do normal, encantamentos que não servem no item ou que não combinam exigem `cpessencial.inventario.encantar.inseguro`. Livros viram livros encantados."
+      - "- `/renomear <gradient:gold:yellow>Espada Lendária` e `/lore adicionar <gray>Linha 1|<gray>Linha 2` (use `|` para várias linhas). Aceitam cores MiniMessage e `&`."
+      - "- `/editaritem` muda o resto: quantidade, inquebrável, durabilidade, durabilidade máxima, brilho, flags (esconder encantamentos, atributos...), atributos (dano, vida, velocidade...), cor (couro, poções, estrelas de fogos), efeitos de poção, dono da cabeça, tamanho do monte, raridade, modelo, planador (elytra), resistência a fogo, esconder a descrição e encantabilidade."
+      - "- `/editaritem info` mostra tudo do item e tem um botão que copia o comando `/item ...` que recria o mesmo item, com todos os componentes."
+      - "# Remover"
+      - "- `/tiraritem Steve diamond 10` tira itens do inventário de alguém (sem quantidade: todos daquele item). `/editaritem apagar` apaga o item da sua mão e `/editaritem duplicar` faz cópias dele."
+    comandos:
+      invsee:
+        parametros:
+          jogador: "De quem ver o inventário (precisa estar online)."
+        exemplos:
+          - ["Steve", "Abre o inventário do Steve."]
+      endersee:
+        parametros:
+          jogador: "De quem ver o baú do fim (precisa estar online)."
+        exemplos:
+          - ["Steve", "Abre o baú do fim do Steve."]
+      enderchest:
+        exemplos:
+          - ["", "Abre o seu baú do fim de qualquer lugar."]
+      limpar:
+        parametros:
+          jogador: "Quem terá o inventário limpo. Sem informar: você. Outra pessoa exige `cpessencial.inventario.limpar.outros`."
+        exemplos:
+          - ["", "Limpa o seu inventário (repita para confirmar)."]
+          - ["Steve", "Limpa o inventário do Steve."]
+      dar:
+        parametros:
+          "jogador|todos": "Quem recebe o item, ou `todos` para todos os jogadores online. O jogador recebe um aviso (opção `avisar-quem-recebe`)."
+          item: ["O item:", "- o nome do Minecraft, ex.: `diamond_sword` ou `minecraft:diamond_sword`", "- ou a sintaxe com componentes, ex.: `diamond_sword[enchantments={sharpness:5}]`"]
+          quantidade: "Quantos. Sem informar: 1. Pode passar de 64 (até `quantidade-maxima` do inventario.yml, salvo com `cpessencial.inventario.sem-limite`)."
+        exemplos:
+          - ["Steve diamond 64", "Dá 64 diamantes para o Steve."]
+          - ["todos golden_apple 3", "Dá 3 maçãs douradas para todos online."]
+          - ["Steve diamond_sword[enchantments={sharpness:5}]", "Dá uma espada com Afiação V."]
+      item:
+        parametros:
+          item: ["O item:", "- o nome do Minecraft, ex.: `diamond_sword`", "- ou a sintaxe com componentes, ex.: `diamond_pickaxe[enchantments={efficiency:5,fortune:3}]`"]
+          quantidade: "Quantos. Sem informar: 1. Pode passar de 64."
+        exemplos:
+          - ["diamond 64", "Pega 64 diamantes."]
+          - ["elytra[unbreakable={}]", "Pega uma elytra inquebrável."]
+      encantar:
+        parametros:
+          "encantamento|remover|lista": ["O que fazer:", "- um encantamento: o nome do Minecraft (`sharpness`) ou o apelido em português (`afiacao`)", "- remover: tira um encantamento (ou `todos`)", "- lista: mostra os encantamentos que servem no item"]
+          nivel: "O nível do encantamento. Sem informar: o máximo normal. Acima do máximo (até `nivel-maximo-inseguro`) exige `cpessencial.inventario.encantar.inseguro`."
+        exemplos:
+          - ["afiacao 5", "Afiação V no item da mão."]
+          - ["eficiencia 10", "Eficiência X (precisa da permissão de inseguro)."]
+          - ["remover todos", "Tira todos os encantamentos."]
+          - ["lista", "Mostra o que dá para colocar no item."]
+      renomear:
+        parametros:
+          "nome|limpar": "O novo nome do item da mão (aceita cores MiniMessage e `&`), ou `limpar` para voltar ao nome normal."
+        exemplos:
+          - ["<gradient:gold:yellow>Espada Lendária", "Nome com degradê."]
+          - ["&cMachado do Caos", "Nome vermelho com código &."]
+          - ["limpar", "Volta ao nome normal."]
+      lore:
+        parametros:
+          "adicionar|definir|inserir|remover|limpar": ["O que fazer na lore (descrição) do item da mão:", "- adicionar: põe linhas no fim (use `|` para várias)", "- definir: troca o texto de uma linha", "- inserir: põe uma linha nova numa posição", "- remover: apaga uma linha", "- limpar: apaga toda a lore"]
+          linha: "O número da linha (1 = a primeira). Usado em definir, inserir e remover."
+          texto: "O texto da linha (aceita cores)."
+        exemplos:
+          - ["adicionar <gray>Forjada no Nether|<gray>Lendária", "Adiciona duas linhas."]
+          - ["definir 1 <red>Amaldiçoada", "Troca a primeira linha."]
+          - ["remover 2", "Apaga a segunda linha."]
+      editaritem:
+        parametros:
+          propriedade:
+            - "O que mudar no item da mão:"
+            - "- info: mostra tudo do item (e copia o comando que o recria)"
+            - "- quantidade: 1 a 99"
+            - "- inquebravel, planar, resistente-fogo, esconder-descricao: `sim` ou `nao`"
+            - "- brilho: `sim`, `nao` ou `padrao` (brilho de encantado)"
+            - "- durabilidade: quanto resta (ou `cheia`); durabilidade-maxima: o total (ou `padrao`)"
+            - "- flags: `adicionar`/`remover` uma flag (encantamentos, atributos, inquebravel, pode-quebrar, pode-colocar, extras, tintura, acabamento, livro), `todas` ou `limpar`"
+            - "- atributo: `adicionar <atributo> <valor> [operacao] [slot]`, `remover <atributo>` ou `limpar` (ex.: dano, vida, armadura, velocidade, tamanho, alcance-blocos)"
+            - "- cor: `#RRGGBB` ou um nome (couro, poções e estrelas de fogos)"
+            - "- pocao: `<efeito> <segundos> [nivel]` ou `limpar` (poções e flechas com efeito)"
+            - "- cabeca: o jogador dono da cabeça"
+            - "- empilhar: tamanho máximo do monte (1 a 99, ou `padrao`)"
+            - "- raridade: comum, incomum, raro, epico ou padrao (a cor do nome)"
+            - "- modelo: o modelo do item (`namespace:id`, para resource packs) ou `padrao`"
+            - "- encantabilidade: quão bons são os encantamentos da mesa de encantamento (ou `padrao`)"
+            - "- duplicar: dá cópias do item (sem número: a mesma quantidade); apagar: apaga o item"
+          valor: "O novo valor da propriedade escolhida (veja a lista ao lado)."
+        exemplos:
+          - ["info", "Mostra tudo do item."]
+          - ["inquebravel sim", "Deixa o item inquebrável."]
+          - ["atributo adicionar dano 10 somar mao", "+10 de dano com o item na mão."]
+          - ["atributo adicionar velocidade 0.2 somar-porcentagem pes", "+20% de velocidade usando nas botas."]
+          - ["flags adicionar atributos", "Esconde os atributos na descrição."]
+          - ["cor #2EB872", "Pinta a armadura de couro de verde."]
+          - ["pocao velocidade 180 2", "Velocidade II por 3 minutos."]
+          - ["empilhar 1", "O item não empilha mais."]
+      tiraritem:
+        parametros:
+          jogador: "De quem tirar (precisa estar online)."
+          item: "O item (nome do Minecraft). Com a sintaxe de componentes, só tira os itens exatamente iguais."
+          quantidade: "Quantos tirar. Sem informar: todos daquele item."
+        exemplos:
+          - ["Steve diamond 10", "Tira 10 diamantes do Steve."]
+          - ["Steve tnt", "Tira toda a TNT do Steve."]
+
+  # ------------------------------------------------------------------ PLAYTIME
+  playtime:
+    guia:
+      - "Conta quanto tempo cada jogador já ficou no servidor. Na primeira vez que o plugin vê um jogador, importa o tempo que o próprio Minecraft já tinha registrado, então ninguém começa do zero."
+      - "Os dados ficam em `dados/playtime.yml` e são salvos a cada poucos minutos e quando o servidor desliga."
+    comandos:
+      playtime:
+        parametros:
+          "jogador|top": ["O que mostrar.", "- sem informar: o seu tempo de jogo", "- nome de um jogador: o tempo dele (online ou offline; exige `cpessencial.playtime.ver.outros`)", "- top: o ranking de quem mais jogou"]
+          "página": "Página do ranking (só com `top`)."
+        exemplos:
+          - ["", "Mostra o seu tempo de jogo."]
+          - ["Steve", "Mostra o tempo do Steve."]
+          - ["top 2", "Segunda página do ranking."]
+
+  # ------------------------------------------------------------------ ALIASES
+  aliases:
+    guia:
+      - "Crie atalhos para **qualquer comando** do servidor: do Minecraft, do Paper ou de outros plugins. Já vem com `/gm` para `/gamemode` (aceita `0`–`3`, `s`, `c`, `a`, `sp`)."
+      - "# Variáveis no comando de destino"
+      - "- `{args}`: tudo o que o jogador digitar depois do atalho."
+      - "- `{1}`, `{2}`…: só o 1º, 2º… argumento."
+      - "- `{jogador}`: o nome de quem usou."
+      - "- Sem nenhuma delas, o que for digitado vai no final automaticamente."
+      - "# Conflitos"
+      - "Se o nome do atalho já existir no servidor (por exemplo, outro plugin tem `/gm`), o atalho fica **desativado** para não quebrar o outro plugin, e aparece um aviso no console. `/aliases forcar <nome>` faz o atalho substituir o comando que já existe."
+      - "Atalhos criados no jogo funcionam na hora; o Tab passa a completar os argumentos deles depois de reiniciar."
+    comandos:
+      aliases:
+        parametros:
+          "lista|criar|remover|forcar|verificar|info":
+            - "O que fazer (sem informar: lista):"
+            - "- lista: mostra seus atalhos e se estão ativos"
+            - "- criar: cria um atalho (informe o nome e o comando de destino)"
+            - "- remover: apaga um atalho"
+            - "- forcar: faz o atalho substituir um comando que já existe (`sim`/`nao`)"
+            - "- verificar: diz se um nome está livre ou quem já usa"
+            - "- info: mostra de quem é um comando e os atalhos que ele já tem de fábrica"
+          nome: "O nome do atalho, sem a `/` (com `info`: o nome do comando que você quer analisar)."
+          comando: "Com `criar`: o comando de destino, sem a `/`, com as variáveis se quiser. Com `forcar`: `sim` ou `nao`."
+        exemplos:
+          - ["", "Lista os atalhos."]
+          - ["criar spawn warp spawn", "/spawn passa a fazer /warp spawn."]
+          - ["criar gmc gamemode creative {args}", "/gmc Steve deixa o Steve no criativo."]
+          - ["verificar gm", "Mostra se /gm está livre ou quem já usa."]
+          - ["info gamemode", "Mostra o dono do /gamemode e seus atalhos."]
+          - ["forcar gm", "O /gm substitui o comando que já existia."]
+
+  # ------------------------------------------------------------------ ÁRVORES
+  arvores:
+    guia:
+      - "Derrube a árvore inteira de uma vez, como no plugin TreeAssist, e deixe o mundo se reflorestar sozinho."
+      - "# Como usar"
+      - "- Segure **qualquer machado** e quebre o tronco **de baixo** da árvore (o que está apoiado na terra)."
+      - "- Todos os troncos da árvore caem, inclusive os galhos e as árvores grossas de 2x2 e as do Nether."
+      - "- A madeira vai direto para o seu inventário (o que não couber cai no seu pé). Dá para mudar em `destino-dos-itens`."
+      - "- Depois de um segundo, uma muda da mesma espécie é plantada onde a árvore estava."
+      - "- Quer quebrar só um bloco? Fique **agachado** (Shift)."
+      - "# O que NÃO é derrubado"
+      - "- Construções: só cai o que tem **folhas naturais** encostadas (folhas colocadas por jogadores não contam) e está apoiado na terra."
+      - "- Áreas protegidas: cada tronco é quebrado como se o próprio jogador quebrasse, então plugins de proteção de terreno valem normalmente."
+      - "- Estruturas grandes demais (mais de `limite-de-troncos`)."
+      - "# Mudas protegidas"
+      - "As mudas plantadas **pelo módulo** não podem ser quebradas (nem o bloco embaixo delas, nem por água, pistão ou explosão) por quem não tem `cpessencial.arvores.quebrar-mudas`. Quando a muda vira árvore, a proteção acaba. Mudas plantadas por jogadores nunca são protegidas. Desligue com `mudas-protegidas: false`."
+      - "Este módulo não tem comandos: tudo acontece ao quebrar a árvore. Quem pode usar: `cpessencial.arvores.usar` (vem no pacote Jogador)."
+
+  # ------------------------------------------------------------------ ENTIDADES
+  entidades:
+    guia:
+      - "Limpe o mundo de uma vez: mobs, itens caídos no chão, orbes de xp, flechas, barcos e carrinhos. É o `/killall` do cpEssencial, em português."
+      - "# Como usar"
+      - "- `/remover <tipo>` remove tudo daquele tipo no mundo onde você está."
+      - "- Acrescente um número para limitar a um raio ao seu redor: `/remover itens 50`."
+      - "- Ou o nome de outro mundo (`/remover hostis world_nether`), ou `todos` para todos os mundos."
+      - "- Pelo console, sem informar o lugar, vale para todos os mundos."
+      - "# O que é protegido"
+      - "- Jogadores **nunca** são removidos."
+      - "- Mobs **domesticados** (com dono), com **nome** (etiqueta), **presos na corda** ou com **alguém montado** ficam de fora. Cada proteção pode ser desligada em `proteger`."
+      - "- Os tipos de `tipos-protegidos` (aldeões, mercador ambulante, allay e o dragão do End) não saem com as categorias (`mobs`, `passivos`, `tudo`…), só se você pedir pelo nome: `/remover villager`."
+      - "- Pedir `domesticados` ou `nomeados` remove justamente esses (o resto das proteções continua valendo)."
+      - "# Atenção"
+      - "As entidades **somem** sem deixar drops e não dá para desfazer. Quem pode usar: `cpessencial.entidades.remover` (só admins por padrão). Cada uso fica registrado no console (`registrar-no-console`)."
+    comandos:
+      remover:
+        parametros:
+          tipo:
+            - "O que remover:"
+            - "- `mobs`: todos os mobs (hostis e passivos)"
+            - "- `hostis`: só os que atacam (zumbis, creepers, esqueletos...)"
+            - "- `passivos`: animais e mobs que não atacam"
+            - "- `domesticados`: mobs com dono (lobos, gatos, cavalos...)"
+            - "- `nomeados`: mobs com nome de etiqueta"
+            - "- `itens`: itens caídos no chão"
+            - "- `xp`: orbes de experiência"
+            - "- `flechas`: flechas e tridentes cravados"
+            - "- `barcos` / `carrinhos`: barcos e carrinhos de mina"
+            - "- `tudo`: mobs, itens, xp e flechas"
+            - "- nome de um mob do Minecraft: `zombie`, `creeper`, `cow`, `villager`..."
+            - "Também aceita os nomes em inglês do Essentials: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
+          "raio|mundo|todos": ["Onde remover.", "- um número: só num raio de X blocos ao seu redor", "- nome de um mundo: só nele", "- `todos`: em todos os mundos", "- sem informar: no mundo onde você está"]
+        exemplos:
+          - ["hostis", "Remove os monstros do seu mundo."]
+          - ["itens 50", "Limpa os itens do chão num raio de 50 blocos."]
+          - ["tudo todos", "Remove mobs, itens, xp e flechas de todos os mundos."]
+          - ["zombie world_nether", "Remove só os zumbis do mundo world_nether."]
+          - ["nomeados", "Remove os mobs que receberam nome."]
+
+  # ------------------------------------------------------------------ SPAWN
+  spawn:
+    guia:
+      - "O spawn é o ponto de encontro do servidor. Além do `/spawn` de sempre, dá para ter um spawn só para **novatos** e um spawn para cada **pacote de permissões** do pacotes.yml."
+      - "# Criando os spawns"
+      - "- `/setspawn` define o spawn **principal** onde você está (e também o spawn do mundo, para a bússola apontar para ele)."
+      - "- `/setspawn primeira-entrada` define onde aparece quem entra no servidor pela **primeira vez**."
+      - "- `/setspawn vip` define o spawn do pacote **vip**: quem tem esse pacote vai para lá no `/spawn`. Se o jogador tiver vários pacotes com spawn, vale o **maior** (o último da lista do pacotes.yml)."
+      - "- `/spawns` abre um **menu** com todos: clique esquerdo vai até o spawn, clique direito muda para onde você está, Shift + direito apaga. Spawns ainda não definidos aparecem para você definir com um clique."
+      - "# O que acontece sozinho"
+      - "- **Ao entrar:** novatos vão para o spawn de primeira entrada (`ao-entrar.novatos-no-spawn`). Com `ao-entrar.sempre-no-spawn: true`, todo mundo que entra vai para o spawn."
+      - "- **Ao morrer:** com `ao-renascer: cama-ou-spawn` (padrão) o jogador renasce na cama/âncora se tiver, senão no spawn; `spawn` = sempre no spawn; `nada` = o Minecraft decide."
+      - "- **Void:** quem cai no void é levado para o spawn sem morrer (`salvar-do-void`)."
+      - "O `/spawn` usa o tempo de espera do módulo de teleporte (`usar-espera`). Os spawns ficam em `dados/spawn.yml`."
+    comandos:
+      spawn:
+        parametros:
+          jogador: "Quem mandar para o spawn. Sem informar: você. Mandar outro jogador exige `cpessencial.spawn.outros` (e não tem espera)."
+        exemplos:
+          - ["", "Vai para o spawn."]
+          - ["Steve", "Manda o Steve para o spawn."]
+      setspawn:
+        parametros:
+          tipo:
+            - "Qual spawn definir onde você está:"
+            - "- sem informar ou `principal`: o spawn de todos"
+            - "- `primeira-entrada`: onde aparecem os novatos"
+            - "- nome de um pacote do pacotes.yml (ex.: `vip`): o spawn só de quem tem esse pacote"
+        exemplos:
+          - ["", "Define o spawn principal aqui."]
+          - ["primeira-entrada", "Novatos vão aparecer aqui."]
+          - ["vip", "Spawn só de quem tem o pacote VIP."]
+      delspawn:
+        parametros:
+          tipo: "O spawn a apagar: `principal`, `primeira-entrada` ou o nome de um pacote de permissões."
+        exemplos:
+          - ["vip", "Os VIPs voltam a usar o spawn principal."]
+      spawns:
+        exemplos:
+          - ["", "Abre o menu com todos os spawns."]
+
+  # ------------------------------------------------------------------ CADEIA
+  cadeia:
+    guia:
+      - "Uma cadeia completa: várias celas, prisão com tempo, motivo e aviso, restrições que você escolhe e menus para a equipe. Funciona até com jogadores offline (a prisão vale quando eles entrarem)."
+      - "# Passo a passo"
+      - "- Entre na cela e crie com `/setcela <nome>`. Crie quantas quiser (ex.: `cela1`, `solitaria`)."
+      - "- Prenda com `/prender <jogador> [cela] [tempo] [motivo]`. Cela e tempo são opcionais e podem vir em qualquer ordem: `/prender Steve 30m griefing`, `/prender Steve solitaria 1d`. Sem tempo, fica preso até alguém soltar. Sem cela, vai para a mais vazia. Com `-s`, só a equipe vê o aviso."
+      - "- Solte com `/soltar <jogador>` ou espere o tempo acabar: ele volta para onde estava (ou para o spawn, `ao-soltar`)."
+      - "# Menus"
+      - "- `/presos`: cabeça de cada preso com cela, motivo, quem prendeu e quanto falta. Clicando: soltar, +10 minutos, +1 hora, -10 minutos ou ir até a cela."
+      - "- `/celas`: cada cela com quantos presos tem. Clique esquerdo vai até ela, direito muda de lugar, Shift + direito apaga (os presos vão para outra cela)."
+      - "- `/presos <jogador>`: situação atual e **histórico** de prisões, mesmo de quem já foi solto."
+      - "# Como o tempo conta"
+      - "Com `contar-tempo: online` (padrão) a pena só passa com o preso **online**: sair do servidor não adianta. Com `sempre`, passa como um relógio normal. O preso vê quanto falta na barra acima da hotbar e com `/pena`."
+      - "# O que o preso não pode fazer"
+      - "- Sair da cela: se andar mais que `raio` blocos, volta. Teleportes (comandos, pérolas, portais) são bloqueados. Ao morrer ou entrar de novo, volta para a cela."
+      - "- Usar comandos, menos os de `comandos-permitidos` e o `/pena`."
+      - "- Em `restricoes` você escolhe se ele pode quebrar/colocar blocos, usar portas e baús, causar dano, levar dano de jogadores, pegar e soltar itens (tudo bloqueado por padrão)."
+      - "- Chat: `normal`, `so-presos` (presos só falam entre si e com a equipe) ou `bloqueado`."
+      - "Quem tem `cpessencial.cadeia.imune` não pode ser preso. `tempo-maximo-segundos` limita o tempo que a equipe pode dar."
+    comandos:
+      prender:
+        parametros:
+          jogador: "Quem prender (online ou que já entrou no servidor)."
+          cela: "Nome da cela (veja com /celas). Sem informar: a cela com menos presos (ou `cela-padrao`)."
+          tempo: ["Por quanto tempo. Sem informar: até alguém soltar (ou `tempo-padrao-segundos`).", "- exemplos: `30s`, `10m`, `2h`, `1d`, `1d12h`, `2sem`"]
+          motivo: "Por que foi preso (aparece para ele, no aviso e no histórico)."
+          "-s": "Silencioso: o aviso vai só para a equipe (`cpessencial.cadeia.notificar`)."
+        exemplos:
+          - ["Steve 30m griefing", "Prende por 30 minutos na cela mais vazia."]
+          - ["Steve solitaria 1d xingou a staff", "Prende na cela solitaria por 1 dia."]
+          - ["Steve", "Prende até alguém soltar."]
+          - ["Steve 1h spam -s", "Prende sem avisar os jogadores."]
+      soltar:
+        parametros:
+          jogador: "Quem soltar."
+        exemplos:
+          - ["Steve", "Solta o Steve."]
+      presos:
+        parametros:
+          jogador: "Sem informar: abre o menu com os presos. Com um nome: mostra se ele está preso e o histórico de prisões."
+        exemplos:
+          - ["", "Abre o menu de presos."]
+          - ["Steve", "Situação e histórico do Steve."]
+      celas:
+        exemplos:
+          - ["", "Abre o menu de celas."]
+      setcela:
+        parametros:
+          nome: "Nome da cela (até 24 letras minúsculas, números, - ou _). Se já existir, muda de lugar."
+        exemplos:
+          - ["cela1", "Cria a cela1 onde você está."]
+      delcela:
+        parametros:
+          cela: "A cela a apagar. Quem estava nela vai para outra cela."
+        exemplos:
+          - ["cela1", "Apaga a cela1."]
+      pena:
+        exemplos:
+          - ["", "Mostra quanto falta da sua pena, o motivo e quem prendeu."]
+
+  # ------------------------------------------------------------------ NICK
+  nick:
+    guia:
+      - "Com `/nick` o jogador escolhe como aparece no **chat** e na **lista do TAB**. O nome acima da cabeça não muda (o Minecraft não permite isso sem plugins extras)."
+      - "# Cores"
+      - "O apelido aceita `&a`, `&#FF8800` e MiniMessage (`<red>`, `<gradient:red:gold>`), mas cada tipo precisa de permissão: `cpessencial.nick.cores` (cores), `cpessencial.nick.formatacao` (negrito, itálico...) e `cpessencial.nick.gradiente` (gradiente e arco-íris). O que a pessoa não pode usar é retirado. Clique, hover e outras tags nunca são aceitas."
+      - "# Regras"
+      - "- Tamanho entre `tamanho-minimo` e `tamanho-maximo` letras (as cores não contam)."
+      - "- Só os caracteres de `caracteres-permitidos` (padrão: letras, números e _)."
+      - "- Nada das `palavras-proibidas` (admin, staff...)."
+      - "- Não dá para usar o nome de outro jogador nem um apelido que outro já usa."
+      - "Quem tem `cpessencial.nick.livre` ignora essas regras (menos o tamanho). `prefixo-de-apelido` coloca um sinal antes de todo apelido (ex.: `~`) para ninguém se passar por outro."
+      - "# Descobrindo quem é quem"
+      - "`/nomereal <apelido>` mostra o nome verdadeiro (aceita parte do apelido) e `/nicks` abre um menu com quem está online usando apelido."
+    comandos:
+      nick:
+        parametros:
+          "apelido|off": ["O novo apelido, ou `off` para voltar ao nome normal.", "- aceita cores conforme as suas permissões: `&aSteve`, `<gradient:red:gold>Steve`"]
+          jogador: "Mudar o apelido de outro jogador (exige `cpessencial.nick.outros`)."
+        exemplos:
+          - ["Pedrinho", "Você passa a aparecer como Pedrinho."]
+          - ["&6Pedrinho", "Apelido dourado (precisa de cpessencial.nick.cores)."]
+          - ["off", "Volta ao seu nome normal."]
+          - ["Pedrinho Steve", "Muda o apelido do Steve."]
+      nomereal:
+        parametros:
+          apelido: "O apelido (ou parte dele) para descobrir quem é."
+        exemplos:
+          - ["Pedrinho", "Mostra quem está usando o apelido Pedrinho."]
+      nicks:
+        exemplos:
+          - ["", "Menu com os apelidos de quem está online."]
+
+  # ------------------------------------------------------------------ GERAL
+  geral:
+    guia:
+      - "O `config.yml` guarda o que vale para o plugin todo: o **prefixo** das mensagens, quais **módulos** estão ligados e as **mensagens gerais** (sem permissão, jogador não encontrado, uso correto…)."
+      - "# Idioma"
+      - "Todas as mensagens do plugin ficam num arquivo só, por idioma: `idiomas/pt_BR.yml` (português) e `idiomas/en_US.yml` (inglês) já vêm prontos, cada um separado por módulo. Escolha em `idioma` (ex.: `idioma: en_US`). Para criar outro idioma, copie o `pt_BR.yml` com outro nome (ex.: `es_ES.yml`) e traduza; o Configurador só oferece idiomas com todas as mensagens, e o que faltar usa o português."
+      - "# Identidade visual"
+      - "Em `identidade-visual` ficam o **nome do servidor** (usado no prefixo com `{servidor}`) e as **cores** do plugin: primária, secundária, normal, suave, destaque, sucesso, erro e info. As mensagens usam os papéis (`<primaria>`, `<erro>`...), não cores fixas: trocando a cor de um papel, todas as mensagens daquele papel mudam juntas. O jeito mais fácil é a página **Identidade visual** do Configurador, que tem paletas prontas, modelos de prefixo, prévia e uma ferramenta para trocar em massa as cores fixas das mensagens que você já personalizou."
+      - "O nome do plugin (cpEssencial) e o copyright continuam sempre no `/cpessencial`."
+      - "- Ligar ou desligar um módulo exige reiniciar o servidor."
+      - "- `gerar-documentacao` e `configurador` ligam ou desligam a criação desta página e do CONFIGURADOR.html."
+      - "# /cpessencial"
+      - "`/cpessencial comandos` mostra a qualquer jogador os comandos que ele pode usar, separados por módulo (passe o mouse para ver detalhes). As outras opções são só para admins (`cpessencial.admin`)."
+    comandos:
+      cpessencial:
+        parametros:
+          "comandos|recarregar|modulos|pacotes|versao":
+            - "O que fazer (sem informar: mostra a versão, uma descrição do plugin e os argumentos que você pode usar):"
+            - "- comandos: lista os comandos que você pode usar, por módulo (liberado para todos)"
+            - "- recarregar: relê todos os arquivos de configuração sem reiniciar"
+            - "- modulos: mostra os módulos ligados e desligados"
+            - "- pacotes: mostra os pacotes de permissões do pacotes.yml, os avisos e o comando pronto do LuckPerms"
+            - "- versao: o mesmo que sem argumento"
+          modulo: "Com `comandos`: mostra só os comandos de um módulo (ex.: `teleporte`)."
+          pagina: "No formato chat, se a lista não couber no chat aberto (tecla T; `linhas-do-chat` no config.yml), ela vem em páginas. Ex.: `/cpessencial comandos 2` ou `/cpessencial comandos teleporte 2`. Também dá para clicar em [Próxima »] no chat."
+        exemplos:
+          - ["comandos", "Seus comandos, separados por módulo."]
+          - ["comandos warps", "Só os comandos de warps."]
+          - ["recarregar", "Aplica as mudanças feitas nos arquivos."]
+          - ["pacotes", "Confere os pacotes de permissões."]
+
+  # ------------------------------------------------------------------ TUTORIAL E AJUDA
+  tutorial:
+    guia:
+      - "Duas formas de receber quem chega no servidor: a **ajuda** (`/ajuda`), que o jogador consulta quando quiser, e o **tutorial guiado** (`/tutorial`), um passeio de câmera pelos lugares importantes."
+      - "# /ajuda"
+      - "Você escreve as **seções** da ajuda (regras, primeiros passos, comandos, contato…) em `ajuda.secoes` no `tutorial.yml`. Cada seção tem título, descrição e, para o menu, um ícone. Elas aparecem de um destes jeitos (`ajuda.modo`):"
+      - "- **gui**: abre um menu. Cada seção é um item no espaço (`slot`) e com o bloco/item que você escolher. Clicando, o jogador recebe a descrição no chat e o título da seção na tela."
+      - "- **texto**: só chat. Escolha como mostrar (`ajuda.texto.exibicao`): `indice` (lista clicável das seções), `tudo` (todas de uma vez) ou `paginas` (algumas por vez, com botões de página)."
+      - "No modo texto você controla o cabeçalho, o rodapé, o formato do título de cada seção, um prefixo antes de cada linha, a linha que separa as seções e os botões de página. Seções com `permissao` só aparecem para quem tem a permissão."
+      - "# /tutorial"
+      - "- O jogador vira uma **câmera** (fica no modo espectador, preso): ele não anda, não usa comandos (exceto os permitidos) e não pode sair com Shift."
+      - "- A câmera passa pelas **cenas** na ordem. Em cada uma ela chega deslizando (ou num corte seco), fica parada (ou girando) pelo tempo configurado e mostra um título na tela, uma explicação no chat e um som."
+      - "- No fim, o jogador volta para onde estava (ou vai para um local escolhido) no modo de jogo em que estava. `/pulartutorial` sai na hora."
+      - "- Se o servidor cair no meio do tutorial, o jogador é devolvido ao normal quando entrar de novo."
+      - "# Criar as cenas"
+      - "- Vá até o lugar, olhe para o que a câmera deve mostrar e use `/tutorial cena adicionar 1` (depois 2, 3…). O **número é a ordem** da cena e fica fixo; a câmera fica na altura dos seus olhos."
+      - "- Edite o título, a mensagem e os tempos de cada cena no `tutorial.yml` ou no CONFIGURADOR.html."
+      - "- `/tutorial cena lista` mostra as cenas; `posicionar`, `remover`, `ir` e `mover` ajustam uma cena pelo número. Remover **não muda** o número das outras: apague a 1 e crie a 1 de novo sem bagunçar a ordem."
+      - "- `/tutorial fim definir` faz o jogador terminar onde você está; `/tutorial fim voltar` faz ele voltar para onde estava."
+      - "Dá para começar o tutorial sozinho na primeira entrada do jogador (`iniciar-na-primeira-entrada`) e rodar comandos ao terminar, como dar itens iniciais (`comandos-ao-terminar`)."
+    comandos:
+      ajudaservidor:
+        parametros:
+          "secao|pagina": ["O que abrir (sem informar: o menu, ou o índice/página 1 no modo texto).", "- nome de uma seção (ex.: `regras`) ou o número dela no índice: abre direto essa seção", "- número de página: no modo texto com `exibicao: paginas`, vai para essa página"]
+        exemplos:
+          - ["", "Abre o menu de ajuda (ou mostra o índice no chat)."]
+          - ["regras", "Mostra direto a seção de regras."]
+          - ["2", "Abre a seção 2 (ou a página 2, no modo de páginas)."]
+      tutorial:
+        parametros:
+          "iniciar|pular|cena|fim":
+            - "O que fazer (sem informar: começa o tutorial para você):"
+            - "- iniciar: começa o tutorial (para você ou para outro jogador)"
+            - "- pular: sai do tutorial em andamento"
+            - "- cena: cria e ajusta as cenas (exige `cpessencial.tutorial.editar`)"
+            - "- fim: escolhe onde o jogador termina (exige `cpessencial.tutorial.editar`)"
+          "jogador|acao":
+            - "Depende do que veio antes:"
+            - "- depois de `iniciar`: o jogador que vai ver o tutorial (exige `cpessencial.tutorial.outros`)"
+            - "- depois de `cena`: `adicionar` (nova cena onde você está), `posicionar` (muda o lugar de uma cena para onde você está), `remover`, `ir` (te leva até o ponto da cena), `mover` (muda o número/ordem de uma cena) ou `lista`"
+            - "- depois de `fim`: `definir` (o jogador termina onde você está) ou `voltar` (volta para onde estava)"
+          numero: ["O número (a ordem) da cena. Os números são fixos: veja em `/tutorial cena lista`.", "- com `adicionar`: o número da nova cena (sem informar: o próximo livre)", "- com `posicionar`, `remover`, `ir` e `mover`: a cena que será alterada"]
+          novo-numero: "Só com `mover`: o novo número (posição na ordem) da cena. Precisa estar livre."
+        exemplos:
+          - ["", "Começa o tutorial para você."]
+          - ["iniciar Steve", "Mostra o tutorial para o Steve."]
+          - ["cena adicionar 1", "Cria a cena 1 com a câmera nos seus olhos, olhando para onde você olha."]
+          - ["cena posicionar 2", "Muda o lugar da cena 2 para onde você está agora."]
+          - ["cena remover 1", "Apaga a cena 1; a 2 e a 3 continuam com os mesmos números."]
+          - ["cena mover 3 5", "A cena 3 passa a ser a cena 5 (vai mais para o fim do passeio)."]
+          - ["fim definir", "Ao terminar, o jogador vem para onde você está."]
+      pulartutorial:
+        exemplos:
+          - ["", "Sai do tutorial na hora e volta ao normal."]
+  # ------------------------------------------------------------------ AUTENTICAÇÃO
+  autenticacao:
+    guia:
+      - "Feito para servidores em **offline-mode** (pirata), onde qualquer pessoa pode entrar com qualquer nome. Cada jogador cria uma **senha** na primeira vez e precisa dela para entrar nas próximas. Em online-mode (contas originais) não é preciso: com `desligar-em-modo-online` o módulo não pede senha e avisa no console. O módulo vem **desligado** (`config.yml > modulos > autenticacao`)."
+      - "# Os dois modos (`modo`)"
+      - "- **antes-de-entrar** (padrão): depois de clicar no servidor, ainda na tela de \"Entrando no mundo\", aparece uma **tela do Minecraft com campos de senha**. Quem não acertar não chega a carregar o mundo: não vê nada, não aparece para ninguém e não dispara nada de outros plugins."
+      - "- **no-jogo**: o jogador entra no mundo e fica **parado no local de espera** (cego, invisível para os outros e sem levar dano) até entrar na conta. A mesma tela aparece por cima do jogo, e também dá para usar `/registrar` e `/login` no chat. Depois de entrar, ele volta para **onde estava quando saiu** da última vez (mesmo se o servidor cair no meio do caminho)."
+      - "# A tela"
+      - "Na primeira vez aparece a tela de **registro** (senha, repetir a senha e um e-mail opcional); nas outras, a de **login**. Os textos explicam passo a passo o que fazer e podem ser personalizados (idioma, seção `autenticacao`). Errar a senha mostra a tela de novo com o erro; depois de `tentativas` erros seguidos, ou passando `tempo-limite-segundos`, o jogador é desconectado com uma mensagem clara. Atenção: a tela do Minecraft **não esconde** o que é digitado (não existe campo com ****)."
+      - "# Enquanto não entra na conta"
+      - "O jogador não fala nem recebe o chat dos outros, não usa comandos (só os de login), não se mexe, não abre inventários, não quebra/coloca blocos, não dropa nem pega itens, não leva nem causa dano e os monstros o ignoram. Com `bloquear-nome-em-uso`, ninguém consegue entrar com o nome de quem já está online e logado (em offline-mode, isso derrubaria o dono da conta)."
+      - "# Sessão"
+      - "Com `sessao.ligada`, quem entrou na conta e volta **do mesmo IP** em até `sessao.minutos` não precisa digitar a senha. `/logout` encerra a sessão na hora."
+      - "# Recuperar a senha por e-mail"
+      - "O jogador vincula um e-mail no registro ou com `/email vincular <email>` (com `confirmar-email`, ele recebe um código e confirma com `/email confirmar <codigo>`). Se esquecer a senha, clica em **Esqueci a senha** na tela (ou usa `/recuperarsenha` no modo no-jogo), recebe um código por e-mail e define uma senha nova. Sem e-mail configurado, quem esquecer precisa de um admin: `/contas senha <jogador> <nova>`."
+      - "Para ligar, preencha `email` no `autenticacao.yml` com uma conta de e-mail só para o servidor e mude `ligado: true`. No **Gmail**: ative a verificação em 2 etapas, crie uma **senha de app** (Conta Google → Segurança → Senhas de app) e use `host: smtp.gmail.com`, `porta: 587`, `seguranca: starttls`, `usuario` = o endereço do Gmail e `senha` = a senha de app de 16 letras. Outros provedores: `porta: 465` com `seguranca: ssl` também funciona. Os textos do e-mail ficam no idioma (`email-recuperacao-*` e `email-confirmacao-*`)."
+      - "# Para admins"
+      - "`/contas` troca a senha de alguém, apaga o registro, libera quem está na tela de login, encerra sessões, mostra informações (registro, último login, IP, e-mail e senhas erradas) e lista as contas de um mesmo IP. `limite-de-contas-por-ip` impede que uma pessoa crie dezenas de contas. As senhas são guardadas embaralhadas (PBKDF2) em `dados/autenticacao.yml`: nem os admins conseguem ver a senha de ninguém. Com `esconder-senhas-do-console`, as linhas com `/login`, `/registrar` etc. não aparecem no console."
+    comandos:
+      login:
+        parametros:
+          senha: "A sua senha."
+        exemplos:
+          - ["minhasenha123", "Entra na sua conta (modo no-jogo, ou se preferir o chat à tela)."]
+      registrar:
+        parametros:
+          senha: ["A senha, duas vezes (a segunda confere se você digitou certo).", "- tamanho entre `senha.minimo` e `senha.maximo`, sem espaços", "- não pode ser o seu nome nem uma das `senha.proibidas`"]
+        exemplos:
+          - ["minhasenha123 minhasenha123", "Cria a sua conta com essa senha."]
+      recuperarsenha:
+        parametros:
+          codigo: "O código que chegou no seu e-mail (sem nada: pede um código novo)."
+          nova-senha: "A senha nova."
+        exemplos:
+          - ["", "Manda um código para o e-mail vinculado à sua conta."]
+          - ["482913 senhanova456", "Troca a senha usando o código e já entra na conta."]
+      trocarsenha:
+        parametros:
+          senha-atual: "A senha que você usa hoje."
+          nova-senha: "A senha nova (mesmas regras do registro)."
+        exemplos:
+          - ["senhavelha senhanova", "Troca a sua senha."]
+      email:
+        parametros:
+          "vincular|confirmar|remover":
+            - "O que fazer (sem nada: mostra o e-mail da sua conta):"
+            - "- vincular: liga um e-mail à conta (pode pedir confirmação por código)"
+            - "- confirmar: confirma o e-mail com o código recebido"
+            - "- remover: tira o e-mail da conta"
+          "email|codigo": "O e-mail (com vincular) ou o código (com confirmar)."
+        exemplos:
+          - ["vincular steve@gmail.com", "Liga esse e-mail à sua conta."]
+          - ["confirmar 482913", "Confirma o e-mail com o código."]
+      logout:
+        exemplos:
+          - ["", "Sai da conta e encerra a sessão: a senha vai ser pedida de novo."]
+      contas:
+        parametros:
+          "senha|apagar|logar|deslogar|info|ip|email|local":
+            - "O que fazer:"
+            - "- senha: define uma senha nova para o jogador (e encerra a sessão dele)"
+            - "- apagar: apaga o registro; o jogador cria a conta de novo"
+            - "- logar: libera sem senha um jogador que está na tela de login (modo no-jogo)"
+            - "- deslogar: encerra a sessão e desconecta o jogador"
+            - "- info: registro, último login, IPs, e-mail e senhas erradas"
+            - "- ip: contas registradas ou usadas no mesmo IP"
+            - "- email: mostra, define ou remove o e-mail da conta"
+            - "- local: o local de espera do modo no-jogo passa a ser onde você está"
+          "jogador|ip": "O jogador (ou, com `ip`, um endereço IP)."
+          valor: "A senha nova (com `senha`) ou o e-mail / `remover` (com `email`)."
+        exemplos:
+          - ["senha Steve novasenha123", "O Steve passa a entrar com novasenha123."]
+          - ["info Steve", "Mostra os dados da conta do Steve."]
+          - ["ip Steve", "Lista as contas do mesmo IP do Steve."]
+          - ["local", "Quem não entrou na conta espera aqui (modo no-jogo)."]
+  # ------------------------------------------------------------------ KITS
+  kits:
+    guia:
+      - "Um **kit** é um conjunto de itens que o jogador pega com `/kit <nome>` ou pelo menu `/kits` (clique esquerdo pega, clique direito mostra os itens). Cada kit pode ter **tempo de espera** entre usos (ex.: `1d`) ou ser de **uso único**."
+      - "# Criando e editando"
+      - "`/criarkit <nome>` cria o kit e abre o **editor**: um menu de 6 linhas. Tudo o que estiver nas **5 primeiras linhas** quando você salvar vira o kit, exatamente como está (encantamentos, nomes, lore, poções, livros...). A última linha tem os botões:"
+      - "- **Salvar** grava o kit. Fechar o menu também salva."
+      - "- **Ícone**: pegue um item com o mouse e clique no botão para usá-lo como ícone do menu."
+      - "- **Info** mostra as propriedades e os comandos para mudá-las."
+      - "- **Cancelar** fecha sem salvar. Os itens que você colocou nesta edição voltam para você; o kit não muda."
+      - "O editor abre com cópias dos itens do kit: o que você tirar de lá fica com você, e o que você colocar sai do seu inventário. Para mudar o resto, use `/editarkit <kit> <campo> <valor>` (nome, descrição, ícone, espera, uso único, permissão, renomear) e `/editarkit <kit> info` para conferir."
+      - "# Permissões"
+      - "Cada kit tem a própria permissão: `cpessencial.kits.kit.<nome>` (o kit `vip` pede `cpessencial.kits.kit.vip`). `cpessencial.kits.kit.*` libera todos. Com `/editarkit <kit> permissao <nome>` você troca por outra, sempre começando com `cpessencial.kits.` (ex.: `vip` vira `cpessencial.kits.vip`), e `permissao nenhuma` deixa o kit livre para quem tem `cpessencial.kits.usar`."
+      - "Coloque as permissões dos kits nos pacotes do `pacotes.yml` ou direto no seu plugin de permissões."
+      - "# Regras ao pegar"
+      - "- Se os itens não couberem, `inventario-cheio` decide: `soltar` (o resto vai para o chão) ou `recusar` (não entrega e a espera não começa)."
+      - "- A espera e o uso único ficam guardados em `dados/kits-usos.yml` e continuam valendo depois de reiniciar. `/editarkit <kit> zerar <jogador>` libera o kit de novo para alguém."
+      - "- `cpessencial.kits.bypass.espera` ignora a espera (o uso único continua valendo)."
+      - "- `kit-primeira-entrada` dá um kit automaticamente na primeira vez que o jogador entra."
+    comandos:
+      kit:
+        parametros:
+          kit: "Nome do kit. Sem informar, abre o menu de kits."
+          jogador: "Dar o kit a outro jogador (exige `cpessencial.kits.dar`). Não confere espera nem a permissão do kit."
+        exemplos:
+          - ["", "Abre o menu de kits."]
+          - ["inicial", "Pega o kit inicial."]
+          - ["vip Steve", "Dá o kit vip ao Steve."]
+      kits:
+        parametros:
+          página: "Página do menu, quando há muitos kits."
+        exemplos:
+          - ["", "Abre o menu de kits."]
+      criarkit:
+        parametros:
+          nome: "Nome do kit: letras minúsculas, números, - e _ (até 32). Vira também a permissão `cpessencial.kits.kit.<nome>`."
+        exemplos:
+          - ["vip", "Cria o kit vip e abre o editor para você colocar os itens."]
+      editarkit:
+        parametros:
+          kit: "O kit a editar."
+          "itens|nome|descricao|icone|espera|uso-unico|permissao|renomear|info|zerar":
+            - "O que mudar (sem informar: abre o editor de itens):"
+            - "- itens: abre o editor de itens"
+            - "- nome: nome exibido, com cores (`<gold>Kit VIP`)"
+            - "- descricao: texto do menu; separe as linhas com `|` (ou `limpar`)"
+            - "- icone: item do menu (`mao` = o item da sua mão, ou um nome como `diamond`)"
+            - "- espera: tempo entre usos (`30m`, `12h`, `1d`, `0` = sem espera)"
+            - "- uso-unico: `sim` = cada jogador pega só uma vez"
+            - "- permissao: `padrao`, `nenhuma` ou um nome (sempre com o prefixo `cpessencial.kits.`)"
+            - "- renomear: muda o nome do kit (quem já pegou continua com a espera contando)"
+            - "- info: mostra as propriedades do kit"
+            - "- zerar: libera o kit de novo para um jogador"
+          valor: "O novo valor do campo."
+        exemplos:
+          - ["vip", "Abre o editor de itens do kit vip."]
+          - ["vip nome <gold><bold>Kit VIP", "Muda o nome exibido."]
+          - ["vip espera 1d", "O kit pode ser pego uma vez por dia."]
+          - ["vip permissao nenhuma", "Qualquer um com cpessencial.kits.usar pega o kit."]
+          - ["inicial zerar Steve", "O Steve pode pegar o kit inicial de novo."]
+      delkit:
+        parametros:
+          kit: "O kit a apagar."
+        exemplos:
+          - ["vip", "Apaga o kit vip."]
+
+# ═══════════════════════════════════════════════════════════════════
+#   VARIÁVEIS DAS MENSAGENS (página "Variáveis" e configurador)
+#   variaveis.<nome>                         -> explicação geral
+#   variaveis-por-modulo.<modulo>.<nome>     -> quando o sentido muda naquele módulo
+# ═══════════════════════════════════════════════════════════════════
+variaveis:
+  prefixo: "O prefixo do plugin (config.yml > prefixo), já com o nome do servidor e as cores da identidade visual."
+  servidor: "O nome do servidor (config.yml > identidade-visual > nome-do-servidor)."
+  jogador: "Nome do jogador da mensagem (quem usou o comando, o alvo ou quem entrou/saiu, conforme a mensagem)."
+  nome: "Nome do item de que a mensagem fala (casa, warp, cela, alias, pacote...)."
+  quantidade: "Um número: quantos itens, jogadores, comandos... foram contados ou afetados."
+  mundo: "Nome do mundo (ex.: world, world_nether)."
+  x: "Coordenada X (leste/oeste)."
+  y: "Coordenada Y (altura)."
+  z: "Coordenada Z (norte/sul)."
+  local: "Posição completa: mundo e coordenadas (ex.: world 120, 64, -30)."
+  motivo: "Motivo informado no comando (ou o motivo padrão, se ninguém escreveu)."
+  autor: "Quem fez a ação (nome do jogador da equipe ou o nome do console)."
+  duracao: "Por quanto tempo (ex.: 2h 30m), ou o texto de \"sem fim\"."
+  tempo: "Um tempo já formatado (ex.: 1d 2h 3m)."
+  restante: "Quanto tempo ainda falta (ex.: 25m 10s)."
+  segundos: "Um número de segundos."
+  data: "Uma data e hora (o formato muda em formato-data)."
+  desde: "Data e hora em que começou."
+  expira: "Data e hora em que acaba."
+  valor: "O que o jogador digitou e não foi aceito."
+  tipo: "O tipo escolhido no comando."
+  comando: "Nome de um comando (sem a /)."
+  comandos: "Uma quantidade ou lista de comandos."
+  uso: "A forma certa de usar o comando, já colorida (obrigatório e opcional com cores diferentes)."
+  descricao: "A descrição do comando ou do item."
+  apelidos: "Os outros nomes do comando."
+  permissao: "A permissão necessária."
+  pacote: "O menor pacote de permissões (pacotes.yml) que já libera o comando."
+  modulo: "Nome do módulo."
+  modulos: "Quantos módulos aparecem na lista."
+  categoria: "Nome da categoria do módulo (Jogador, Mundo, Moderação, Servidor), já colorido."
+  ajuda: "O comando que mostra só os comandos daquele módulo (ex.: /teleporte ?)."
+  argumento: "Um argumento do /cpessencial (comandos, recarregar...)."
+  id: "O identificador interno (nome usado nos arquivos)."
+  total: "O total."
+  herda: "Os pacotes de permissões incluídos neste."
+  padrao: "Quem recebe o pacote sem você dar (todos, OPs ou ninguém)."
+  lp: "O comando pronto do LuckPerms para entregar o pacote."
+  aviso: "O texto de um aviso de erro no arquivo."
+  maximo: "O valor máximo permitido."
+  minimo: "O valor mínimo permitido."
+  max: "O máximo."
+  min: "O mínimo."
+  limite: "O limite permitido."
+  raio: "O raio em blocos."
+  lugar: "Onde a ação aconteceu (\"num raio de 50 blocos\", \"em world\"...)."
+  detalhes: "Detalhes da ação (ex.: quantos de cada tipo)."
+  pagina: "Número da página atual."
+  paginas: "Total de páginas."
+  online: "Quantos jogadores estão online."
+  args: "Tudo o que o jogador digitou depois do comando."
+  item: "Nome do item."
+  ip: "Endereço IP (parte dele fica escondida)."
+
+variaveis-por-modulo:
+  geral:
+    nome: "Nome bonito do pacote de permissões."
+    id: "O nome do módulo ou do pacote nos arquivos (ex.: teleporte, vip)."
+    total: "Quantas permissões o pacote libera no total."
+    servidor: "O nome do servidor ou o grupo do seu plugin de permissões que recebe o pacote (no /cpessencial pacotes)."
+    valor: "O que foi digitado e não é um número ou tempo válido."
+    comandos: "Quantos comandos o módulo tem."
+  teleporte:
+    nome: "Nome da casa."
+    casas: "Lista com os nomes das casas."
+    alvo: "Jogador até quem o outro foi levado."
+  warps:
+    nome: "Nome da warp."
+    warp: "Nome bonito da warp (com cores)."
+    exibicao: "Nome bonito da warp (com cores)."
+    warps: "Quantidade ou lista de warps."
+    criador: "Quem criou a warp."
+    icone: "Item usado como ícone no menu."
+    privada: "Se a warp é privada (sim/não)."
+    portais: "Quantos portais levam a esta warp."
+    campo: "O que foi mudado na warp (nome, ícone, descrição...)."
+    tipo: "Tipo do portal (nether ou agua)."
+    bloco: "O bloco que está no lugar errado da moldura do portal."
+    permitidos: "Os blocos aceitos na moldura do portal."
+    largura: "Largura da moldura do portal."
+    altura: "Altura da moldura do portal."
+    valor: "O que foi digitado e não foi aceito."
+  cadeia:
+    nome: "Nome digitado para a cela."
+    cela: "Nome da cela."
+    modo: "Como o tempo conta (só online ou sempre)."
+    evento: "O que aconteceu (preso, cumpriu, solto por...)."
+  tempo:
+    periodo: "Nome do período (dia, noite, meiodia...)."
+    hora: "A hora do relógio (ex.: 18:30)."
+    valor: "O que foi digitado e não é um horário ou clima válido."
+  aliases:
+    nome: "Nome do alias (o atalho)."
+    destino: "O comando que o alias executa."
+    donos: "Plugin(s) que já têm um comando com esse nome."
+    principal: "O nome principal do comando de que este é um apelido."
+    nomes: "Lista de nomes."
+    estado: "Se o alias está ligado, desligado ou em conflito."
+    detalhe: "Explicação do estado do alias."
+    alias: "Texto extra quando o nome é um apelido de outro comando."
+  entrada-saida:
+    tipo: "Qual mensagem: entrada, saída ou primeira entrada."
+    estado: "Se a mensagem está ligada ou desligada."
+    texto: "O texto da mensagem."
+  entidades:
+    tipo: "O que foi removido (mobs hostis, itens no chão...)."
+    valor: "O tipo digitado que não existe."
+  spawn:
+    tipo: "Qual spawn: principal, de primeira entrada ou de um pacote."
+    valor: "O tipo de spawn digitado que não existe."
+  nick:
+    nome: "Nome verdadeiro de outro jogador."
+    nick: "O apelido, já com as cores."
+    apelido: "O apelido procurado."
+    resultado: "\"apelido → nome real\" de cada jogador encontrado."
+  tutorial:
+    nome: "Nome da seção da /ajuda."
+    secao: "Nome da seção da /ajuda."
+    titulo: "Título da cena."
+    numero: "Número da cena (a ordem dela)."
+    cenas: "Quantas cenas existem."
+    de: "Número antigo da cena."
+    para: "Número novo da cena."
+    transicao: "Como a câmera chega na cena (deslizar ou corte)."
+  playtime:
+    status: "Se o jogador está online ou offline."
+    posicao: "Posição no ranking."
+  reparar:
+    item: "Nome do item reparado."
+  inventario:
+    comando: "Comando usado para abrir o inventário."
+  autenticacao:
+    minimo: "Tamanho mínimo da senha (senha.minimo)."
+    maximo: "Tamanho máximo da senha (senha.maximo)."
+    restantes: "Quantas tentativas de senha ainda restam antes de desconectar."
+    tentativas: "Quantas senhas erradas seguidas desconectam (tentativas)."
+    limite: "Quantas contas podem ser criadas no mesmo IP."
+    email: "O e-mail da conta (nas telas e no chat aparece parcialmente escondido, ex.: s***@g***.com)."
+    codigo: "O código de 6 números enviado por e-mail."
+    minutos: "Por quantos minutos o código do e-mail vale."
+    registrado: "Data e hora em que a conta foi criada."
+    ultimo-login: "Data e hora do último login."
+    ip: "Endereço IP do último login (ou o IP pesquisado)."
+    ip-registro: "Endereço IP de onde a conta foi criada."
+    falhas: "Senhas erradas desde o último login certo."
+    contas: "Quantidade ou lista de contas do mesmo IP."
+    estado: "Se o jogador está offline, logado ou na tela de login."
+  kits:
+    kit: "Nome bonito do kit (com cores)."
+    tempo: "Quanto falta para poder pegar o kit de novo (ex.: 5h 30m)."
+    itens: "Quantos itens o kit tem."

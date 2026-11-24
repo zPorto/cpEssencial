@@ -1,0 +1,134 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: AUTENTICAÇÃO  (/login, /registrar, /trocarsenha, /email, /recuperarsenha, /contas)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Para servidores em OFFLINE-MODE (pirata), onde qualquer pessoa pode entrar com qualquer nome:
+#   cada jogador cria uma senha na primeira vez e precisa dela para entrar nas próximas.
+#   Em online-mode (contas originais) não é necessário: veja desligar-em-modo-online.
+#
+#   Dois jeitos de pedir a senha (opção "modo"):
+#     antes-de-entrar -> uma tela com campos de senha aparece ENQUANTO o jogo conecta (depois de clicar
+#                        no servidor, antes de carregar o mundo). Só entra no mundo quem acertar a senha.
+#     no-jogo         -> o jogador entra no mundo, fica parado no local de espera (cego, invisível e sem
+#                        levar dano) e vê a mesma tela; também pode usar /registrar e /login no chat.
+#                        Depois de entrar na conta, volta para onde estava quando saiu da última vez.
+#
+#   Até entrar na conta o jogador não fala nem lê o chat, não usa comandos (só os de login),
+#   não se mexe, não mexe no inventário, não quebra/coloca blocos e não é atacado.
+#
+#   Jogadores:  /registrar <senha> <senha>   /login <senha>   /trocarsenha <atual> <nova>
+#               /email vincular <email>      /recuperarsenha   /logout
+#   Admins:     /contas senha|apagar|logar|deslogar|info|ip|email|local   (cpessencial.autenticacao.admin)
+#
+#   As senhas são guardadas embaralhadas (PBKDF2), nunca o texto da senha. Contas: dados/autenticacao.yml.
+#   Atenção: a tela do Minecraft não esconde o que é digitado (não existe campo de senha com ****).
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /autenticacao ?
+  ajuda: [autenticacao]
+  login: [login, logar, l]
+  registrar: [registrar, register, reg]
+  recuperarsenha: [recuperarsenha, recuperar, esqueciasenha]
+  trocarsenha: [trocarsenha, mudarsenha, changepassword]
+  email: [email]
+  logout: [logout, deslogar]
+  contas: [contas, auth, authadmin]
+
+configuracoes:
+  # Quando pedir a senha:
+  #   antes-de-entrar -> tela na conexão, antes de carregar o mundo (recomendado)
+  #   no-jogo         -> dentro do mundo, com o jogador travado no local de espera
+  modo: antes-de-entrar
+
+  # Se o servidor estiver em online-mode (contas originais), não pede senha e avisa no console.
+  desligar-em-modo-online: true
+
+  # Segundos para entrar na conta. Passou disso, o jogador é desconectado.
+  tempo-limite-segundos: 90
+
+  # Senhas erradas seguidas antes de desconectar.
+  tentativas: 5
+
+  # Sessão: quem entrou na conta e volta do MESMO IP dentro deste tempo não precisa digitar a senha.
+  sessao:
+    ligada: true
+    minutos: 15
+
+  # Quantas contas podem ser registradas do mesmo IP (0 = sem limite).
+  limite-de-contas-por-ip: 3
+
+  # Regras da senha.
+  senha:
+    minimo: 6
+    maximo: 32
+    # Senhas que não são aceitas (maiúsculas e minúsculas tanto faz). O próprio nome também não vale.
+    proibidas:
+      - "123456"
+      - "1234567"
+      - "12345678"
+      - "123456789"
+      - "111111"
+      - "000000"
+      - "abcdef"
+      - "qwerty"
+      - "senha"
+      - "senha123"
+      - "password"
+      - "minecraft"
+
+  registro:
+    # Mostra o campo de e-mail (opcional) na tela de registro.
+    pedir-email: true
+
+  # Recusa quem tenta entrar com o nome de alguém que já está online e logado
+  # (sem isso, em offline-mode, a pessoa derrubaria o dono da conta).
+  bloquear-nome-em-uso: true
+
+  # Tira do console/log as linhas com /login, /registrar, /trocarsenha... (elas mostram a senha).
+  esconder-senhas-do-console: true
+
+  # Só para o modo no-jogo:
+  no-jogo:
+    # Leva o jogador para o local de espera (defina com /contas local; sem definir = spawn do mundo principal).
+    travar-no-local-de-espera: true
+    # Depois de entrar na conta, volta para onde estava quando saiu da última vez.
+    voltar-para-ultima-localizacao: true
+    # Cegueira enquanto espera (não vê o mapa nem quem está por perto).
+    cegueira: true
+    # Os outros jogadores não veem quem ainda não entrou na conta.
+    esconder-dos-outros: true
+    # Abre a tela de registro/login. false = só os comandos /registrar e /login no chat.
+    mostrar-tela: true
+    # A cada quantos segundos repete as instruções no chat e na tela.
+    lembrete-segundos: 15
+
+  # E-mail: para o jogador recuperar a senha sozinho. Sem isso, quem esquecer a senha precisa de um admin
+  # (/contas senha <jogador> <nova>). Use uma conta de e-mail só para o servidor.
+  # Gmail: ative a verificação em 2 etapas e crie uma "senha de app" (myaccount.google.com > Segurança >
+  # Senhas de app); use host smtp.gmail.com, porta 587, seguranca starttls, usuario = seu e-mail e
+  # senha = a senha de app de 16 letras (não a senha normal).
+  email:
+    ligado: false
+    host: "smtp.gmail.com"
+    # 587 = starttls (mais comum) | 465 = ssl | 25 = nenhuma
+    porta: 587
+    # starttls | ssl | nenhuma
+    seguranca: starttls
+    usuario: ""
+    # Senha do e-mail (no Gmail: uma "senha de app"). Por segurança ela NÃO aparece no CONFIGURADOR.html
+    # nem na DOCUMENTACAO.html: escreva direto aqui.
+    senha: ""
+    # Endereço que aparece como remetente ("" = o mesmo do usuario).
+    remetente: ""
+    # Nome que aparece como remetente. {servidor} = o nome do servidor (config.yml > identidade-visual).
+    nome-do-remetente: "{servidor}"
+    # Ao vincular um e-mail, manda um código para confirmar que o e-mail é mesmo do jogador.
+    confirmar-email: true
+    # Por quantos minutos o código vale.
+    codigo-minutos: 15
+    # Tempo mínimo entre dois e-mails para o mesmo jogador (evita spam).
+    intervalo-entre-envios-segundos: 60
+    # Os textos dos e-mails ficam em idiomas/<idioma>.yml, seção "autenticacao:".
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "autenticacao:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

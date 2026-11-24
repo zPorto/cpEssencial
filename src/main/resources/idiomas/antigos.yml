@@ -1,0 +1,110 @@
+# Valores padrão das versões anteriores dos textos que saíram dos modulos/*.yml e foram para o
+# idioma (opcoes:). Ao atualizar, quem ainda tem exatamente estes textos no disco passa a usar
+# os do idioma escolhido; textos personalizados continuam valendo. Não é um arquivo de configuração.
+opcoes:
+  entrada-saida:
+    entrada:
+      mensagem: "<suave>[<sucesso>+</sucesso>]</suave> <normal>{jogador}"
+    saida:
+      mensagem: "<suave>[<erro>-</erro>]</suave> <normal>{jogador}"
+    primeira-entrada:
+      mensagem: "<suave>[<primaria>★</primaria>]</suave> <secundaria>{jogador}</secundaria> <normal>entrou pela primeira vez! <suave>(#{numero})"
+    boas-vindas:
+      linhas:
+        - ""
+        - "  <primaria><bold>Bem-vindo(a), {jogador}!</bold></primaria>"
+        - "  <normal>Jogadores online: <destaque>{online}/{max}</destaque>"
+        - "  <normal>Digite <secundaria><click:run_command:/ajuda>/ajuda</click></secundaria> para aprender mais sobre o servidor."
+        - ""
+    titulo:
+      titulo: "<primaria><bold>Bem-vindo!"
+      subtitulo: "<normal>{jogador}"
+
+  warps:
+    menu:
+      titulo: "<suave>Warps <normal>({pagina}/{paginas})"
+      lore:
+        - "<normal>{descricao}"
+        - ""
+        - "<suave>{mundo} • {x}, {y}, {z}"
+        - "<secundaria>▶ Clique para teleportar"
+      lore-sem-acesso:
+        - "<erro>✖ Você não tem acesso a esta warp"
+      navegacao:
+        anterior: "<secundaria>« Página anterior"
+        proxima: "<secundaria>Próxima página »"
+    portal:
+      item:
+        nome: "<light_purple><bold>Criador de Portal"
+        lore:
+          - "<normal>Warp: {warp}"
+          - "<normal>Preenchimento: <destaque>{tipo}"
+          - ""
+          - "<secundaria>Clique com o botão direito na"
+          - "<secundaria>moldura de um portal para criá-lo."
+
+  punicoes:
+    motivo-padrao: "Você quebrou as regras do servidor."
+    nome-do-console: "Console"
+    prefixo-silencioso: "<suave>[<normal>silencioso</normal>]</suave> "
+    telas:
+      kick:
+        - "<erro><bold>Você foi expulso do servidor!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+      ban:
+        - "<erro><bold>Você está banido permanentemente!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+        - ""
+        - "<suave>Acha que foi um engano? Fale com a staff."
+      tempban:
+        - "<erro><bold>Você está banido temporariamente!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+        - "<normal>Expira em: <destaque>{expira}</destaque> <suave>(faltam {duracao})"
+      banip:
+        - "<erro><bold>Seu IP está banido deste servidor!"
+        - ""
+        - "<normal>Motivo: <destaque>{motivo}"
+        - "<normal>Por: <destaque>{autor}"
+
+  cadeia:
+    motivo-padrao: "Sem motivo"
+    nome-do-console: "Console"
+    prefixo-silencioso: "<normal>[Silencioso]</normal> "
+
+  tutorial:
+    ajuda:
+      gui:
+        titulo: "<suave>Ajuda — clique num item"
+      texto:
+        cabecalho:
+          - "<suave><strikethrough>                                                            </strikethrough>"
+          - "<primaria><bold>  AJUDA DO SERVIDOR</bold></primaria> <suave>— olá, {jogador}!"
+          - ""
+        rodape:
+          - ""
+          - "<suave>  Clique numa seção ou use /ajuda \\<número>"
+          - "<suave><strikethrough>                                                            </strikethrough>"
+        item-indice: "  <suave>{numero}.</suave> <click:run_command:'/ajuda {id}'><hover:show_text:'<normal>Clique para abrir'>{titulo}</hover></click> <suave>—</suave> {resumo}"
+        titulo-secao: "<suave>»</suave> {titulo}"
+        navegacao: "  {anterior} <normal>Página {pagina}/{paginas}</normal> {proxima}"
+        botao-anterior: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Página anterior'><secundaria>[« Anterior]</secundaria></hover></click>"
+        botao-proxima: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Próxima página'><secundaria>[Próxima »]</secundaria></hover></click>"
+    tutorial:
+      dica-pular: "<normal>Use <secundaria>/pulartutorial</secundaria> para pular"
+
+# Outras versões antigas do mesmo texto
+variantes:
+  entrada-saida:
+    boas-vindas:
+      linhas:
+        - - ""
+          - "  <gold><bold>Bem-vindo(a), {jogador}!</bold></gold>"
+          - "  <gray>Jogadores online: <white>{online}/{max}</white>"
+          - "  <gray>Digite <yellow><click:suggest_command:/warps>/warps</click></yellow> para ver os destinos."
+          - ""

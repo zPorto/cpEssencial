@@ -1,0 +1,132 @@
+# ═══════════════════════════════════════════════════════════════════
+#   cpEssencial — PACOTES DE PERMISSÕES
+# ═══════════════════════════════════════════════════════════════════
+#
+#   O que é um pacote:
+#     Um "kit" pronto de permissões do cpEssencial. Cada pacote vira UMA permissão:
+#       cpessencial.pacote.<nome>
+#     Quem tem essa permissão ganha todas as permissões listadas no pacote.
+#     Ex.: dar cpessencial.pacote.vip = liberar /curar, /reparar, /ec, 3 casas...
+#
+#   O que NÃO é:
+#     Não é um módulo e não cria grupos de jogadores. Quem coloca jogadores em grupos é o seu
+#     plugin de permissões (LuckPerms etc.). Você só entrega o pacote para o grupo dele:
+#       /lp group vip permission set cpessencial.pacote.vip true
+#     E só aceita permissões do próprio cpEssencial (cpessencial.*).
+#     (O nome antigo cpessencial.grupo.<nome> continua funcionando.)
+#
+#   Como editar:
+#     - Liste os pacotes do MENOR para o MAIOR (a ajuda e a documentação usam essa ordem
+#       para mostrar "o menor pacote que já libera o comando").
+#     - Renomeie, apague ou crie pacotes à vontade (o nome vira cpessencial.pacote.<nome>).
+#     - Depois de editar: /cpessencial recarregar   (use /cpessencial pacotes para conferir)
+#       Se usar LuckPerms e a mudança não aparecer na hora, rode /lp sync.
+#
+#   Campos de cada pacote:
+#     nome:               nome bonito usado na ajuda e na documentação
+#     descricao:          para que serve o pacote
+#     padrao:             quem recebe o pacote SEM você dar: todos | op | ninguem
+#     herda:              pacotes deste arquivo que este também inclui (ex.: o VIP inclui o Jogador)
+#     permissoes:         permissões do cpEssencial. Ponha "-" na frente para TIRAR uma
+#                         permissão que viria de um pacote herdado. Ex.: "-cpessencial.reparar.mao"
+#                         Curingas valem: "cpessencial.teleporte.*" (todo o módulo), "cpessencial.*" (tudo)
+#     grupo-no-servidor:  nome do grupo equivalente no SEU plugin de permissões (ex.: o grupo "vip"
+#                         do LuckPerms). Só serve para montar os comandos prontos do LuckPerms.
+#
+#   A lista de todas as permissões está no DOCUMENTACAO.html (página "Todas as permissões").
+
+pacotes:
+  jogador:
+    nome: "Jogador"
+    descricao: "Permissões básicas de jogador"
+    padrao: todos
+    grupo-no-servidor: default
+    permissoes:
+      - cpessencial.teleporte.tpa
+      - cpessencial.teleporte.tpahere
+      - cpessencial.teleporte.tpaceitar
+      - cpessencial.teleporte.tptoggle
+      - cpessencial.teleporte.voltar
+      - cpessencial.warps.usar
+      - cpessencial.playtime.ver
+      - cpessencial.playtime.ver.outros
+      - cpessencial.playtime.top
+      - cpessencial.arvores.usar
+      - cpessencial.tutorial.ajuda
+      - cpessencial.tutorial.ver
+      - cpessencial.teleporte.casa
+      - cpessencial.spawn.usar
+      - cpessencial.cadeia.pena
+      - cpessencial.nick.nomereal
+      - cpessencial.kits.usar
+      - cpessencial.kits.kit.inicial
+      - cpessencial.autenticacao.conta
+
+  vip:
+    nome: "VIP"
+    descricao: "Jogador + vantagens VIP"
+    padrao: ninguem
+    grupo-no-servidor: vip
+    herda: [jogador]
+    permissoes:
+      - cpessencial.teleporte.voltar.morte
+      - cpessencial.cura.curar
+      - cpessencial.cura.alimentar
+      - cpessencial.reparar.mao
+      - cpessencial.inventario.enderchest
+      - cpessencial.teleporte.casas.vip
+      - cpessencial.nick.usar
+      - cpessencial.nick.cores
+
+  moderador:
+    nome: "Moderador"
+    descricao: "VIP + ferramentas de moderação"
+    padrao: ninguem
+    grupo-no-servidor: moderador
+    herda: [vip]
+    permissoes:
+      - cpessencial.teleporte.tp
+      - cpessencial.teleporte.tphere
+      - cpessencial.teleporte.tppos
+      - cpessencial.cura.curar.outros
+      - cpessencial.cura.alimentar.outros
+      - cpessencial.reparar.todos
+      - cpessencial.punicoes.kick
+      - cpessencial.punicoes.tempban
+      - cpessencial.punicoes.verban
+      - cpessencial.punicoes.notificar
+      - cpessencial.inventario.ver
+      - cpessencial.inventario.ender
+      - cpessencial.bypass.cooldown
+      - cpessencial.bypass.espera
+      - cpessencial.bypass.invisiveis
+      - cpessencial.teleporte.casas.moderador
+      - cpessencial.teleporte.casa.outros
+      - cpessencial.spawn.outros
+      - cpessencial.cadeia.prender
+      - cpessencial.cadeia.soltar
+      - cpessencial.cadeia.ver
+      - cpessencial.cadeia.notificar
+      - cpessencial.nick.formatacao
+      - cpessencial.kits.dar
+
+  admin:
+    nome: "Admin"
+    descricao: "Acesso total ao cpEssencial"
+    padrao: op
+    grupo-no-servidor: admin
+    herda: [moderador]
+    permissoes:
+      - cpessencial.*
+
+# Exemplo de pacote novo (tire os # para usar):
+#  construtor:
+#    nome: "Construtor"
+#    descricao: "Equipe de construção: voa entre warps e cria portais"
+#    padrao: ninguem
+#    grupo-no-servidor: builder
+#    herda: [jogador]
+#    permissoes:
+#      - cpessencial.warps.*
+#      - cpessencial.tempo.horario
+#      - "-cpessencial.warps.deletar"     # tira só essa do curinga acima

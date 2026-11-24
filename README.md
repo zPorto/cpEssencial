@@ -1,0 +1,245 @@
+<p align="center"><img src="logo/cpessencial-escuro.png" alt="cpEssencial" width="560"></p>
+
+# cpEssencial
+
+**Comandos essenciais em português para servidores Minecraft, feitos para o Paper 26.3.**
+
+Uma alternativa brasileira e modular ao EssentialsX: teleporte, TPA e casas, spawn, tempo e clima, cura,
+reparar, mensagens de entrada e saída, warps com menu e portais, punições, cadeia, inventários, tempo de
+jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens para admins e login para servidores offline-mode. Cada módulo tem o próprio arquivo de configuração, com comandos, opções e
+mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
+fazem falta.
+
+> **Compatibilidade:** feito e compilado para **Paper 26.3** (build #257), com **Java 25**.
+> Não funciona em Spigot nem em Bukkit, e não foi feito para versões mais antigas do Paper.
+
+## Destaques
+
+- **Tudo em português:** comandos, mensagens e documentação.
+- **Configuração organizada:** um `.yml` por módulo, com as seções `comandos`, `configuracoes` e `mensagens`.
+- **Comandos renomeáveis:** troque o nome e crie apelidos para qualquer comando, sem mexer no código.
+- **Pacotes de permissões prontos:** jogador, vip, moderador e admin — é só entregar cada pacote a um grupo do LuckPerms.
+- **Documentação gerada sozinha:** o servidor cria um `DOCUMENTACAO.html` interativo com seus comandos, permissões, opções e mensagens.
+- **Ajuda no jogo:** `/<modulo> ?` e `/cpessencial comandos` listam os comandos, com detalhes ao passar o mouse.
+- **Textos coloridos:** aceita MiniMessage (`<gradient:gold:yellow>`) e os códigos clássicos (`&a`, `&#FF8800`).
+
+## Instalar
+
+1. Use um servidor **Paper 26.3** com **Java 25** ou mais novo.
+2. Baixe o `cpEssencial-x.y.z.jar` na página de [Releases](../../releases).
+3. Coloque o arquivo na pasta `plugins` do servidor e reinicie.
+4. Os arquivos de configuração e o `DOCUMENTACAO.html` são criados em `plugins/cpEssencial/`.
+5. Entregue os pacotes de permissões prontos aos grupos do seu LuckPerms (veja a seção **Permissões**).
+
+## Compilar
+
+No topo do `build.ps1` há uma seção **CONFIGURAÇÃO**:
+
+```powershell
+$versao        = '1.0'   # versão do plugin
+$modoSnapshot  = $true   # $true = SNAPSHOT (teste)   $false = LANÇAMENTO
+$pastaServidor = ''      # opcional: copia o .jar para <pasta>\plugins a cada build
+```
+
+Depois é só rodar `.\build.ps1` (ou apertar F5 com o arquivo aberto no VS Code). Para mudar só uma vez,
+sem editar o arquivo:
+
+```powershell
+.\build.ps1 -Snapshot                  # força SNAPSHOT: target\cpEssencial-1.0-SNAPSHOT-b1.jar, b2, b3...
+.\build.ps1 -Release                   # força LANÇAMENTO: target\cpEssencial-1.0.jar
+.\build.ps1 -Servidor "C:\meu-server"  # e já copia para C:\meu-server\plugins
+.\build.ps1 -VerContagem               # mostra em que build SNAPSHOT a versão atual está
+.\build.ps1 -Snapshot -ZerarContagem   # recomeça a contagem (a build gerada vira b1)
+```
+
+Use o modo SNAPSHOT enquanto faz pequenas mudanças: cada compilação soma +1 na build daquela versão, e o
+número aparece no nome do `.jar` e no `/cpessencial` do jogo. A contagem fica em `build-snapshots.txt`
+(uma linha por versão) e recomeça sozinha quando você muda a `$versao` no `build.ps1`. Na pasta `target`
+ficam só os 5 snapshots mais recentes. Quando estiver pronto, mude para `$modoSnapshot = $false` (ou use `-Release`) para o lançamento.
+
+Precisa só de um JDK 25+ (não usa Maven/Gradle). O jar do Paper **não vem no repositório**: coloque o
+`paper-26.3-xxx.jar` na pasta `paper/` (baixe em papermc.io/downloads/paper). Na primeira
+vez o script prepara a API a partir dele (baixa o jar oficial da Mojang uma vez). Ao atualizar o Paper,
+troque o jar dessa pasta e apague `.build/libs`.
+
+## Arquivos de configuração
+
+```
+plugins/cpEssencial/
+├─ config.yml            idioma, identidade visual (nome do servidor e cores), prefixo, módulos ligados
+├─ pacotes.yml           pacotes de permissões: o que cada pacote libera
+├─ modulos/
+│  ├─ teleporte.yml      cada arquivo tem 2 partes:
+│  ├─ tempo.yml            comandos:      nomes/apelidos (lista vazia = comando desligado)
+│  ├─ cura.yml             configuracoes: opções do módulo
+│  ├─ reparar.yml
+│  ├─ entrada-saida.yml
+│  ├─ warps.yml
+│  ├─ punicoes.yml
+│  ├─ inventario.yml
+│  ├─ playtime.yml
+│  ├─ entidades.yml
+│  ├─ spawn.yml
+│  ├─ cadeia.yml
+│  ├─ nick.yml
+│  ├─ kits.yml
+│  └─ autenticacao.yml
+├─ dados/                salvo pelo plugin (warps, casas, spawns, cadeia, apelidos, playtime...)
+├─ editor/               usado pelo CONFIGURADOR.html (alterações, estado atual e backups)
+├─ CONFIGURADOR.html     muda todas as opções sem editar os .yml (abra no navegador)
+└─ DOCUMENTACAO.html     documentação interativa (abra no navegador)
+```
+
+**Configurador (`CONFIGURADOR.html`)** — página para mudar opções, nomes de comandos, mensagens (com prévia
+das cores) e pacotes de permissões sem abrir os `.yml`, com explicação de cada opção. Abra no Edge ou Chrome **no
+mesmo PC do servidor**, clique em *Conectar à pasta* e escolha `plugins/cpEssencial`. As alterações são gravadas
+em `editor/alteracoes.json` e o plugin as aplica sozinho em 1–2 s (ou quando o servidor ligar), mantendo os
+comentários dos arquivos e guardando uma cópia em `editor/backup/`. Antes de salvar, se houver alterações sensíveis (desligar módulos ou o configurador, trocar o idioma, mexer em pacotes de permissões, renomear/desligar comandos, apagar itens, tirar proteções) ou 3 ou mais, abre uma revisão com cada alteração (antes → depois, com "desfazer") e as sensíveis precisam ser confirmadas uma a uma. Servidor hospedado: clique em
+*Baixar alterações* e envie o arquivo para `plugins/cpEssencial/editor/`. Também cria, edita e apaga itens das
+listas: pacotes de permissões, seções da /ajuda, aliases, formatos de entrada/saída e períodos do /tempo; warps e cenas do
+tutorial podem ser editadas e apagadas (cenas também duplicadas), mas são criadas no jogo porque precisam de uma
+posição. Só altera opções que já existem (ou itens dessas listas), conferindo o tipo de cada valor. Desative com
+`configurador: false`.
+
+O `DOCUMENTACAO.html` é uma página única que funciona offline: busca global, uma página por módulo
+(guia "Como funciona", comandos com a explicação de cada parâmetro e exemplos prontos, permissões, opções com
+valores atuais e mensagens com prévia das cores), tabela de permissões × pacotes, gerador de comandos do LuckPerms,
+guia do configurador e um testador de formatação. Os textos de ajuda ficam em `src/main/resources/docs/ajuda.yml`. É recriada ao iniciar o servidor
+e a cada `/cpessencial recarregar`, refletindo a configuração atual. O visual fica em
+`src/main/resources/docs/template.html`. Desative com `gerar-documentacao: false` no `config.yml`.
+
+## Idiomas e identidade visual
+
+**Idiomas** — todas as mensagens ficam num arquivo só por idioma, separado por módulo:
+`plugins/cpEssencial/idiomas/pt_BR.yml` (padrão) e `idiomas/en_US.yml` (inglês) já vêm prontos. Escolha em
+`config.yml > idioma`. Para criar outro idioma, copie o `pt_BR.yml` com outro nome (ex.: `es_ES.yml`) e traduza;
+o Configurador só oferece idiomas completos, e o que faltar usa o português. No Configurador e na documentação as
+mensagens continuam aparecendo dentro de cada módulo — só as que vale a pena personalizar (avisos que o jogador vê
+no dia a dia, anúncios de punição/cadeia, teleporte...), cada uma explicando qual comando a mostra e para quem.
+Menus, botões, erros de validação e respostas de comandos de administração ficam na seção `interface:` do arquivo,
+só para tradução. O arquivo do idioma traduz tudo o que o jogador vê: mensagens,
+descrição e forma de usar de cada comando (`comandos:`), menus, nomes dos módulos e categorias, e os textos que ficam
+nas opções, como telas de ban/kick, mensagens de entrada/saída e menu de warps (`opcoes:`). Um texto escrito no `.yml`
+do módulo vale no lugar do idioma. O conteúdo que você cria (seções da /ajuda, cenas, warps, aliases) não muda com o
+idioma. O `DOCUMENTACAO.html` e o `CONFIGURADOR.html` também saem no idioma escolhido (refeitos no
+`/cpessencial recarregar`); em inglês, comandos que têm apelido em inglês aparecem com ele (`/casa` → `/home`) e os
+outros continuam como são. Ao trocar de idioma, as mensagens que você personalizou vão junto para o novo idioma.
+
+**Identidade visual** — em `config.yml > identidade-visual` ficam o nome do servidor (`{servidor}`, usado no
+prefixo) e as cores do plugin por papel: `<primaria>`, `<secundaria>`, `<normal>`, `<suave>`, `<destaque>`,
+`<sucesso>`, `<erro>` e `<info>`. As mensagens usam os papéis, então trocar uma cor muda todas as mensagens daquele
+papel. A página **Identidade visual** do Configurador tem paletas prontas, modelos de prefixo, prévia ao vivo e uma
+ferramenta para converter em massa as cores fixas (`<gold>`, `<red>`...) de mensagens personalizadas. O nome do
+plugin e o copyright continuam sempre no `/cpessencial`. O visual do CONFIGURADOR.html e do DOCUMENTACAO.html é
+escolha de quem está vendo: no topo das páginas, o botão ◐ troca claro/escuro e a bolinha colorida troca a cor do
+painel (cores rápidas ou qualquer outra), guardados naquele navegador.
+
+**Logo** — o logo do cpEssencial (o cubo "CPE", em `logo/`) é o ícone de cima das páginas. Na Identidade visual do
+Configurador dá para enviar o logo do seu servidor (o meio de uma imagem quadrada é usado), que fica em
+`plugins/cpEssencial/logo.png`; apagando, o logo do cpEssencial volta (ele fica dentro das páginas e não pode ser
+apagado).
+
+**Console** — ao ligar, o plugin mostra um aviso colorido com a versão, se carregou sem erros (ou quantos problemas
+houve), módulos, comandos, idioma, tempo de carregamento e o copyright. Na primeira vez (plugin recém-instalado) ele
+pede para ler a documentação e fazer a configuração inicial no configurador; depois só lembra onde tirar dúvidas e
+personalizar o visual. Os textos ficam em `idiomas/<idioma>.yml > nativo`.
+
+**Variáveis** — a página *Variáveis das mensagens* da documentação lista, por módulo, cada `{variável}`, o que ela
+mostra e onde aparece; no Configurador, as variáveis de cada mensagem aparecem embaixo dela (clique para inserir).
+
+> Atualizando de uma versão antiga: as seções `mensagens:` dos `.yml` vão sozinhas para `idiomas/pt_BR.yml`.
+> As mensagens que você personalizou são mantidas; as que estavam no padrão passam a usar o padrão novo, com as
+> cores da identidade. O prefixo padrão antigo também é trocado pelo novo (com o nome do servidor).
+
+Textos aceitam as cores da identidade, MiniMessage (`<green>`, `<gradient:red:gold>`, `<click:...>`) **e** códigos `&a`/`&#FF8800`.
+`/cpessencial recarregar` aplica mudanças; ligar/desligar módulos ou renomear comandos exige reiniciar.
+
+## Comandos
+
+| Módulo | Comandos (apelidos) |
+|---|---|
+| Teleporte | `/tp <jogador> [alvo]`, `/tphere` (puxar, s), `/tpall`, `/tppos x y z [mundo]` (aceita `~`), `/tpa`, `/tpahere` (tpaqui), `/tpaceitar` (tpaccept), `/tpnegar` (tpdeny), `/tpacancelar`, `/tptoggle`, `/voltar` (back); casas: `/casa [nome\|cama]` (home), `/casas` (homes, abre o menu), `/sethome [nome]`, `/delhome <nome>` — limite de casas por permissão |
+| Tempo | `/dia`, `/noite`, `/tempo <período\|HH:MM\|ticks\|congelar\|descongelar> [mundo\|todos]`, `/sol`, `/chuva`, `/tempestade` `[duração] [mundo\|todos]`, `/clima <tipo> [duração] [mundo]` |
+| Cura | `/curar [jogador]` (heal), `/alimentar [jogador]` (comer, feed) |
+| Reparar | `/reparar` (mão), `/reparar todos` |
+| Entrada/Saída | `/entradasaida <ver\|definir\|testar\|ligar\|desligar>` |
+| Warps | `/warp [nome] [jogador]` (sem nome abre o menu), `/warps`, `/setwarp`, `/delwarp`, `/editwarp <warp> <nome\|icone\|descricao\|local\|privada\|renomear\|info>`, `/portalwarp <warp\|comando> <destino> [nether\|agua] [jogador]` (item que transforma uma moldura em portal para uma warp ou para um comando de teleporte liberado, ex.: `/rtp` de outro plugin), `/delportal [warp\|comando] [destino]` ||icone\|descricao\|local\|privada\|renomear\|info>`, `/portalwarp <warp> [nether\|agua] [jogador]` (item que transforma uma moldura em portal), `/delportal [warp]` |
+| Punições | `/kick`, `/ban`, `/tempban <jogador> <tempo>`, `/unban`, `/banip <jogador\|ip>`, `/unbanip`, `/verban` — `-s` = silencioso |
+| Cadeia | `/prender <jogador> [cela] [tempo] [motivo] [-s]` (jail), `/soltar` (unjail), `/presos [jogador]` (menu e histórico), `/celas` (menu), `/setcela`, `/delcela`, `/pena` — tempo que pode contar só online, restrições configuráveis, funciona com jogadores offline |
+| Spawn | `/spawn [jogador]`, `/setspawn [principal\|primeira-entrada\|pacote]`, `/delspawn`, `/spawns` (menu) — spawn de novatos e por pacote de permissões, ao entrar, ao renascer e resgate do void |
+| Nick | `/nick <apelido\|off> [jogador]` (apelido), `/nomereal <apelido>` (realname), `/nicks` (menu) — cores, formatação e gradiente por permissão, regras contra nomes falsos e proibidos |
+| Inventário | `/invsee`, `/endersee`, `/ec`, `/limpar [jogador]` (clear, ci); ferramentas de itens para admins: `/dar <jogador\|todos> <item> [qtd]` (give), `/item <item> [qtd]` (i) — aceitam a sintaxe com componentes do Minecraft —, `/encantar` (enchant), `/renomear` (rename), `/lore`, `/editaritem <propriedade> [valor]` (itemedit: todas as propriedades do item), `/tiraritem` |
+| Playtime | `/playtime [jogador\|top]` (tempodejogo, pt) |
+| Aliases | `/aliases [lista\|criar\|remover\|forcar\|verificar\|info]` (atalhos) — atalhos para qualquer comando do servidor; já vem com `/gm` → `/gamemode` (aceita `0`-`3`, `s`, `c`, `a`, `sp`) |
+| Árvores | sem comandos — com um machado, quebre o tronco da base: a árvore inteira cai, a madeira vai para o jogador e a muda é replantada (mudas replantadas podem ser protegidas; Shift quebra normal) |
+| Entidades | `/remover <tipo> [raio\|mundo\|todos]` (killall, eliminar) — remove mobs, hostis, passivos, domesticados, nomeados, itens no chão, xp, flechas, barcos, carrinhos, `tudo` ou um mob pelo nome (`zombie`); protege pets, mobs com nome, presos na corda e aldeões |
+| Tutorial e Ajuda | `/ajuda [secao\|pagina]` — menu (cada item uma seção: descrição no chat + título na tela) ou só texto (índice clicável, tudo ou páginas); `/tutorial` — passeio guiado com câmera pelas cenas configuradas (`/tutorial cena adicionar\|posicionar\|remover\|ir\|lista`, `/tutorial fim definir\|voltar`, `/tutorial iniciar <jogador>`); `/pulartutorial` (skiptutorial) |
+| Kits | `/kit [kit] [jogador]` (sem kit abre o menu), `/kits`, `/criarkit <nome>` e `/editarkit <kit> [campo] [valor]` (editor dentro do jogo: os itens colocados viram o kit), `/delkit` — permissão por kit (`cpessencial.kits.kit.<nome>`), tempo de espera, uso único e kit da primeira entrada |
+| Autenticação | `/registrar`, `/login`, `/trocarsenha`, `/email`, `/recuperarsenha`, `/logout`, `/contas` (admins) — vem **desligado**; tela de senha antes de entrar ou dentro do jogo, sessão por IP e recuperação por e-mail (SMTP) |
+| Admin | `/cpessencial` (cpe) mostra a versão, uma descrição e os argumentos que você pode usar: `comandos [modulo]`, e para admins `recarregar`, `modulos`, `pacotes` |
+
+**Lista de comandos:** `/cpessencial comandos` mostra só os comandos que o jogador tem permissão de usar. Por padrão
+abre um **menu** (baú) com um item por módulo, separados por categoria (Jogador, Mundo, Moderação e Servidor); clicar num módulo fecha o menu e mostra os comandos dele no chat.
+Com `lista-de-comandos.formato: chat` todos os módulos aparecem direto no chat,
+separados por módulo e em páginas só quando não cabe no chat aberto com a tecla T (`lista-de-comandos.linhas-do-chat`, padrão 20, com botões [« Anterior] [Próxima »]; vale também para `/<comando> ?`); `/cpessencial comandos <modulo> [página]` filtra um só. Comandos com partes de admin aparecem só com
+a parte permitida (jogador vê `/tutorial [pular]`, admin vê também `/tutorial cena ...`). Passar o mouse num comando
+mostra descrição, apelidos, permissão e o menor pacote que libera; clicar já digita o comando. Em `config.yml > lista-de-comandos`: `formato` (`menu` ou `chat`),
+`quem-pode-usar` (`todos`, `permissao` = só quem tem `cpessencial.comandos`, ou `admins`) e `ocultar` (comandos que
+nunca aparecem na lista para quem não é admin). OPs têm todas as permissões e veem tudo.
+
+**Ajuda por módulo:** `/<modulo> ?` lista só os comandos daquele módulo que o jogador pode usar
+(ex.: `/teleporte ?`, `/punicoes ?`, `/cura ?`, `/inventario ?`). Qualquer comando seguido de `?` também
+funciona (`/tpa ?`, `/warps ?`). O nome é configurável em `comandos.ajuda` de cada módulo.
+
+O nome principal de um comando substitui o comando do Minecraft de mesmo nome (`/tp`, `/kick`, `/ban`).
+O original continua disponível como `/minecraft:tp` etc.
+
+## Permissões
+
+Padrão: `cpessencial.<modulo>.<acao>`, com `.outros` para agir em outro jogador e `cpessencial.<modulo>.*` para o módulo inteiro.
+
+**Pacotes de permissões (`pacotes.yml`)** — um pacote é um *kit pronto* de permissões do cpEssencial e vira
+uma permissão só: `cpessencial.pacote.<nome>`. Não é um módulo e não cria grupos de jogadores: quem coloca
+jogadores em grupos é o seu plugin de permissões. Você só entrega o pacote a um grupo dele
+(ex.: `/lp group vip permission set cpessencial.pacote.vip true`).
+
+Em `plugins/cpEssencial/pacotes.yml` (ou no Configurador) você escolhe o que cada pacote libera, quais outros
+pacotes ele inclui (`herda`), quem o recebe sem você dar (`padrao: todos | op | ninguem`), pode retirar permissões
+incluídas (`"-cpessencial.reparar.mao"`), renomear, apagar e criar pacotes, e dizer qual grupo do seu servidor recebe
+cada um (`grupo-no-servidor`). Só são aceitas permissões do próprio cpEssencial. Depois de editar, use
+`/cpessencial recarregar`; `/cpessencial pacotes` mostra os pacotes, os avisos de erro no arquivo e o comando pronto do
+LuckPerms para cada um.
+
+> Atualizando de uma versão antiga: o `grupos.yml` vira `pacotes.yml` sozinho, sem perder nada, e as permissões
+> antigas `cpessencial.grupo.<nome>` continuam funcionando.
+
+Os pacotes que vêm de padrão (cada um inclui o anterior):
+
+| Permissão | Para quem | Libera |
+|---|---|---|
+| `cpessencial.pacote.jogador` | todos (padrão) | tpa, tpahere, tpaceitar, tptoggle, voltar, casas (1), spawn, warps, playtime, /pena, /nomereal, /kit (kit inicial), /trocarsenha e /email |
+| `cpessencial.pacote.vip` | VIPs | + curar, alimentar, reparar (mão), /ec, voltar após morrer, 3 casas, /nick com cores |
+| `cpessencial.pacote.moderador` | moderadores | + tp/tphere/tppos, curar/alimentar outros, reparar todos, kick, tempban, verban, ver inventários, prender/soltar, 5 casas, sem cooldown/espera |
+| `cpessencial.pacote.admin` | OPs (padrão) | tudo (`cpessencial.*`) |
+
+Permissões especiais: `cpessencial.bypass.cooldown`, `cpessencial.bypass.espera`, `cpessencial.punicoes.imune`,
+`cpessencial.inventario.imune`, `cpessencial.warps.warp.<nome>` (warps privadas) e
+`cpessencial.entrada-saida.silencioso` (entra/sai sem aviso — não vem em nenhum pacote; cuidado ao dar `cpessencial.*` por
+LuckPerms, que expande curingas). A lista completa está em `src/main/resources/plugin.yml`.
+
+## Estrutura do código
+
+```
+br.com.cpessencial
+├─ CpEssencial            classe principal (carrega módulos e registra comandos)
+├─ core/                  base reutilizável: Modulo, Comando, Ctx, Texto, Permissoes, Tempo...
+└─ modulos/<modulo>/      um pacote por módulo
+```
+
+Para criar um módulo novo: estenda `Modulo`, registre os comandos em `registrarComandos()` com
+`comando(id, permissão, uso, executor, apelidos...)`, crie `src/main/resources/modulos/<id>.yml`,
+adicione a linha em `config.yml > modulos` e chame `adicionar(...)` em `CpEssencial.onEnable()`.
+
+## Licença
+
+cpEssencial — feito por **zPorto**. © 2026 zPorto. Todos os direitos reservados.

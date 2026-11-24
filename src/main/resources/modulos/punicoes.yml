@@ -1,0 +1,34 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: PUNIÇÕES  (/kick, /ban, /tempban, /unban, /banip, /unbanip, /verban)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Usa a lista oficial de banimentos do servidor (banned-players.json / banned-ips.json).
+#   Adicione -s em qualquer lugar do comando para punir em silêncio (só a staff vê):
+#     /ban Fulano Uso de hack -s
+#     /tempban Fulano 7d Ofensa no chat
+#
+#   Tempos: 30s, 10m, 2h, 7d, 2sem, 1mes — ou combinados: 1d12h
+#   Placeholders: {jogador} {motivo} {autor} {duracao} {expira} {ip} {quantidade}
+
+comandos:
+  # Ajuda do módulo: /punicoes ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [punicoes]
+  kick: [kick, expulsar]
+  ban: [ban, banir]
+  tempban: [tempban, banirtemp]
+  unban: [unban, desbanir, pardon]
+  banip: [banip, banirip]
+  unbanip: [unbanip, desbanirip, pardon-ip]
+  verban: [verban, checkban]
+
+configuracoes:
+  # Os textos deste módulo (motivo padrão, telas de kick/ban, prefixo silencioso, nome do console)
+  # ficam em idiomas/<idioma>.yml > opcoes.punicoes. Para mudar só neste servidor, copie o texto
+  # para cá com o mesmo nome (ex.: motivo-padrao: "...") e ele passa a valer no lugar do idioma.
+  formato-data: "dd/MM/yyyy HH:mm"
+
+  # Quem vê o anúncio da punição: todos | staff (cpessencial.punicoes.notificar) | ninguem
+  anunciar: todos
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "punicoes:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

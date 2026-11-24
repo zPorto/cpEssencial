@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: TELEPORTE  (/tp, /tpa, /voltar ...)
+# ═══════════════════════════════════════════════════════════════════
+
+# Nome e apelidos de cada comando. O primeiro é o nome principal.
+# Para desligar um comando, deixe a lista vazia: tpall: []
+# (alterações aqui precisam reiniciar o servidor)
+comandos:
+  # Ajuda do módulo: /teleporte ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [teleporte]
+  tp: [tp, teleportar]
+  tphere: [tphere, puxar, s]
+  tpall: [tpall, puxartodos]
+  tppos: [tppos, tpcoords]
+  tpa: [tpa]
+  tpahere: [tpahere, tpaqui]
+  tpaceitar: [tpaceitar, tpaccept, tpac]
+  tpnegar: [tpnegar, tpdeny, tpn]
+  tpacancelar: [tpacancelar, tpacancel]
+  tptoggle: [tptoggle, tpabloquear]
+  voltar: [voltar, back]
+  # Casas (homes)
+  casa: [casa, home]
+  casas: [casas, homes]
+  sethome: [sethome, definircasa, setcasa]
+  delhome: [delhome, delcasa, apagarcasa]
+
+configuracoes:
+  # Tempo de espera antes de teleportar (vale para /tpa, /voltar e /warp).
+  # Quem tem cpessencial.bypass.espera teleporta na hora.
+  espera:
+    segundos: 3
+    cancelar-ao-mover: true
+    cancelar-ao-tomar-dano: true
+
+  # Som tocado ao chegar ("" = sem som). Lista: https://minecraft.wiki/w/Sounds.json
+  som: "entity.enderman.teleport"
+
+  tpa:
+    expirar-segundos: 60
+
+  # ---------------------------------------------------------------- casas (homes)
+  #   /sethome [nome]  cria uma casa onde você está (sem nome: usa o nome-padrao)
+  #   /casa [nome]     vai até ela. Sem nome: com 1 casa vai direto; com mais, abre o menu.
+  #   /casa cama       vai até a cama ou âncora onde o jogador renasce
+  #   /casas           menu: clique esquerdo vai, direito troca o ícone pelo item da mão,
+  #                    Shift + direito apaga (pede confirmação)
+  #   Admins (cpessencial.teleporte.casa.outros): /casa jogador:nome, /casas jogador, /delhome jogador:nome
+  casas:
+    nome-padrao: casa
+    # Quantas casas cada jogador pode ter.
+    limite-padrao: 1
+    # Limites maiores por permissão: quem tem cpessencial.teleporte.casas.<nome> recebe o número.
+    # Vale o maior. cpessencial.teleporte.casas.ilimitado = sem limite.
+    limites:
+      vip: 3
+      moderador: 5
+    # Com 2 ou mais casas, /casa sem nome abre o menu (false = vai para a casa nome-padrao).
+    abrir-menu-sem-nome: true
+    # Permite /casa cama (cama ou âncora onde o jogador renasce).
+    usar-cama: true
+    # Usa o tempo de espera (espera.segundos) ao ir para a casa.
+    usar-espera: true
+    # Ícone das casas novas no menu (nome de item do Minecraft).
+    icone-padrao: RED_BED
+    # Mundos onde não dá para criar casas (ex.: [world_the_end, evento]). Admins ignoram.
+    mundos-bloqueados: []
+
+  # Tempo de recarga em segundos (0 = sem cooldown).
+  cooldowns:
+    tpa: 10
+    voltar: 0
+    casa: 0
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "teleporte:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

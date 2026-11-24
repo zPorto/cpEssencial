@@ -1,0 +1,3 @@
+# Quantas builds -Snapshot já foram feitas de cada versão (usado pelo build.ps1).
+# Pode editar o número à mão; apagar a linha recomeça a contagem daquela versão.
+1.0=3

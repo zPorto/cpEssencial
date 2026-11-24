@@ -1,0 +1,1789 @@
+# ═══════════════════════════════════════════════════════════════════
+#   cpEssencial — MESSAGES IN ENGLISH (US)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   All plugin messages, grouped by module. This is the English (US) translation;
+#   pt_BR.yml is the original. To translate: copy this file (e.g. es_ES.yml),
+#   translate the texts and pick the language in config.yml > idioma.
+#   Keys missing from a language use the Portuguese text.
+#
+#   Brand colors (defined in config.yml > identidade-visual):
+#     <primaria> <secundaria> <normal> <suave> <destaque> <sucesso> <erro> <info>
+#   Regular colors work too (<red>, <#FF8800>, &a...). Variables: {jogador}, {quantidade}...
+#   (the variables of each message are listed in DOCUMENTACAO.html, "Variáveis" page).
+#   Set a message to "" to not send it.
+# ═══════════════════════════════════════════════════════════════════
+
+idioma:
+  nome: "English (US)"
+  autor: "zPorto"
+
+# ────────────────────────────────────────────────────────────────────
+#   GENERAL (messages used by every module and by /cpessencial)
+# ────────────────────────────────────────────────────────────────────
+geral:
+  # When a player tries a command or action without the permission. Used by every module.
+  sem-permissao: "{prefixo}<erro>You do not have permission to do that."
+  # When a command needs a player (e.g. /tpa Steve) and they are not online.
+  jogador-nao-encontrado: "{prefixo}<erro>Player <destaque>{jogador}</destaque> is not online."
+  # When a player repeats a command before its cooldown (each module's cooldowns) is over.
+  em-cooldown: "{prefixo}<erro>Wait <destaque>{tempo}</destaque> before using this again."
+
+# ────────────────────────────────────────────────────────────────────
+#   TELEPORT (/tp, /tpa, /voltar, homes)
+# ────────────────────────────────────────────────────────────────────
+teleporte:
+  # Countdown before teleporting (/tpa accepted, /back, /home, /warp, /spawn). Only when there is a wait time.
+  aguarde-teleporte: "{prefixo}<normal>Teleporting in <secundaria>{segundos}s</secundaria>... do not move!"
+  # When the player moves during the countdown and the teleport is cancelled.
+  teleporte-cancelado-movimento: "{prefixo}<erro>Teleport canceled because you moved."
+  # When the player takes damage during the countdown and the teleport is cancelled.
+  teleporte-cancelado-dano: "{prefixo}<erro>Teleport canceled because you took damage."
+  # /tpa or /tpahere: shown to the player who SENT the request.
+  tpa-enviado: "{prefixo}<normal>Request sent to <secundaria>{jogador}</secundaria>. Expires in {segundos}s. <suave>(<click:run_command:/tpacancel><hover:show_text:'Click to cancel'><erro>cancel</erro></hover></click>)"
+  # /tpa Steve: shown to Steve (who RECEIVED it), with the accept and deny buttons.
+  tpa-recebido:
+    - "{prefixo}<secundaria>{jogador}</secundaria> <normal>wants to teleport <destaque>to you</destaque>."
+    - "  <click:run_command:'/tpaccept {jogador}'><hover:show_text:'<sucesso>Click to accept'><sucesso><bold>[ACCEPT]</bold></sucesso></hover></click>  <click:run_command:'/tpdeny {jogador}'><hover:show_text:'<erro>Click to deny'><erro><bold>[DENY]</bold></erro></hover></click>  <suave>expires in {segundos}s"
+  # /tpahere Steve: shown to Steve, who was asked to go to the sender.
+  tpahere-recebido:
+    - "{prefixo}<secundaria>{jogador}</secundaria> <normal>wants <destaque>you to teleport to them</destaque>."
+    - "  <click:run_command:'/tpaccept {jogador}'><hover:show_text:'<sucesso>Click to accept'><sucesso><bold>[ACCEPT]</bold></sucesso></hover></click>  <click:run_command:'/tpdeny {jogador}'><hover:show_text:'<erro>Click to deny'><erro><bold>[DENY]</bold></erro></hover></click>  <suave>expires in {segundos}s"
+  # When the request is accepted: shown to the sender.
+  tpa-aceito: "{prefixo}<sucesso>{jogador} accepted your teleport request."
+  # When the request is denied (/tpdeny): shown to the sender.
+  tpa-negado: "{prefixo}<erro>{jogador} denied your teleport request."
+  # When nobody answers the request in time: shown to the sender.
+  tpa-expirou: "{prefixo}<normal>Your teleport request to <secundaria>{jogador}</secundaria> has expired."
+  # /back: when the player returns to where they were (or where they died).
+  voltar: "{prefixo}<normal>You went back to your previous location."
+  # /sethome: when the player creates a home.
+  casa-definida: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> set here! <suave>({quantidade}/{limite})</suave> Use <destaque>/home {nome}</destaque> to come back."
+  # /home: when the player arrives at one of their homes.
+  casa-teleportado: "{prefixo}<normal>Welcome to home <secundaria>{nome}</secundaria>!"
+  # /sethome: when the player already has the maximum number of homes.
+  casa-limite: "{prefixo}<erro>You reached the limit of <destaque>{limite}</destaque> home(s). Delete one with <destaque>/delhome</destaque> or move one with <destaque>/sethome <nome></destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   TIME AND WEATHER
+# ────────────────────────────────────────────────────────────────────
+tempo:
+  # /day, /night, /tempo: shown to whoever changed the time.
+  tempo-definido: "{prefixo}<normal>Time set to <secundaria>{periodo}</secundaria> <suave>({hora})</suave> in <secundaria>{mundo}</secundaria>."
+  # /sun (or /clima sol): shown to whoever changed the weather.
+  clima-sol: "{prefixo}<normal>Clear skies ☀ in <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+  # /rain (or /clima chuva): shown to whoever changed the weather.
+  clima-chuva: "{prefixo}<normal>It started raining 🌧 in <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+  # /storm (or /clima tempestade): shown to whoever changed the weather.
+  clima-tempestade: "{prefixo}<normal>A thunderstorm ⚡ started in <secundaria>{mundo}</secundaria> <suave>({duracao})</suave>."
+
+# ────────────────────────────────────────────────────────────────────
+#   HEAL
+# ────────────────────────────────────────────────────────────────────
+cura:
+  # /heal: shown to the healed player.
+  curado: "{prefixo}<sucesso>You have been healed! ❤"
+  # /heal Steve: shown to Steve, saying who healed them.
+  curado-por: "{prefixo}<sucesso>You were healed by <destaque>{jogador}</destaque>! ❤"
+  # /feed: shown to the fed player.
+  alimentado: "{prefixo}<sucesso>Your hunger has been satisfied! 🍖"
+  # /feed Steve: shown to Steve, saying who fed them.
+  alimentado-por: "{prefixo}<sucesso>You were fed by <destaque>{jogador}</destaque>! 🍖"
+
+# ────────────────────────────────────────────────────────────────────
+#   REPAIR
+# ────────────────────────────────────────────────────────────────────
+reparar:
+  # /repair: when the item in hand is repaired.
+  reparado: "{prefixo}<sucesso>Your item <destaque>{item}</destaque> has been repaired! 🔧"
+  # /repair todos: when the inventory items are repaired.
+  reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(s) repaired! 🔧"
+
+# ────────────────────────────────────────────────────────────────────
+#   WARPS
+# ────────────────────────────────────────────────────────────────────
+warps:
+  # /warp: when the player arrives at a warp (command, menu or portal).
+  warp-teleportado: "{prefixo}<normal>You went to {warp}<normal>."
+  # When a player tries to go to a private warp without permission.
+  warp-sem-acesso: "{prefixo}<erro>You do not have access to warp {warp}<erro>."
+
+# ────────────────────────────────────────────────────────────────────
+#   PUNISHMENTS
+# ────────────────────────────────────────────────────────────────────
+punicoes:
+  # /kick: chat notice that someone was kicked (who sees it: "anunciar" option).
+  anuncio-kick: "{prefixo}<erro><destaque>{jogador}</destaque> was kicked by <destaque>{autor}</destaque>. <normal>Reason: {motivo}"
+  # /ban: chat notice that someone was banned permanently.
+  anuncio-ban: "{prefixo}<erro><destaque>{jogador}</destaque> was banned by <destaque>{autor}</destaque>. <normal>Reason: {motivo}"
+  # /tempban: chat notice that someone was banned for a while.
+  anuncio-tempban: "{prefixo}<erro><destaque>{jogador}</destaque> was banned for <destaque>{duracao}</destaque> by <destaque>{autor}</destaque>. <normal>Reason: {motivo}"
+  # /unban: chat notice that someone was unbanned.
+  anuncio-unban: "{prefixo}<sucesso><destaque>{jogador}</destaque> was unbanned by <destaque>{autor}</destaque>."
+  # /banip: chat notice that an IP was banned.
+  anuncio-banip: "{prefixo}<erro>The IP of <destaque>{jogador}</destaque> was banned by <destaque>{autor}</destaque>. <normal>Reason: {motivo}"
+  # /unbanip: chat notice that an IP was unbanned.
+  anuncio-unbanip: "{prefixo}<sucesso>IP <destaque>{ip}</destaque> was unbanned by <destaque>{autor}</destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   JAIL
+# ────────────────────────────────────────────────────────────────────
+cadeia:
+  # /jail: shown to the jailed player.
+  cadeia-voce-foi-preso:
+    - "{prefixo}<erro><bold>You have been jailed!</bold>"
+    - "<normal>   Cell: <destaque>{cela}</destaque>  ·  Reason: <destaque>{motivo}</destaque>  ·  By: <destaque>{autor}</destaque>"
+    - "<normal>   Time: <secundaria>{restante}</secundaria>  ·  Use <destaque>/pena</destaque> to see how much is left."
+  # /unjail: shown to the released player.
+  cadeia-voce-foi-solto: "{prefixo}<sucesso>You were released by <destaque>{autor}</destaque>. Behave yourself!"
+  # When the sentence ends: shown to the released player.
+  cadeia-pena-cumprida: "{prefixo}<sucesso>You served your sentence and are free!"
+  # On the jailed player's action bar all the time, showing the time left.
+  cadeia-barra: "<erro>⛓ Jailed</erro> <suave>·</suave> <normal><secundaria>{restante}</secundaria> left"
+  # /jail: chat notice that someone was jailed (who sees it: "anunciar" option).
+  cadeia-anuncio-preso: "{prefixo}<erro><secundaria>{jogador}</secundaria> was jailed by <destaque>{autor}</destaque> <suave>({duracao})</suave><normal>: {motivo}"
+  # /unjail: chat notice that someone was released.
+  cadeia-anuncio-solto: "{prefixo}<normal><secundaria>{jogador}</secundaria> was released by <destaque>{autor}</destaque>."
+  # Chat notice that someone served their sentence and was released.
+  cadeia-anuncio-cumpriu: "{prefixo}<normal><secundaria>{jogador}</secundaria> served the sentence and was released."
+  # When a jailed player tries a command that is not allowed.
+  cadeia-bloqueado-comando: "{prefixo}<erro>You are jailed and cannot use that command. <normal>(/pena shows how much is left)"
+
+# ────────────────────────────────────────────────────────────────────
+#   INVENTORY
+# ────────────────────────────────────────────────────────────────────
+inventario:
+  # /clear: when the player clears their own inventory.
+  limpou: "{prefixo}<sucesso>Your inventory was cleared. <suave>({quantidade} items)"
+  # /clear Steve: shown to Steve, saying who cleared their inventory.
+  limpo-por: "{prefixo}<secundaria>Your inventory was cleared by <destaque>{jogador}</destaque>."
+  # /dar Steve diamond 5: shown to Steve (who RECEIVED it), with the item and who gave it.
+  # (only if inventario.yml > itens.avisar-quem-recebe is true)
+  item-recebido: "{prefixo}<sucesso>You received <destaque>{quantidade}x {item}</destaque> from <destaque>{autor}</destaque>."
+
+# ────────────────────────────────────────────────────────────────────
+#   PLAYTIME
+# ────────────────────────────────────────────────────────────────────
+playtime:
+  # /playtime: the player's own playtime.
+  playtime-seu: "{prefixo}<normal>Your playtime: <secundaria>{tempo}"
+  # /playtime Steve: another player's playtime.
+  playtime-outro: "{prefixo}<normal>Playtime of <secundaria>{jogador}</secundaria> {status}<normal>: <secundaria>{tempo}"
+
+# ────────────────────────────────────────────────────────────────────
+#   TREES
+# ────────────────────────────────────────────────────────────────────
+arvores:
+  # When the player fells a whole tree with an axe.
+  arvore-derrubada: ""
+
+# ────────────────────────────────────────────────────────────────────
+#   SPAWN
+# ────────────────────────────────────────────────────────────────────
+spawn:
+  # /spawn: when the player arrives at spawn.
+  spawn-chegou: "{prefixo}<normal>You are at <secundaria>spawn</secundaria>."
+  # /spawn: on-screen title on arrival (line 1 = title, line 2 = subtitle; "" = no title).
+  spawn-titulo:
+    - "<primaria><bold>Spawn"
+    - "<normal>Welcome back!"
+  # When the player falls into the void and is saved at spawn.
+  spawn-void: "{prefixo}<normal>You fell into the void and were saved at <secundaria>spawn</secundaria>."
+
+# ────────────────────────────────────────────────────────────────────
+#   NICK
+# ────────────────────────────────────────────────────────────────────
+nick:
+  # /nick: when the player changes their own nickname.
+  nick-definido: "{prefixo}<normal>You now appear as {nick}<normal>."
+  # /nick off: when the player goes back to their normal name.
+  nick-removido: "{prefixo}<normal>You are back to your normal name."
+
+# ────────────────────────────────────────────────────────────────────
+#   TUTORIAL AND HELP
+# ────────────────────────────────────────────────────────────────────
+tutorial:
+  # /tutorial: when the guided tour starts.
+  tutorial-iniciado: "{prefixo}<primaria>Starting the tutorial <normal>({cenas} scenes)</normal>. Enjoy the tour!"
+  # When the player finishes the tutorial.
+  tutorial-concluido: "{prefixo}<sucesso>Tutorial complete! Have fun!"
+
+# ────────────────────────────────────────────────────────────────────
+#   AUTHENTICATION (/login, /register, password screens)
+# ────────────────────────────────────────────────────────────────────
+autenticacao:
+  # Title of the sign-up screen: shown to whoever joins for the first time (before entering the world, or inside it in no-jogo mode).
+  tela-registro-titulo: "<primaria><bold>Welcome to {servidor}!"
+  # Instructions on the sign-up screen (above the password fields). {segundos} = time left, {minimo}/{maximo} = password length.
+  tela-registro-texto:
+    - "<normal>Hi, <secundaria>{jogador}</secundaria>! This name has no account here yet."
+    - ""
+    - "<destaque>Create a password</destaque> <normal>to protect your name: without it, nobody else can join as you."
+    - ""
+    - "<suave>1.</suave> <normal>Type the password in both fields ({minimo} to {maximo} characters, no spaces)."
+    - "<suave>2.</suave> <normal>Optionally, add an e-mail to recover the password if you forget it."
+    - "<suave>3.</suave> <normal>Click <sucesso>Create account</sucesso>."
+    - ""
+    - "<erro>Don't reuse a password from other sites.</erro> <suave>Keep it safe: you'll need it every time you join."
+  # Title of the login screen: shown to whoever already has an account, every time they join.
+  tela-login-titulo: "<primaria><bold>Welcome back!"
+  # Instructions on the login screen (above the password field).
+  tela-login-texto:
+    - "<normal>Hi, <secundaria>{jogador}</secundaria>! Type your password to join."
+    - ""
+    - "<suave>Forgot your password? Use the <destaque>Forgot password</destaque> button (if you linked an e-mail) or talk to the staff."
+  # Title of the recovery screen: shown after clicking "Forgot password".
+  tela-recuperar-titulo: "<primaria><bold>Recover password"
+  # Instructions on the recovery screen. {email} = the account's e-mail (partly hidden).
+  tela-recuperar-texto:
+    - "<normal>We sent a code to <destaque>{email}</destaque>."
+    - ""
+    - "<suave>1.</suave> <normal>Open the e-mail (check the spam folder too)."
+    - "<suave>2.</suave> <normal>Type the code and the new password twice."
+    - "<suave>3.</suave> <normal>Click <sucesso>Change password</sucesso>."
+  # no-jogo mode: on-screen title for whoever has no account yet (line 1 = title, line 2 = subtitle).
+  titulo-espera-registro:
+    - "<primaria>Create your account"
+    - "<normal>Use <destaque>/register <password> <password>"
+  # no-jogo mode: on-screen title for whoever has an account and still has to log in (line 1 = title, line 2 = subtitle).
+  titulo-espera-login:
+    - "<primaria>Log in to your account"
+    - "<normal>Use <destaque>/login <password>"
+  # no-jogo mode: chat reminder for whoever hasn't created the account yet (repeats every lembrete-segundos).
+  lembrete-registro: "{prefixo}<normal>Create your account: <destaque>/register <password> <password></destaque> <suave>({segundos}s)"
+  # no-jogo mode: chat reminder for whoever has an account and hasn't logged in yet.
+  lembrete-login: "{prefixo}<normal>Log in to your account: <destaque>/login <password></destaque> <suave>({segundos}s)"
+  # After creating the account (screen or /register): shown to the player.
+  registrado: "{prefixo}<sucesso>Account created! Welcome, <destaque>{jogador}</destaque>. Remember your password."
+  # After logging in (screen or /login): shown to the player.
+  logado: "{prefixo}<sucesso>Welcome back, <destaque>{jogador}</destaque>!"
+  # When coming back from the same IP within the session time (no password needed).
+  sessao-restaurada: "{prefixo}<sucesso>Session restored. Welcome back, <destaque>{jogador}</destaque>!"
+  # After changing the password with the e-mail code (recovery).
+  senha-recuperada: "{prefixo}<sucesso>Password changed! You are logged in."
+  # Disconnect screen for whoever didn't log in in time (tempo-limite-segundos).
+  kick-tempo-esgotado:
+    - "<erro><bold>Time's up"
+    - ""
+    - "<normal>You had <destaque>{segundos}s</destaque> to log in."
+    - "<normal>Join again and type your password."
+  # Disconnect screen for whoever got the password wrong too many times in a row (tentativas).
+  kick-tentativas:
+    - "<erro><bold>Too many wrong attempts"
+    - ""
+    - "<normal>You got the password wrong <destaque>{tentativas}</destaque> times."
+    - "<normal>Forgot it? Use \"Forgot password\" on the login screen or talk to the staff."
+  # Subject of the password recovery e-mail (plain text, no colors). {servidor} {jogador} {codigo} {minutos}
+  email-recuperacao-assunto: "{servidor}: password recovery code"
+  # Body of the password recovery e-mail (plain text, no colors).
+  email-recuperacao-corpo:
+    - "Hi, {jogador}!"
+    - ""
+    - "Someone asked to recover the password of your account on {servidor}."
+    - "Your code is: {codigo}"
+    - ""
+    - "It is valid for {minutos} minutes. If it wasn't you, ignore this e-mail: your password stays the same."
+  # Subject of the e-mail that confirms the e-mail linked to the account (plain text).
+  email-confirmacao-assunto: "{servidor}: confirm your e-mail"
+  # Body of the confirmation e-mail (plain text). The player uses /email confirmar <code>.
+  email-confirmacao-corpo:
+    - "Hi, {jogador}!"
+    - ""
+    - "To link this e-mail to your account on {servidor}, type in the game:"
+    - "/email confirmar {codigo}"
+    - ""
+    - "The code is valid for {minutos} minutes. If it wasn't you, ignore this e-mail."
+
+# ────────────────────────────────────────────────────────────────────
+#   KITS (/kit, /kits)
+# ────────────────────────────────────────────────────────────────────
+kits:
+  # /kit <kit> or a click in the /kits menu: shown to the player who got the kit (also when an admin gives it or for the first-join kit).
+  kit-recebido: "{prefixo}<sucesso>You received the kit {kit}<sucesso>!"
+  # /kit <kit>: when the player tries to take the kit before the wait time is over.
+  kit-em-espera: "{prefixo}<erro>You can take the kit {kit}<erro> again in <destaque>{tempo}</destaque>."
+  # /kit <kit>: when the kit is one-time only and the player already took it.
+  kit-ja-usado: "{prefixo}<erro>You already took the kit {kit}<erro>. It can only be taken once."
+
+# ════════════════════════════════════════════════════════════════════
+#   MODULE AND CATEGORY NAMES (command lists, menus and help)
+# ════════════════════════════════════════════════════════════════════
+modulos:
+  nucleo: "General"
+  teleporte: "Teleport"
+  tempo: "Time and Weather"
+  cura: "Heal and Hunger"
+  reparar: "Repair"
+  entrada-saida: "Join and Quit"
+  warps: "Warps"
+  punicoes: "Punishments"
+  cadeia: "Jail"
+  inventario: "Inventory"
+  playtime: "Playtime"
+  aliases: "Aliases"
+  arvores: "Trees"
+  entidades: "Entities"
+  spawn: "Spawn"
+  nick: "Nick"
+  tutorial: "Tutorial and Help"
+  autenticacao: "Authentication"
+  kits: "Kits"
+
+categorias:
+  jogador:
+    nome: "Player"
+    descricao: "Commands for yourself: teleport and homes, kits, heal, repair, inventory and items, playtime and nickname."
+  mundo:
+    nome: "World"
+    descricao: "They change the world: time and weather, warps, trees and entities."
+  moderacao:
+    nome: "Moderation"
+    descricao: "Staff tools to punish, jail and keep order."
+  servidor:
+    nome: "Server"
+    descricao: "Login, spawn, help, tutorial, join/quit messages, shortcuts and the plugin itself."
+
+# ════════════════════════════════════════════════════════════════════
+#   NATIVE VIEW (/cpessencial comandos menu and fixed lines of /cpessencial)
+#   Translate freely, but these texts are not meant to be customized: the plugin name,
+#   the author and the "© 2026 zPorto." stay fixed.
+# ════════════════════════════════════════════════════════════════════
+nativo:
+  versao: "version"
+  feito-por: "made by"
+  feito-por-maiusculo: "Made by"
+  direitos: "All rights reserved."
+  menu-titulo: "<dark_gray>Your commands <gray>({total})"
+  categoria-rodape: "<dark_gray>Modules in this category →"
+  ajuda-nome: "<#34C77B>How to use"
+  ajuda-lore: "<gray>The modules are grouped by category.\n<gray>Click a module to see in chat\n<gray>the commands <white>you</white> can use in it."
+  modulo-categoria: "<gray>Category: {c}"
+  modulo-um-comando: "<gray>1 command"
+  modulo-comandos: "<gray>{n} commands"
+  modulo-mais: "<dark_gray>  and {n} more…"
+  modulo-clique: "<#3FC8D0>▶ Click to see the commands in chat"
+  # Console notice when the plugin starts. {modulos} {comandos} {idioma} {ms} {n} {docs} {configurador}
+  banner-ok: "<green>✔ loaded without errors"
+  banner-problemas: "<yellow>⚠ loaded with {n} problem(s) — see the messages above"
+  banner-resumo: "<gray>{modulos} modules enabled · {comandos} commands · language {idioma} · {ms} ms"
+  banner-desligado: "<dark_gray>(disabled in config.yml)"
+  # Only the first time (plugin just installed)
+  banner-primeira-vez:
+    - "<yellow><bold>First time here? Before opening the server:"
+    - " <#3FC8D0>1.</#3FC8D0> <white>Read the documentation:</white> {docs}"
+    - " <#3FC8D0>2.</#3FC8D0> <white>Do the initial setup in the configurator:</white>"
+    - "    {configurador}"
+    - "    <gray>(server name, colors, language and permission packages)"
+    - " <gray>Open both files in your browser (Edge or Chrome)."
+  # From the second time on
+  banner-depois:
+    - "<gray>Questions? Check the documentation: {docs}"
+    - "<gray>Want a nicer look? Customize it in the configurator: {configurador}"
+
+# ════════════════════════════════════════════════════════════════════
+#   COMMANDS: description, usage and each part, per module
+#   descricao: what the command does (shown in the lists and in "correct usage")
+#   uso:       the arguments. <required> [optional] and | separates options.
+#              Words the player types (todos, cama, off, top, pular, cena...) must
+#              stay the same: they are what the command understands. Translate only the names, like <player>.
+#   partes:    the ways to use it shown in the lists, in the same order
+#   usos:      the correct form of a subcommand, shown when it is typed wrong
+#              (the keys on the left are lookup keys: do not change them)
+# ════════════════════════════════════════════════════════════════════
+comandos:
+  nucleo:
+    cpessencial:
+      descricao: Shows the plugin version and the arguments you can use
+      uso: '[comandos|recarregar|modulos|pacotes|versao] [module] [page]'
+      partes:
+      - uso: ''
+        descricao: Shows the plugin version and the arguments you can use
+      - uso: comandos [module] [page]
+        descricao: Lists the commands you can use
+      - uso: recarregar
+        descricao: Reloads the plugin configuration
+      - uso: <modulos|pacotes>
+        descricao: Shows the modules or the permission packages
+  teleporte:
+    tp:
+      descricao: Teleports to a player (or a player to another)
+      uso: <player> [target]
+      partes:
+      - uso: <player>
+        descricao: Teleports you to a player
+      - uso: <player> <target>
+        descricao: Teleports a player to another
+    tphere:
+      descricao: Pulls a player to you
+      uso: <player>
+    tpall:
+      descricao: Pulls all players to you
+      uso: ''
+    tppos:
+      descricao: Teleports to coordinates
+      uso: <x> <y> <z> [world]
+    tpa:
+      descricao: Asks to teleport to a player
+      uso: <player>
+    tpahere:
+      descricao: Asks a player to teleport to you
+      uso: <player>
+    tpaceitar:
+      descricao: Accepts a teleport request
+      uso: '[player]'
+    tpnegar:
+      descricao: Denies a teleport request
+      uso: '[player]'
+    tpacancelar:
+      descricao: Cancels your teleport requests
+      uso: ''
+    tptoggle:
+      descricao: Blocks/unblocks TPA requests
+      uso: ''
+    voltar:
+      descricao: Goes back to the previous location
+      uso: ''
+    casa:
+      descricao: 'Goes to one of your homes (no name: opens the menu)'
+      uso: '[home]'
+      partes:
+      - uso: '[home|cama]'
+        descricao: 'Goes to one of your homes (no name: opens the menu)'
+      - uso: <player:home>
+        descricao: Goes to another player's home
+    casas:
+      descricao: Opens the menu with your homes
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens the menu with your homes
+      - uso: <player>
+        descricao: Opens another player's homes menu
+    sethome:
+      descricao: Creates (or moves) a home where you are
+      uso: '[name]'
+    delhome:
+      descricao: Deletes one of your homes
+      uso: <home>
+    ajuda:
+      descricao: Lists the commands of the Teleport module
+      uso: '[?]'
+  tempo:
+    dia:
+      descricao: Changes to day
+      uso: '[world|todos]'
+    noite:
+      descricao: Changes to night
+      uso: '[world|todos]'
+    tempo:
+      descricao: Sets the world time
+      uso: <period|HH:MM|ticks|congelar|descongelar> [world|todos]
+      partes:
+      - uso: <period|HH:MM|ticks> [world|todos]
+        descricao: Sets the world time
+      - uso: <congelar|descongelar> [world|todos]
+        descricao: Stops or resumes the passage of time
+    sol:
+      descricao: Clears the sky
+      uso: '[duration] [world|todos]'
+    chuva:
+      descricao: Makes it rain
+      uso: '[duration] [world|todos]'
+    tempestade:
+      descricao: Starts a thunderstorm
+      uso: '[duration] [world|todos]'
+    clima:
+      descricao: Sets the world weather
+      uso: <sol|chuva|tempestade> [duration] [world|todos]
+    ajuda:
+      descricao: Lists the commands of the Time and Weather module
+      uso: '[?]'
+  cura:
+    curar:
+      descricao: Restores health and hunger and removes bad effects
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Restores your health and hunger and removes bad effects
+      - uso: <player>
+        descricao: Heals another player
+    alimentar:
+      descricao: Fills the hunger bar
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Fills your hunger bar
+      - uso: <player>
+        descricao: Fills another player's hunger
+    ajuda:
+      descricao: Lists the commands of the Heal and Hunger module
+      uso: '[?]'
+  reparar:
+    reparar:
+      descricao: Repairs the item in your hand (or all of them)
+      uso: '[todos]'
+      partes:
+      - uso: ''
+        descricao: Repairs the item in your hand
+      - uso: todos
+        descricao: Repairs all items in your inventory
+    ajuda:
+      descricao: Lists the commands of the Repair module
+      uso: '[?]'
+  entrada-saida:
+    entradasaida:
+      descricao: Configures the join and quit messages
+      uso: <ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada] [text]
+      usos:
+        definir <entrada|saida|primeira-entrada> <texto>: definir <entrada|saida|primeira-entrada> <text>
+        ligar <entrada|saida|primeira-entrada>: ligar <entrada|saida|primeira-entrada>
+        desligar <entrada|saida|primeira-entrada>: desligar <entrada|saida|primeira-entrada>
+    ajuda:
+      descricao: Lists the commands of the Join and Quit module
+      uso: '[?]'
+  warps:
+    warp:
+      descricao: Goes to a warp (no name opens the menu)
+      uso: '[warp] [player]'
+      partes:
+      - uso: '[warp]'
+        descricao: Goes to a warp (no name opens the menu)
+      - uso: <warp> <player>
+        descricao: Sends another player to a warp
+    warps:
+      descricao: Opens the warps menu
+      uso: '[page]'
+    setwarp:
+      descricao: Creates a warp at your location
+      uso: <name>
+    delwarp:
+      descricao: Deletes a warp (and its portals)
+      uso: <warp>
+    editwarp:
+      descricao: Customizes a warp
+      uso: <warp> <nome|icone|descricao|local|privada|renomear|info> [value]
+      usos:
+        <warp> nome <texto>: <warp> nome <text>
+        <warp> descricao <texto|limpar>: <warp> descricao <text|limpar>
+        <warp> privada <sim|nao>: <warp> privada <sim|nao>
+        <warp> renomear <novo-nome>: <warp> renomear <new-name>
+    portalwarp:
+      descricao: Gets the item that turns a frame into a portal to a warp or a teleport command
+      uso: <warp|comando> <destination> [nether|agua] [player]
+      usos:
+        comando <comando> [nether|agua] [jogador]: comando <command> [nether|agua] [player]
+        warp <warp> [nether|agua] [jogador]: warp <warp> [nether|agua] [player]
+    delportal:
+      descricao: Removes the portal you are looking at (or all of a warp or of a command)
+      uso: '[warp|comando] [destination]'
+      usos:
+        comando <destino>: comando <destination>
+    ajuda:
+      descricao: Lists the commands of the Warps module
+      uso: '[?]'
+  punicoes:
+    kick:
+      descricao: Kicks a player
+      uso: <player> [reason] [-s]
+    ban:
+      descricao: Bans a player permanently
+      uso: <player> [reason] [-s]
+    tempban:
+      descricao: 'Bans a player for a while (e.g. 1d, 12h, 30m)'
+      uso: <player> <time> [reason] [-s]
+    unban:
+      descricao: Removes a player's ban
+      uso: <player>
+    banip:
+      descricao: Bans a player's IP
+      uso: <player|ip> [reason] [-s]
+    unbanip:
+      descricao: Removes an IP ban
+      uso: <ip>
+    verban:
+      descricao: Shows a player's ban information
+      uso: <player>
+    ajuda:
+      descricao: Lists the commands of the Punishments module
+      uso: '[?]'
+  inventario:
+    invsee:
+      descricao: Views (and edits) a player's inventory
+      uso: <player>
+    endersee:
+      descricao: Views (and edits) a player's ender chest
+      uso: <player>
+    enderchest:
+      descricao: Opens your ender chest
+      uso: ''
+    limpar:
+      descricao: Clears the inventory
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Clears your inventory
+      - uso: <player>
+        descricao: Clears another player's inventory
+    ajuda:
+      descricao: Lists the commands of the Inventory module
+      uso: '[?]'
+    dar:
+      descricao: Gives an item to a player (or to everyone)
+      uso: <player|todos> <item> [amount]
+    item:
+      descricao: Gets an item for yourself
+      uso: <item> [amount]
+    encantar:
+      descricao: Enchants the item in your hand
+      uso: <enchantment|remover|lista> [level]
+      partes:
+      - uso: <enchantment> [level]
+        descricao: 'Enchants the item in your hand (no level: the max)'
+      - uso: remover <enchantment|todos>
+        descricao: Removes an enchantment (or all) from the item in your hand
+      - uso: lista
+        descricao: Shows the enchantments that fit the item in your hand
+      usos:
+        "remover <encantamento|todos>": "remover <enchantment|todos>"
+    renomear:
+      descricao: Renames the item in your hand (colors allowed)
+      uso: <name|limpar>
+    lore:
+      descricao: Edits the description (lore) of the item in your hand
+      uso: <adicionar|definir|inserir|remover|limpar> [line] [text]
+      partes:
+      - uso: adicionar <text>
+        descricao: Adds lines at the end (use | for several)
+      - uso: definir <line> <text>
+        descricao: Replaces the text of a line
+      - uso: inserir <line> <text>
+        descricao: Inserts a line at that position
+      - uso: remover <line>
+        descricao: Deletes a line
+      - uso: limpar
+        descricao: Deletes the whole lore
+      usos:
+        "adicionar <texto>": "adicionar <text>"
+        "definir <linha> <texto>": "definir <line> <text>"
+        "inserir <linha> <texto>": "inserir <line> <text>"
+        "remover <linha>": "remover <line>"
+    editaritem:
+      descricao: Edits any property of the item in your hand
+      uso: <property> [value]
+      usos:
+        "quantidade <1-99>": "quantidade <1-99>"
+        "inquebravel <sim|nao>": "inquebravel <sim|nao>"
+        "planar <sim|nao>": "planar <sim|nao>"
+        "resistente-fogo <sim|nao>": "resistente-fogo <sim|nao>"
+        "esconder-descricao <sim|nao>": "esconder-descricao <sim|nao>"
+        "brilho <sim|nao>": "brilho <sim|nao>"
+        "durabilidade <restante|cheia>": "durabilidade <remaining|cheia>"
+        "durabilidade-maxima <numero|padrao>": "durabilidade-maxima <number|padrao>"
+        "empilhar <1-99|padrao>": "empilhar <1-99|padrao>"
+        "encantabilidade <numero|padrao>": "encantabilidade <number|padrao>"
+        "raridade <comum|incomum|raro|epico|padrao>": "raridade <comum|incomum|raro|epico|padrao>"
+        "modelo <namespace:id|padrao>": "modelo <namespace:id|padrao>"
+        "cabeca <jogador>": "cabeca <player>"
+        "flags <adicionar|remover|todas|limpar> [flag]": "flags <adicionar|remover|todas|limpar> [flag]"
+        "flags adicionar <flag>": "flags adicionar <flag>"
+        "flags remover <flag>": "flags remover <flag>"
+        "atributo <adicionar|remover|limpar> [atributo] [valor] [operacao] [slot]": "atributo <adicionar|remover|limpar> [attribute] [value] [operation] [slot]"
+        "atributo remover <atributo>": "atributo remover <attribute>"
+        "atributo adicionar <atributo> <valor> [somar|somar-porcentagem|multiplicar] [slot]": "atributo adicionar <attribute> <value> [somar|somar-porcentagem|multiplicar] [slot]"
+        "cor <#RRGGBB|nome>": "cor <#RRGGBB|name>"
+        "pocao <efeito|limpar> [segundos] [nivel]": "pocao <effect|limpar> [seconds] [level]"
+    tiraritem:
+      descricao: Takes items out of a player's inventory
+      uso: <player> <item> [amount]
+  playtime:
+    playtime:
+      descricao: Shows the playtime
+      uso: '[player|top] [page]'
+      partes:
+      - uso: ''
+        descricao: Shows your playtime
+      - uso: <player>
+        descricao: Shows another player's playtime
+      - uso: top [page]
+        descricao: Ranking of who played the most
+    ajuda:
+      descricao: Lists the commands of the Playtime module
+      uso: '[?]'
+  aliases:
+    aliases:
+      descricao: Creates and manages shortcuts for any server command
+      uso: '[lista|criar|remover|forcar|verificar|info] [name] [command]'
+      usos:
+        criar <nome> <comando>: criar <name> <command>
+        remover <nome>: remover <name>
+        forcar <nome> [sim|nao]: forcar <name> [sim|nao]
+        verificar <nome>: verificar <name>
+        info <comando>: info <command>
+    ajuda:
+      descricao: Lists the commands of the Aliases module
+      uso: '[?]'
+  arvores:
+    ajuda:
+      descricao: Lists the commands of the Trees module
+      uso: '[?]'
+  entidades:
+    remover:
+      descricao: Removes all entities of a type (mobs, dropped items, xp...) in the world
+      uso: <type> [radius|world|todos]
+    ajuda:
+      descricao: Lists the commands of the Entities module
+      uso: '[?]'
+  spawn:
+    spawn:
+      descricao: Goes to the server spawn
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Goes to the server spawn
+      - uso: <player>
+        descricao: Sends another player to spawn
+    setspawn:
+      descricao: Sets the spawn where you are (main, first join or of a permission package)
+      uso: '[type]'
+    delspawn:
+      descricao: Deletes the first join spawn or a permission package spawn
+      uso: <type>
+    spawns:
+      descricao: Menu with all the spawns set (go, move or delete)
+      uso: ''
+    ajuda:
+      descricao: Lists the commands of the Spawn module
+      uso: '[?]'
+  cadeia:
+    prender:
+      descricao: Jails a player in a cell (with optional time and reason)
+      uso: <player> [cell] [time] [reason] [-s]
+    soltar:
+      descricao: Releases a player from jail
+      uso: <player>
+    presos:
+      descricao: Menu with the prisoners (or a player's details and history)
+      uso: '[player]'
+    celas:
+      descricao: 'Menu with the cells: go to them, see who is jailed or delete them'
+      uso: ''
+    setcela:
+      descricao: Creates (or moves) a cell where you are
+      uso: <name>
+    delcela:
+      descricao: Deletes a cell (its prisoners go to another one)
+      uso: <cell>
+    pena:
+      descricao: Shows how much of your jail sentence is left
+      uso: ''
+    ajuda:
+      descricao: Lists the commands of the Jail module
+      uso: '[?]'
+  nick:
+    nick:
+      descricao: Changes your name in chat and in the TAB list
+      uso: <nickname|off> [player]
+      partes:
+      - uso: <nickname|off>
+        descricao: Changes your name in chat and in the TAB list (off = back to normal)
+      - uso: <nickname|off> <player>
+        descricao: Changes another player's nickname
+    nomereal:
+      descricao: Shows the real name of whoever uses a nickname
+      uso: <nickname>
+    nicks:
+      descricao: Menu with the nicknames of online players and the real name of each
+      uso: ''
+    ajuda:
+      descricao: Lists the commands of the Nick module
+      uso: '[?]'
+  tutorial:
+    ajudaservidor:
+      descricao: Shows the server help
+      uso: '[section|page]'
+    tutorial:
+      descricao: 'Starts the server guided tutorial (admins: set up the scenes)'
+      uso: '[iniciar|pular|cena|fim] [player|action] [number] [new-number]'
+      partes:
+      - uso: '[pular]'
+        descricao: Starts the server guided tutorial (or leaves it with pular)
+      - uso: iniciar <player>
+        descricao: Shows the tutorial to another player
+      - uso: cena <adicionar|posicionar|remover|ir|mover|lista> [number]
+        descricao: Creates and edits the tutorial scenes (use /tutorial cena lista)
+      - uso: fim <definir|voltar>
+        descricao: Chooses where the player stays when the tutorial ends
+      usos:
+        fim <definir|voltar>: fim <definir|voltar>
+        cena <adicionar|posicionar|remover|ir|mover|lista> [numero]: cena <adicionar|posicionar|remover|ir|mover|lista> [number]
+        cena posicionar <numero>: cena posicionar <number>
+        cena remover <numero>: cena remover <number>
+        cena ir <numero>: cena ir <number>
+        cena mover <numero> <novo-numero>: cena mover <number> <new-number>
+    pulartutorial:
+      descricao: Leaves the tutorial being shown
+      uso: ''
+    ajuda:
+      descricao: Lists the commands of the Tutorial and Help module
+      uso: '[?]'
+  autenticacao:
+    login:
+      descricao: Logs in to your account with your password
+      uso: <password>
+    registrar:
+      descricao: Creates your account on the server (type the password twice)
+      uso: <password> <password>
+    recuperarsenha:
+      descricao: Recovers the password with a code sent to your e-mail
+      uso: '[code] [new-password]'
+      usos:
+        <codigo> <nova-senha>: <code> <new-password>
+    trocarsenha:
+      descricao: Changes your password
+      uso: <current-password> <new-password>
+    email:
+      descricao: Links an e-mail to your account to recover the password
+      uso: '[vincular|confirmar|remover] [email|code]'
+      usos:
+        vincular <email>: vincular <email>
+        confirmar <codigo>: confirmar <code>
+    logout:
+      descricao: Logs out of your account (it will ask for the password again)
+      uso: ''
+    contas:
+      descricao: Manages players' passwords and access
+      uso: <senha|apagar|logar|deslogar|info|ip|email|local> [player|ip] [value]
+      partes:
+      - uso: senha <player> <new-password>
+        descricao: Sets a new password for the player
+      - uso: apagar <player>
+        descricao: Deletes the account (the player creates it again)
+      - uso: logar <player>
+        descricao: Lets in a player who is on the login screen
+      - uso: deslogar <player>
+        descricao: Ends the player's session (disconnects them if online)
+      - uso: info <player>
+        descricao: Registration, last login, IP, e-mail and wrong attempts
+      - uso: ip <player|ip>
+        descricao: Accounts registered or used on the same IP
+      - uso: email <player> [email|remover]
+        descricao: Shows, sets or removes an account's e-mail
+      - uso: local
+        descricao: Sets the waiting spot (where players who haven't logged in stay in no-jogo mode)
+      usos:
+        senha <jogador> <nova-senha>: senha <player> <new-password>
+        apagar <jogador>: apagar <player>
+        deslogar <jogador>: deslogar <player>
+        info <jogador>: info <player>
+        ip <jogador|ip>: ip <player|ip>
+        email <jogador> [email|remover]: email <player> [email|remover]
+    ajuda:
+      descricao: Lists the commands of the Authentication module
+      uso: '[?]'
+  kits:
+    kit:
+      descricao: Takes a kit (no name opens the menu)
+      uso: '[kit] [player]'
+      partes:
+      - uso: '[kit]'
+        descricao: Takes a kit (no name opens the kits menu)
+      - uso: <kit> <player>
+        descricao: Gives a kit to another player (without checking wait time or permission)
+    kits:
+      descricao: Opens the kits menu
+      uso: '[page]'
+    criarkit:
+      descricao: Creates a kit and opens the item editor
+      uso: <name>
+    editarkit:
+      descricao: 'Edits a kit (no field: opens the item editor)'
+      uso: <kit> [itens|nome|descricao|icone|espera|uso-unico|permissao|renomear|info|zerar] [value]
+      usos:
+        <kit> nome <texto>: <kit> nome <text>
+        <kit> descricao <texto|limpar>: <kit> descricao <text|limpar>
+        <kit> espera <tempo|0>: <kit> espera <time|0>
+        <kit> uso-unico <sim|nao>: <kit> uso-unico <sim|nao>
+        <kit> permissao <permissao|padrao|nenhuma>: <kit> permissao <permission|padrao|nenhuma>
+        <kit> renomear <novo-nome>: <kit> renomear <new-name>
+        <kit> zerar <jogador>: <kit> zerar <player>
+    delkit:
+      descricao: Deletes a kit
+      uso: <kit>
+    ajuda:
+      descricao: Lists the commands of the Kits module
+      uso: '[?]'
+
+# ════════════════════════════════════════════════════════════════════
+#   OPTION TEXTS (screens, menus and messages kept in the module options)
+#   They work as defaults: if the server owner writes the same text in modulos/<modulo>.yml
+#   (under configuracoes:, with the same path), theirs is used.
+# ════════════════════════════════════════════════════════════════════
+opcoes:
+  entrada-saida:
+    entrada:
+      # Message to everyone when someone joins. Variables: {jogador} {online} {max}
+      mensagem: "<suave>[<sucesso>+</sucesso>]</suave> <normal>{jogador}"
+    saida:
+      # Message to everyone when someone quits. Variables: {jogador} {online} {max}
+      mensagem: "<suave>[<erro>-</erro>]</suave> <normal>{jogador}"
+    primeira-entrada:
+      # Message the first time the player joins. {numero} = how many players have joined so far
+      mensagem: "<suave>[<primaria>★</primaria>]</suave> <secundaria>{jogador}</secundaria> <normal>joined for the first time! <suave>(#{numero})"
+    boas-vindas:
+      # Private message to whoever joined (one line per item). Variables: {jogador} {online} {max}
+      linhas:
+        - ""
+        - "  <primaria><bold>Welcome, {jogador}!</bold></primaria>"
+        - "  <normal>Players online: <destaque>{online}/{max}</destaque>"
+        - "  <normal>Type <secundaria><click:run_command:/ajuda>/ajuda</click></secundaria> to learn more about the server."
+        - ""
+    titulo:
+      # On-screen title for whoever joined
+      titulo: "<primaria><bold>Welcome!"
+      subtitulo: "<normal>{jogador}"
+
+  warps:
+    menu:
+      # Warps menu title. Variables: {pagina} {paginas}
+      titulo: "<suave>Warps <normal>({pagina}/{paginas})"
+      # Description of each warp in the menu. Variables: {descricao} {mundo} {x} {y} {z} {nome} {criador}
+      lore:
+        - "<normal>{descricao}"
+        - ""
+        - "<suave>{mundo} • {x}, {y}, {z}"
+        - "<secundaria>▶ Click to teleport"
+      # Extra lines for those who cannot use the warp
+      lore-sem-acesso:
+        - "<erro>✖ You do not have access to this warp"
+      navegacao:
+        anterior: "<secundaria>« Previous page"
+        proxima: "<secundaria>Next page »"
+    portal:
+      item:
+        # The "Portal Creator" item (/portalwarp). Variables: {warp} {nome} {tipo}
+        nome: "<light_purple><bold>Portal Creator"
+        lore:
+          - "<normal>Destination: {warp}"
+          - "<normal>Fill: <destaque>{tipo}"
+          - ""
+          - "<secundaria>Right-click the"
+          - "<secundaria>frame of a portal to create it."
+
+  punicoes:
+    # Reason when the command does not give one
+    motivo-padrao: "You broke the server rules."
+    # Name shown as the author when the punishment comes from the console
+    nome-do-console: "Console"
+    # Before the notice of silent punishments (-s)
+    prefixo-silencioso: "<suave>[<normal>silent</normal>]</suave> "
+    # Screen shown to the punished player (each list item is a line). {motivo} {autor} {expira} {duracao}
+    telas:
+      kick:
+        - "<erro><bold>You were kicked from the server!"
+        - ""
+        - "<normal>Reason: <destaque>{motivo}"
+        - "<normal>By: <destaque>{autor}"
+      ban:
+        - "<erro><bold>You are permanently banned!"
+        - ""
+        - "<normal>Reason: <destaque>{motivo}"
+        - "<normal>By: <destaque>{autor}"
+        - ""
+        - "<suave>Think this is a mistake? Talk to the staff."
+      tempban:
+        - "<erro><bold>You are temporarily banned!"
+        - ""
+        - "<normal>Reason: <destaque>{motivo}"
+        - "<normal>By: <destaque>{autor}"
+        - "<normal>Expires on: <destaque>{expira}</destaque> <suave>({duracao} left)"
+      banip:
+        - "<erro><bold>Your IP is banned from this server!"
+        - ""
+        - "<normal>Reason: <destaque>{motivo}"
+        - "<normal>By: <destaque>{autor}"
+
+  cadeia:
+    # Reason when /prender does not give one
+    motivo-padrao: "No reason"
+    # Name shown as the author when the jailing comes from the console
+    nome-do-console: "Console"
+    # Before the notice of silent jailings (-s)
+    prefixo-silencioso: "<normal>[Silent]</normal> "
+
+  tutorial:
+    ajuda:
+      gui:
+        # Title of the /ajuda menu
+        titulo: "<suave>Help — click an item"
+      texto:
+        # Lines before and after /ajuda in chat. Variables: {jogador} {online} and, in paginas mode, {pagina} {paginas}
+        cabecalho:
+          - "<suave><strikethrough>                                                            </strikethrough>"
+          - "<primaria><bold>  SERVER HELP</bold></primaria> <suave>— hi, {jogador}!"
+          - ""
+        rodape:
+          - ""
+          - "<suave>  Click a section or use /ajuda \\<number>"
+          - "<suave><strikethrough>                                                            </strikethrough>"
+        # One line per section in the index. Variables: {numero} {id} {titulo} {resumo}
+        item-indice: "  <suave>{numero}.</suave> <click:run_command:'/ajuda {id}'><hover:show_text:'<normal>Click to open'>{titulo}</hover></click> <suave>—</suave> {resumo}"
+        # Title of each section when it is shown. Variables: {numero} {id} {titulo}
+        titulo-secao: "<suave>»</suave> {titulo}"
+        # Navigation of paginas mode. {anterior} and {proxima} become the buttons below
+        navegacao: "  {anterior} <normal>Page {pagina}/{paginas}</normal> {proxima}"
+        botao-anterior: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Previous page'><secundaria>[« Previous]</secundaria></hover></click>"
+        botao-proxima: "<click:run_command:'/ajuda {pagina}'><hover:show_text:'Next page'><secundaria>[Next »]</secundaria></hover></click>"
+    tutorial:
+      # Text on the bar above the hotbar in each scene ("" = none)
+      dica-pular: "<normal>Use <secundaria>/skiptutorial</secundaria> to skip"
+
+# ════════════════════════════════════════════════════════════════════
+#   INTERFACE TEXTS (translation only)
+#   Errors, validation notices, admin command replies, menus and buttons.
+#   They are not shown in the configurator or the documentation: only change them here when
+#   translating the plugin. The messages worth customizing are above, in each module section.
+# ════════════════════════════════════════════════════════════════════
+interface:
+  geral:
+    # ---- Text pieces used inside other messages
+    texto-todos: "everyone"
+    texto-nenhum: "none"
+    texto-sem-permissao: "none (open to everyone)"
+    texto-nenhum-pacote: "none (give it individually)"
+    texto-mundo-nao-carregado: "world not loaded"
+    # Who gets a package without you giving it (/cpessencial pacotes)
+    texto-padrao-todos: "everyone"
+    texto-padrao-ops: "OPs"
+    texto-padrao-nao-ops: "non-OPs"
+    texto-padrao-ninguem: "nobody"
+    # Back button of the menus
+    menu-voltar: "<secundaria>« Back"
+    # Arguments shown in /cpessencial (no arguments)
+    sobre-uso-comandos: "[module] [page]"
+    sobre-arg-comandos: "Lists the commands you can use"
+    sobre-arg-recarregar: "Reloads the configuration (config.yml, modules and permission packages)"
+    sobre-arg-modulos: "Shows which modules are enabled or disabled"
+    sobre-arg-pacotes: "Shows the permission packages and the ready-made LuckPerms command"
+    apenas-jogadores: "{prefixo}<erro>This command can only be used in-game."
+    jogador-nunca-entrou: "{prefixo}<erro>Player <destaque>{jogador}</destaque> has never joined the server."
+    mundo-nao-encontrado: "{prefixo}<erro>World <destaque>{mundo}</destaque> not found."
+    numero-invalido: "{prefixo}<erro><destaque>{valor}</destaque> is not a valid number."
+    tempo-invalido: "{prefixo}<erro>Invalid time: <destaque>{valor}</destaque>. Examples: <destaque>30m</destaque>, <destaque>2h</destaque>, <destaque>7d</destaque>, <destaque>1d12h</destaque>."
+    # When the command is typed wrong. {uso} comes already colored: <secundaria> = required,
+    # <info> = optional, and " | " separates the options. {comando} and {descricao} also work.
+    uso:
+      - "{prefixo}<erro>Correct usage: <destaque>/{comando}</destaque> {uso}"
+      - "<suave>   <secundaria>like this</secundaria> = required · <info>like this</info> = optional · <normal>|</normal> = pick one option"
+    erro-interno: "{prefixo}<erro>An error occurred while running the command. Check the console."
+    # ---- Command lists in chat ----
+    #   /cpessencial comandos [modulo]  -> all your commands, grouped by module
+    #   /<modulo> ?                      -> only the commands of one module (e.g. /teleporte ?, /tpa ?)
+    #
+    # "ajuda-linha" is the line for each command in BOTH lists. Hovering shows the details;
+    # clicking types the command. Line placeholders:
+    #   {comando} {uso} {descricao} {apelidos} {permissao} {pacote} {modulo}
+    #   ({pacote} = the smallest permission package in pacotes.yml that already grants the command)
+    ajuda-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} '><hover:show_text:'<primaria><bold>/{comando}</bold></primaria> {uso}<newline><destaque>{descricao}</destaque><newline><newline><normal>Module: <destaque>{modulo}</destaque><newline><normal>Aliases: <destaque>{apelidos}</destaque><newline><normal>Permission: <info>{permissao}</info><newline><normal>Unlocked from package: <destaque>{pacote}</destaque><newline><newline><secundaria>▶ Click to type the command'><primaria>/{comando}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    # /<modulo> ?   ({modulo} {quantidade})
+    ajuda-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Commands of <secundaria><bold>{modulo}</bold></secundaria> <suave>({quantidade})"
+    ajuda-rodape:
+      - "<suave>Hover over a command to see the details · click to type it"
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    ajuda-vazio: "{prefixo}<erro>You do not have access to any <destaque>{modulo}</destaque> command."
+    # /cpessencial comandos   (header: {quantidade} {modulos} · title of each module: {modulo} {quantidade} {ajuda})
+    comandos-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Your commands</primaria> <suave>({quantidade} in {modulos} modules)"
+    # Title of each module category (Player, World, Moderation, Server): {categoria} {descricao}
+    comandos-categoria:
+      - ""
+      - "<suave>▬▬▬▬ <hover:show_text:'<normal>{descricao}'>{categoria}</hover> <suave>▬▬▬▬"
+    comandos-modulo:
+      - "<primaria>■</primaria> <secundaria><bold>{modulo}</bold></secundaria> <suave>({quantidade})</suave>  <click:run_command:'{ajuda}'><hover:show_text:'<normal>Show only the commands of <destaque>{modulo}</destaque><newline><suave>{ajuda}'><suave>[show only this]</suave></hover></click>"
+    comandos-rodape:
+      - "<suave>Hover over a command to see the details · click to type it"
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    # Pages of the chat list ({pagina} {paginas} {anterior} {proxima}; {comando} = the command that opens the page)
+    comandos-paginas: "  {anterior}  <normal>Page <destaque>{pagina}</destaque> of <destaque>{paginas}</destaque></normal>  {proxima}"
+    comandos-botao-anterior: "<click:run_command:'{comando}'><hover:show_text:'<normal>See the previous page'><secundaria>[« Previous]</secundaria></hover></click>"
+    comandos-botao-proxima: "<click:run_command:'{comando}'><hover:show_text:'<normal>See the next page'><secundaria>[Next »]</secundaria></hover></click>"
+    comandos-botao-anterior-off: "<suave>[« Previous]"
+    comandos-botao-proxima-off: "<suave>[Next »]"
+    comandos-pagina-invalida: "{prefixo}<erro>The list has only <destaque>{paginas}</destaque> page(s)."
+    comandos-vazio: "{prefixo}<erro>You do not have access to any command."
+    # When lista-de-comandos.quem-pode-usar does not let the player use /cpessencial comandos
+    comandos-bloqueado: "{prefixo}<erro>The command list is not available to you."
+    modulo-nao-encontrado: "{prefixo}<erro>Module <destaque>{modulo}</destaque> not found or disabled."
+    # /cpessencial (no arguments): version, description and the arguments the player can use.
+    # After the header there is always the line "Feito por zPorto · © 2026" (fixed, cannot be changed here).
+    # Top line of /cpessencial. Right after it always come the plugin name with the version and the line
+    # "Feito por zPorto · © 2026" (fixed: cannot be changed here nor by the brand colors).
+    sobre-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    # Short description shown in /cpessencial, below the plugin name.
+    sobre-descricao:
+      - "<normal>Essential commands, organized in modules you can enable, disable and configure."
+    sobre-argumentos:
+      - ""
+      - "<primaria>Usage:"
+    # Each argument: {comando} {argumento} {uso} {descricao}. Clicking types the command.
+    sobre-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} {argumento} '><hover:show_text:'<secundaria>Click to type'><primaria>/{comando} {argumento}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    sobre-rodape: "<suave><strikethrough>                                                            </strikethrough>"
+    # /cpessencial (admin)
+    recarregado: "{prefixo}<sucesso>Configuration reloaded!"
+    modulos-cabecalho: "{prefixo}<normal>Modules:"
+    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} commands)"
+    modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — disabled"
+    # /cpessencial pacotes  (the permission packages from pacotes.yml)
+    # Line: {id} {nome} {permissao} {descricao} {total} {herda} {padrao} {servidor} {lp}
+    pacotes-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Permission packages</primaria> <suave>({quantidade}, smallest to largest)"
+    pacotes-linha: "  <suave>▪</suave> <hover:show_text:'<primaria><bold>{nome}</bold></primaria> <suave>({permissao})</suave><newline><destaque>{descricao}</destaque><newline><newline><normal>Total permissions: <destaque>{total}</destaque><newline><normal>Includes the packages: <destaque>{herda}</destaque><newline><normal>Who has it without being given: <destaque>{padrao}</destaque><newline><normal>Goes to the server group: <destaque>{servidor}</destaque>'><primaria>{nome}</primaria></hover> <suave>»</suave> <normal>{total} permissions</normal>  <click:suggest_command:'{lp}'><hover:show_text:'<normal>Puts in chat:<newline><destaque>{lp}'><info>[LuckPerms]</info></hover></click>"
+    pacotes-rodape:
+      - "<suave>Each package is a permission kit: give it to the right group in your LuckPerms."
+      - "<suave>Edit it in plugins/cpEssencial/pacotes.yml and use /cpessencial recarregar."
+      - "<suave>[LuckPerms] = ready-made command to give the package to your server group."
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    pacotes-vazio: "{prefixo}<erro>No packages defined. Create the packages in <destaque>plugins/cpEssencial/pacotes.yml</destaque>."
+    pacotes-avisos: "{prefixo}<secundaria>⚠ {quantidade} warning(s) in pacotes.yml:"
+    pacotes-aviso: "  <secundaria>•</secundaria> <normal>{aviso}"
+  teleporte:
+    # ---- Homes menu (/casas). {nome} {local} {data} {n} {lim} {dono} {limite}
+    menu-casas-titulo: "<suave>Your homes <normal>({n}/{lim})"
+    menu-casas-titulo-outro: "<suave>Homes of {dono}"
+    menu-casa-nome: "<primaria><bold>{nome}"
+    menu-casa-lore:
+      - "<normal>Location: <destaque>{local}"
+      - "<normal>Created on: <destaque>{data}"
+      - ""
+      - "<secundaria>▶ Left-click: <destaque>go to the home"
+    menu-casa-lore-sua:
+      - "<secundaria>▶ Right-click: <destaque>use the item in your hand as the icon"
+      - "<erro>▶ Shift + right-click: <destaque>delete"
+    menu-casa-lore-outro:
+      - "<erro>▶ Shift + right-click: <destaque>delete"
+    menu-casa-apagar-nome: "<erro><bold>Delete home {nome}?"
+    menu-casa-apagar-lore:
+      - "<normal>Click again to <erro>delete</erro>."
+      - "<normal>Click something else to cancel."
+    menu-casa-nova-nome: "<sucesso><bold>+ New home here"
+    menu-casa-nova-lore:
+      - "<normal>Creates a home where you are now."
+      - "<normal>To choose the name: <destaque>/sethome \\<name>"
+    menu-casa-cama-nome: "<info><bold>Bed / anchor"
+    menu-casa-cama-lore:
+      - "<normal>Goes to where you respawn."
+      - "<normal>Also: <destaque>/home cama"
+    menu-casas-ajuda-nome: "<primaria>How to use"
+    menu-casas-ajuda-lore:
+      - "<destaque>/sethome [name]</destaque> <normal>creates a home"
+      - "<destaque>/home [name]</destaque> <normal>goes to it"
+      - "<destaque>/delhome \\<name></destaque> <normal>deletes it"
+      - "<normal>Limit: <destaque>{limite}</destaque> home(s)"
+    tp: "{prefixo}<normal>Teleported to <secundaria>{jogador}</secundaria>."
+    tp-outros: "{prefixo}<normal><secundaria>{jogador}</secundaria> was teleported to <secundaria>{alvo}</secundaria>."
+    tp-voce-mesmo: "{prefixo}<erro>You cannot teleport to yourself."
+    tphere: "{prefixo}<normal><secundaria>{jogador}</secundaria> was pulled to you."
+    tphere-alvo: "{prefixo}<normal>You were pulled by <secundaria>{jogador}</secundaria>."
+    tpall: "{prefixo}<normal><secundaria>{quantidade}</secundaria> player(s) pulled to you."
+    tppos: "{prefixo}<normal>Teleported to <secundaria>{x}, {y}, {z}</secundaria> in <secundaria>{mundo}</secundaria>."
+    tpa-aceito-voce: "{prefixo}<sucesso>You accepted the request from {jogador}."
+    tpa-negado-voce: "{prefixo}<normal>You denied the request from <secundaria>{jogador}</secundaria>."
+    tpa-cancelado: "{prefixo}<normal>{quantidade} teleport request(s) canceled."
+    tpa-nenhum-enviado: "{prefixo}<erro>You have no pending teleport requests."
+    tpa-sem-pedidos: "{prefixo}<erro>You have no teleport requests."
+    tpa-sem-pedido-de: "{prefixo}<erro>You have no request from <destaque>{jogador}</destaque>."
+    tpa-ja-enviado: "{prefixo}<erro>You already sent a request to <destaque>{jogador}</destaque>. Wait for the answer."
+    tpa-voce-mesmo: "{prefixo}<erro>You cannot send a request to yourself."
+    tpa-alvo-bloqueado: "{prefixo}<erro><destaque>{jogador}</destaque> is not accepting teleport requests."
+    tptoggle-bloqueado: "{prefixo}<normal>Teleport requests <erro>blocked</erro>."
+    tptoggle-desbloqueado: "{prefixo}<normal>Teleport requests <sucesso>allowed</sucesso>."
+    voltar-sem-local: "{prefixo}<erro>There is no location to go back to."
+    voltar-morte-sem-permissao: "{prefixo}<erro>You do not have permission to go back to where you died."
+    casa-atualizada: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> moved to where you are."
+    casa-apagada: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> of <destaque>{jogador}</destaque> deleted."
+    casa-teleportado-outro: "{prefixo}<normal>You went to home <secundaria>{nome}</secundaria> of <destaque>{jogador}</destaque>."
+    casa-cama: "{prefixo}<normal>You went to your bed."
+    casa-sem-cama: "{prefixo}<erro>You have no bed or respawn anchor set."
+    casa-nenhuma: "{prefixo}<erro>You do not have a home yet. Use <destaque>/sethome</destaque> wherever you want to live."
+    casa-nao-existe: "{prefixo}<erro>Home <destaque>{nome}</destaque> does not exist. See yours with <destaque>/homes</destaque>."
+    casa-nome-invalido: "{prefixo}<erro>Invalid name: <destaque>{nome}</destaque>. Use up to 16 letters, numbers, - or _ (and do not use \"cama\")."
+    casa-mundo-bloqueado: "{prefixo}<erro>Homes are not allowed in world <destaque>{mundo}</destaque>."
+    casa-mundo-sumiu: "{prefixo}<erro>The world of home <destaque>{nome}</destaque> is not loaded."
+    casa-icone-trocado: "{prefixo}<normal>Icon of home <secundaria>{nome}</secundaria> changed."
+    casa-icone-mao-vazia: "{prefixo}<erro>Hold the item that will become the icon."
+    casas-chat: "{prefixo}<normal>Homes of <destaque>{jogador}</destaque> ({quantidade}): <secundaria>{casas}"
+  tempo:
+    tempo-congelado: "{prefixo}<normal>Time is now <info>frozen</info> in <secundaria>{mundo}</secundaria>."
+    tempo-descongelado: "{prefixo}<normal>Time is <sucesso>running</sucesso> again in <secundaria>{mundo}</secundaria>."
+    clima-invalido: "{prefixo}<erro>Invalid weather: <destaque>{valor}</destaque>. Use sol, chuva or tempestade."
+    duracao-natural: "natural duration"
+  cura:
+    curou-outro: "{prefixo}<sucesso>You healed <destaque>{jogador}</destaque>."
+    cura-alvo-morto: "{prefixo}<erro><destaque>{jogador}</destaque> is dead and cannot be healed."
+    alimentou-outro: "{prefixo}<sucesso>You fed <destaque>{jogador}</destaque>."
+  reparar:
+    reparar-mao-vazia: "{prefixo}<erro>Hold an item in your hand."
+    reparar-nao-precisa: "{prefixo}<erro>This item does not need to be (or cannot be) repaired."
+    reparar-nada: "{prefixo}<erro>No item in your inventory needs repairing."
+    reparar-bloqueado: "{prefixo}<erro>The item <destaque>{item}</destaque> cannot be repaired by command."
+  entrada-saida:
+    es-ver-linha: " <secundaria>{tipo}</secundaria> {estado} <suave>»</suave> <normal>{texto}"
+    es-ligado: "<sucesso>(enabled)</sucesso>"
+    es-desligado: "<erro>(disabled)</erro>"
+    es-definido: "{prefixo}<sucesso><destaque>{tipo}</destaque> message updated. Use <destaque>/joinmsg testar</destaque> to see it."
+    es-ligou: "{prefixo}<sucesso><destaque>{tipo}</destaque> message enabled."
+    es-desligou: "{prefixo}<erro><destaque>{tipo}</destaque> message disabled."
+    es-tipo-invalido: "{prefixo}<erro>Invalid type: <destaque>{tipo}</destaque>. Use entrada, saida or primeira-entrada."
+  warps:
+    warp-enviou: "{prefixo}<normal><secundaria>{jogador}</secundaria> was sent to {warp}<normal>."
+    warp-nao-existe: "{prefixo}<erro>Warp <destaque>{warp}</destaque> does not exist."
+    warp-mundo-indisponivel: "{prefixo}<erro>World <destaque>{mundo}</destaque> of warp {warp} <erro>is not loaded."
+    warp-nenhuma: "{prefixo}<erro>No warps have been created yet."
+    warp-lista: "{prefixo}<normal>Warps ({quantidade}): <secundaria>{warps}"
+    warp-criada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> created! Customize it with <destaque>/editwarp {warp}</destaque>."
+    warp-deletada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> deleted (along with its {portais} portal(s))."
+    warp-ja-existe: "{prefixo}<erro>Warp <destaque>{warp}</destaque> already exists. Use <destaque>/editwarp {warp} local</destaque> to move it."
+    warp-nome-invalido: "{prefixo}<erro>Invalid name. Use only letters, numbers, - and _ (up to 32 characters)."
+    warp-limite: "{prefixo}<erro>The limit of <destaque>{limite}</destaque> warps has been reached."
+    warp-editada: "{prefixo}<sucesso>Warp <destaque>{warp}</destaque> updated (<destaque>{campo}</destaque>)."
+    warp-icone-mao-vazia: "{prefixo}<erro>Hold an item in your hand or type the item name."
+    warp-icone-invalido: "{prefixo}<erro>Invalid item: <destaque>{valor}</destaque>."
+    warp-info:
+      - "{prefixo}<primaria>Warp <destaque>{warp}</destaque>"
+      - " <normal>Name: {exibicao}"
+      - " <normal>Icon: <destaque>{icone}</destaque>  Private: <destaque>{privada}</destaque>  Portals: <destaque>{portais}</destaque>"
+      - " <normal>Location: <destaque>{mundo} {x}, {y}, {z}</destaque>  Created by: <destaque>{criador}"
+    # ---- portals
+    portal-tipo-nether: "Nether texture"
+    portal-tipo-agua: "still water"
+    portal-qualquer-bloco: "any solid block"
+    portal-item-recebido: "{prefixo}<light_purple>You received the <bold>Portal Creator</bold> for {warp}<light_purple> ({tipo}). <normal>Right-click the frame."
+    portal-item-dado: "{prefixo}<sucesso>Portal Creator for {warp} <sucesso>given to <destaque>{jogador}</destaque>."
+    portal-tipo-invalido: "{prefixo}<erro>Invalid type: <destaque>{tipo}</destaque>. Use <destaque>nether</destaque> or <destaque>agua</destaque>."
+    portal-criado: "{prefixo}<sucesso><destaque>{largura}x{altura}</destaque> portal ({tipo}) created for {warp}<sucesso>!"
+    portal-moldura-aberta: "{prefixo}<erro>Could not find a closed frame here. Click a frame block of an upright rectangle with an empty inside from <destaque>{min}</destaque> to <destaque>{max}</destaque>."
+    portal-nao-retangulo: "{prefixo}<erro>The inside of the frame must be an empty rectangle, with no blocks in the middle."
+    portal-tamanho: "{prefixo}<erro>An inside of <destaque>{largura}x{altura}</destaque> is not allowed. Use from <destaque>{min}</destaque> to <destaque>{max}</destaque> (width x height)."
+    portal-moldura-incompleta: "{prefixo}<erro>The frame has a missing or unaccepted block at <destaque>{x} {y} {z}</destaque> ({bloco}). <normal>Accepted: {permitidos}."
+    portal-ja-existe: "{prefixo}<erro>This block is already part of a portal."
+    portal-warp-sumiu: "{prefixo}<erro>The warp <destaque>{warp}</destaque> of this portal no longer exists."
+    portal-removido: "{prefixo}<sucesso><destaque>{quantidade}</destaque> portal(s) removed."
+    portal-nenhum-da-warp: "{prefixo}<erro>Warp {warp} <erro>has no portals."
+    portal-nao-e-portal: "{prefixo}<erro>Look at a portal (or its frame) within 8 blocks."
+    portal-protegido: "{prefixo}<erro>This block is part of a portal and cannot be changed."
+    portal-quebrado: "{prefixo}<secundaria>You broke the frame: the portal to {warp} <secundaria>was removed."
+    portal-comando-nao-liberado: "{prefixo}<erro>The command <destaque>/{comando}</destaque> is not allowed for portals. <normal>Only teleport commands: add its first word to <destaque>warps.yml > portal.comandos.liberados</destaque>. Allowed now: {liberados}"
+    portal-comando-proibido: "{prefixo}<erro>The command <destaque>/{comando}</destaque> can never be used in a portal: it is not a teleport command."
+    portal-comando-nao-existe: "{prefixo}<erro>The command <destaque>/{comando}</destaque> does not exist on this server. <normal>Check the name (is its plugin installed?)."
+    portal-comando-desativado: "{prefixo}<erro>This portal is disabled right now."
+    portal-nenhum-do-comando: "{prefixo}<erro>There are no portals for {comando}<erro>."
+  punicoes:
+    unban-nao-banido: "{prefixo}<erro><destaque>{jogador}</destaque> is not banned."
+    unbanip-nao-banido: "{prefixo}<erro>IP <destaque>{ip}</destaque> is not banned."
+    verban-nao-banido: "{prefixo}<sucesso><destaque>{jogador}</destaque> is not banned."
+    verban:
+      - "{prefixo}<erro>Ban of <destaque>{jogador}</destaque>"
+      - " <normal>Reason: <destaque>{motivo}"
+      - " <normal>By: <destaque>{autor}</destaque>  on <destaque>{data}"
+      - " <normal>Expires: <destaque>{expira}"
+    permanente: "never (permanent)"
+    punicao-voce-mesmo: "{prefixo}<erro>You cannot punish yourself."
+    punicao-imune: "{prefixo}<erro><destaque>{jogador}</destaque> cannot be punished."
+    ip-invalido: "{prefixo}<erro><destaque>{ip}</destaque> is not a valid IP or an online player."
+  cadeia:
+    # ---- Menus (/presos and /celas). {jogador} {cela} {motivo} {autor} {desde} {restante} {local} {n} {nomes}
+    menu-presos-titulo: "<suave>Prisoners <normal>({n})"
+    menu-presos-vazio: "<sucesso>Nobody is jailed right now."
+    menu-presos-ver-celas-nome: "<primaria>See the cells"
+    menu-presos-ver-celas-lore:
+      - "<normal>Opens the cells menu."
+    menu-preso-nome: "<primaria><bold>{jogador}"
+    menu-preso-online: "<sucesso>● online"
+    menu-preso-offline: "<normal>○ offline"
+    menu-preso-lore:
+      - "<normal>Cell: <destaque>{cela}"
+      - "<normal>Reason: <destaque>{motivo}"
+      - "<normal>Jailed by: <destaque>{autor}"
+      - "<normal>Since: <destaque>{desde}"
+      - "<normal>Left: <secundaria>{restante}"
+      - ""
+      - "<secundaria>▶ Click: <destaque>options (release, change the time...)"
+    menu-preso-titulo: "<suave>Prisoner: {jogador}"
+    menu-preso-resumo:
+      - "<normal>Cell: <destaque>{cela}"
+      - "<normal>Reason: <destaque>{motivo}"
+      - "<normal>Left: <secundaria>{restante}"
+    menu-preso-soltar: "<sucesso><bold>Release now"
+    menu-preso-mais-10m: "<secundaria><bold>+10 minutes"
+    menu-preso-mais-1h: "<secundaria><bold>+1 hour"
+    menu-preso-menos-10m: "<info><bold>-10 minutes"
+    menu-preso-aumenta:
+      - "<normal>Increases the sentence."
+    menu-preso-diminui:
+      - "<normal>Reduces the sentence."
+    menu-preso-ir-nome: "<light_purple><bold>Go to the prisoner"
+    menu-preso-ir-lore:
+      - "<normal>Goes to their cell."
+    menu-celas-titulo: "<suave>Cells <normal>({n})"
+    menu-cela-nome: "<primaria><bold>{cela}"
+    menu-cela-lore:
+      - "<normal>Location: <destaque>{local}"
+      - "<normal>Prisoners: <destaque>{n}</destaque> <suave>{nomes}"
+      - ""
+      - "<secundaria>▶ Left-click: <destaque>go to the cell"
+      - "<secundaria>▶ Right-click: <destaque>move it to where you are"
+      - "<erro>▶ Shift + right-click: <destaque>delete"
+    menu-cela-apagar-nome: "<erro><bold>Delete cell {cela}?"
+    menu-cela-apagar-lore:
+      - "<normal>Click again to confirm."
+      - "<normal>Its prisoners go to another cell."
+    menu-celas-ajuda-nome: "<primaria>How to create a cell"
+    menu-celas-ajuda-lore:
+      - "<normal>Stand inside the cell and type"
+      - "<destaque>/setjail \\<name>"
+      - "<normal>Then: <destaque>/jail \\<player> [cell] [time] [reason]"
+    menu-celas-ver-presos: "<primaria>See the prisoners"
+    # What happened, in the history (/presos <jogador>). {autor} = who released
+    cadeia-evento-preso: "jailed"
+    cadeia-evento-cumpriu: "served the sentence"
+    cadeia-evento-solto: "released by {autor}"
+    cadeia-ainda-preso: "{prefixo}<erro>You are still jailed. <normal>Left: <secundaria>{restante}</secundaria> · Reason: <destaque>{motivo}"
+    cadeia-soltou: "{prefixo}<normal><secundaria>{jogador}</secundaria> was released."
+    cadeia-pena-atualizada: "{prefixo}<normal><secundaria>{jogador}</secundaria> was already jailed: the sentence was replaced by the new one."
+    cadeia-sem-fim: "no end"
+    cadeia-pena:
+      - "{prefixo}<primaria>Your sentence"
+      - "<normal>   Cell: <destaque>{cela}</destaque>  ·  Reason: <destaque>{motivo}</destaque>  ·  By: <destaque>{autor}"
+      - "<normal>   Left: <secundaria>{restante}</secundaria> <suave>({modo})"
+    cadeia-modo-online: "time only passes while you are online"
+    cadeia-modo-sempre: "time passes even while offline"
+    cadeia-bloqueado-teleporte: "{prefixo}<erro>You are jailed and cannot teleport."
+    cadeia-bloqueado-sair: "{prefixo}<erro>You cannot leave the cell."
+    cadeia-bloqueado-blocos: "{prefixo}<erro>Prisoners cannot break or place blocks."
+    cadeia-bloqueado-chat: "{prefixo}<erro>Prisoners cannot talk in chat."
+    # Cells
+    cadeia-cela-criada: "{prefixo}<normal>Cell <secundaria>{cela}</secundaria> created at <destaque>{local}</destaque>."
+    cadeia-cela-movida: "{prefixo}<normal>Cell <secundaria>{cela}</secundaria> moved to <destaque>{local}</destaque>."
+    cadeia-cela-apagada: "{prefixo}<normal>Cell <secundaria>{cela}</secundaria> deleted."
+    cadeia-cela-nao-existe: "{prefixo}<erro>Cell <destaque>{cela}</destaque> does not exist. See the cells with <destaque>/celas</destaque>."
+    cadeia-sem-celas: "{prefixo}<erro>No cells created. Stand in the cell and use <destaque>/setjail <nome></destaque>."
+    cadeia-nome-invalido: "{prefixo}<erro>Invalid name: <destaque>{nome}</destaque>. Use up to 24 lowercase letters, numbers, - or _."
+    # Errors and info
+    cadeia-nao-preso: "{prefixo}<erro><destaque>{jogador}</destaque> is not jailed."
+    cadeia-nao-esta-preso: "{prefixo}<normal>You are not jailed."
+    cadeia-ninguem-preso: "{prefixo}<normal>Nobody is jailed right now."
+    cadeia-voce-mesmo: "{prefixo}<erro>You cannot jail yourself."
+    cadeia-imune: "{prefixo}<erro><destaque>{jogador}</destaque> cannot be jailed."
+    cadeia-tempo-maximo: "{prefixo}<erro>The maximum jail time is <destaque>{maximo}</destaque>."
+    cadeia-tempo-mudou: "{prefixo}<normal>Sentence of <secundaria>{jogador}</secundaria> now: <destaque>{restante}</destaque> left."
+    cadeia-seu-tempo-mudou: "{prefixo}<normal>Your sentence changed: <secundaria>{restante}</secundaria> left."
+    cadeia-lista-linha: "<normal> • <secundaria>{jogador}</secundaria> <suave>[{cela}]</suave> <normal><destaque>{restante}</destaque> left · {motivo}"
+    cadeia-info-preso: "{prefixo}<secundaria>{jogador}</secundaria> <erro>is jailed</erro> <normal>in cell <destaque>{cela}</destaque> since {desde}. Left: <destaque>{restante}</destaque> · Reason: <destaque>{motivo}</destaque> · By: <destaque>{autor}"
+    cadeia-info-livre: "{prefixo}<secundaria>{jogador}</secundaria> <sucesso>is not jailed.</sucesso>"
+    cadeia-historico-cabecalho: "<primaria>History of {jogador}</primaria> <suave>(jailed {quantidade} time(s))"
+    cadeia-historico-linha: "<suave> • <normal>{data}</normal> <destaque>{evento}</destaque> <suave>·</suave> <normal>{duracao} · {motivo} · by {autor}"
+  inventario:
+    inv-abrindo-edicao: "{prefixo}<normal>Opening the inventory of <secundaria>{jogador}</secundaria> <sucesso>(editing)</sucesso>."
+    inv-abrindo-leitura: "{prefixo}<normal>Opening the inventory of <secundaria>{jogador}</secundaria> <info>(read-only)</info>."
+    ender-abrindo-edicao: "{prefixo}<normal>Opening the ender chest of <secundaria>{jogador}</secundaria> <sucesso>(editing)</sucesso>."
+    ender-abrindo-leitura: "{prefixo}<normal>Opening the ender chest of <secundaria>{jogador}</secundaria> <info>(read-only)</info>."
+    inv-proprio: "{prefixo}<erro>To see your own inventory, just press E. 😉"
+    inv-imune: "{prefixo}<erro>The inventory of <destaque>{jogador}</destaque> is protected."
+    limpar-confirmar: "{prefixo}<secundaria>⚠ This will delete all items! <normal>Type <destaque><click:run_command:'/{comando}'>/{comando}</click></destaque> again within {segundos}s to confirm."
+    limpou-outro: "{prefixo}<sucesso>Inventory of <destaque>{jogador}</destaque> cleared. <suave>({quantidade} items)"
+    # Text fragments
+    texto-sim: "yes"
+    texto-nao: "no"
+    texto-nenhum: "none"
+    texto-padrao: "default"
+    # /dar and /item
+    dar-feito: "{prefixo}<sucesso>You gave <destaque>{quantidade}x {item}</destaque> to <destaque>{jogador}</destaque>."
+    dar-todos: "{prefixo}<sucesso>You gave <destaque>{quantidade}x {item}</destaque> to <destaque>{jogadores}</destaque> player(s)."
+    item-pegou: "{prefixo}<sucesso>You got <destaque>{quantidade}x {item}</destaque>."
+    sobrou-no-chao: "{prefixo}<normal><destaque>{jogador}</destaque>'s inventory is full: <destaque>{quantidade}</destaque> item(s) did not fit."
+    item-invalido: "{prefixo}<erro>The item <destaque>{item}</destaque> does not exist. <normal>Use the Minecraft name (e.g. diamond_sword) or the component syntax (diamond_sword[...])."
+    item-proibido: "{prefixo}<erro>The item <destaque>{item}</destaque> is on the forbidden list (inventario.yml > itens-proibidos)."
+    componentes-desligados: "{prefixo}<erro>The component syntax ([...]) is turned off (inventario.yml > permitir-componentes)."
+    quantidade-invalida: "{prefixo}<erro>Invalid amount: use <destaque>1</destaque> to <destaque>{maximo}</destaque>."
+    mao-vazia: "{prefixo}<erro>Hold an item in your main hand."
+    # /tiraritem
+    tirou: "{prefixo}<sucesso>You took <destaque>{quantidade}x {item}</destaque> from <destaque>{jogador}</destaque>."
+    tirou-nada: "{prefixo}<erro><destaque>{jogador}</destaque> does not have <destaque>{item}</destaque>."
+    # /encantar
+    encantado: "{prefixo}<sucesso>Enchantment <destaque>{encantamento} {nivel}</destaque> added to <destaque>{item}</destaque>."
+    encantamento-invalido: "{prefixo}<erro>The enchantment <destaque>{encantamento}</destaque> does not exist. <normal>Use /encantar lista."
+    encantamento-nao-serve: "{prefixo}<erro><destaque>{encantamento}</destaque> does not fit <destaque>{item}</destaque>. <normal>(players with cpessencial.inventario.encantar.inseguro can force it)"
+    encantamento-nivel-alto: "{prefixo}<erro>The max level of <destaque>{encantamento}</destaque> is <destaque>{maximo}</destaque>. <normal>(players with cpessencial.inventario.encantar.inseguro can go over)"
+    encantamento-nivel-invalido: "{prefixo}<erro>Invalid level: use <destaque>1</destaque> to <destaque>{maximo}</destaque>."
+    encantamento-conflito: "{prefixo}<erro><destaque>{encantamento}</destaque> does not combine with <destaque>{outro}</destaque>, which the item already has. <normal>(players with cpessencial.inventario.encantar.inseguro can force it)"
+    encantamento-removido: "{prefixo}<sucesso>Enchantment <destaque>{encantamento}</destaque> removed."
+    encantamentos-removidos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> enchantment(s) removed."
+    encantamento-nao-tem: "{prefixo}<erro>The item does not have <destaque>{encantamento}</destaque>."
+    encantamentos-nenhum: "{prefixo}<erro><destaque>{item}</destaque> has no enchantments."
+    encantamentos-nenhum-serve: "{prefixo}<erro>No enchantment fits <destaque>{item}</destaque>."
+    encantamentos-lista: "{prefixo}<primaria>Enchantments for {item} <suave>({quantidade}, with the max level)</suave><normal>: {lista}"
+    # /renomear and /lore
+    renomeado: "{prefixo}<sucesso>Item renamed to {nome}<sucesso>."
+    nome-removido: "{prefixo}<sucesso>The item is back to its normal name."
+    lore-adicionada: "{prefixo}<sucesso><destaque>{quantidade}</destaque> line(s) added to the lore."
+    lore-definida: "{prefixo}<sucesso>Lore line <destaque>{linha}</destaque> changed."
+    lore-inserida: "{prefixo}<sucesso>Line inserted at position <destaque>{linha}</destaque>."
+    lore-removida: "{prefixo}<sucesso>Lore line <destaque>{linha}</destaque> deleted."
+    lore-limpa: "{prefixo}<sucesso>Lore deleted."
+    lore-linha-invalida: "{prefixo}<erro>Line <destaque>{linha}</destaque> does not exist <normal>(the lore has {total} line(s))."
+    # /editaritem
+    editado: "{prefixo}<sucesso>Item <destaque>{propriedade}</destaque>: <destaque>{valor}</destaque>"
+    propriedade-invalida: "{prefixo}<erro>Property <destaque>{propriedade}</destaque> does not exist. <normal>Use: {lista}"
+    nao-suporta: "{prefixo}<erro>This item has no <destaque>{propriedade}</destaque>."
+    valor-invalido: "{prefixo}<erro>Invalid value for <destaque>{propriedade}</destaque>: <destaque>{valor}</destaque>."
+    atributo-invalido: "{prefixo}<erro>The attribute <destaque>{atributo}</destaque> does not exist."
+    atributo-nao-tem: "{prefixo}<erro>The item does not have the attribute <destaque>{atributo}</destaque>."
+    cor-invalida: "{prefixo}<erro>Invalid color: <destaque>{cor}</destaque>. <normal>Use #RRGGBB or a name (red, blue...)."
+    efeito-invalido: "{prefixo}<erro>The effect <destaque>{efeito}</destaque> does not exist."
+    duplicado: "{prefixo}<sucesso>You received <destaque>{quantidade}</destaque> copy(ies) of <destaque>{item}</destaque>."
+    apagado: "{prefixo}<sucesso><destaque>{item}</destaque> deleted from your hand."
+    # /editaritem info
+    item-info:
+      - "{prefixo}<primaria>Item in hand: {item}"
+      - "  <normal>Material: <destaque>{material}</destaque> <suave>·</suave> <normal>Amount: <destaque>{quantidade}</destaque><suave>/{monte}</suave>"
+      - "  <normal>Name: {nome}"
+      - "  <normal>Lore: {lore}"
+      - "  <normal>Enchantments: <destaque>{encantamentos}"
+      - "  <normal>Durability: <destaque>{durabilidade}</destaque> <suave>·</suave> <normal>Unbreakable: <destaque>{inquebravel}"
+      - "  <normal>Flags (hidden): <destaque>{flags}"
+      - "  <normal>Attributes: <destaque>{atributos}"
+      - "  <normal>Other: <destaque>{extras}"
+    item-info-copiar: "  <info>[Copy the command that recreates this item]"
+    info-raridade: "rarity"
+    info-monte: "stack of"
+    info-modelo: "model"
+    info-brilho: "glint"
+    info-planar: "glider"
+    info-resistente-fogo: "fire resistant"
+    info-esconder-descricao: "tooltip hidden"
+    info-encantabilidade: "enchantability"
+    info-cor: "color"
+    info-cabeca: "head of"
+  playtime:
+    status-online: "<sucesso>●</sucesso>"
+    status-offline: "<suave>●</suave>"
+    top-cabecalho: "{prefixo}<primaria><bold>Top playtime</bold> <normal>(page {pagina}/{paginas})"
+    top-linha: " <secundaria>#{posicao}</secundaria> <destaque>{jogador}</destaque> <suave>-</suave> <normal>{tempo}"
+    top-vazio: " <normal>Nobody recorded yet."
+  aliases:
+    # When the alias does not require its own permission (shown in /aliases info)
+    texto-sem-permissao-extra: "no extra one"
+    aliases-cabecalho:
+      - "<suave><strikethrough>                                                            </strikethrough>"
+      - "{prefixo}<primaria>Aliases</primaria> <suave>({quantidade})"
+    aliases-linha: "  <suave>▪</suave> <hover:show_text:'<primaria><bold>/{nome}</bold></primaria><newline><normal>Runs: <destaque>{comandos}</destaque><newline><normal>Description: <destaque>{descricao}</destaque><newline><normal>Permission: <destaque>{permissao}</destaque><newline><newline>{detalhe}'><primaria>/{nome}</primaria></hover> <suave>→</suave> <destaque>/{destino}</destaque>  {estado}"
+    aliases-rodape:
+      - "<suave>Hover over an alias to see the details."
+      - "<suave><strikethrough>                                                            </strikethrough>"
+    aliases-vazio: "{prefixo}<normal>No aliases created. Use <destaque>/aliases criar \\<name> \\<command></destaque>."
+    estado-ativo: "<sucesso>● active"
+    estado-conflito: "<secundaria>● disabled"
+    estado-sobrescrevendo: "<primaria>● overriding"
+    detalhe-ativo: "<sucesso>Working."
+    detalhe-conflito: "<secundaria>Disabled: /{nome} already exists in <destaque>{donos}</destaque>.<newline><normal>Use /aliases forcar {nome} to override it."
+    detalhe-sobrescrevendo: "<primaria>Overriding the /{nome} from <destaque>{donos}</destaque>."
+    alias-criado: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> → <destaque>/{destino}</destaque> created and already working! <normal>(Tab completion works after a restart)"
+    alias-criado-conflito: "{prefixo}<secundaria>Alias <destaque>/{nome}</destaque> created, but <bold>disabled</bold>: that name already exists in <destaque>{donos}</destaque>. <normal>Use <destaque>/aliases forcar {nome}</destaque> to override it."
+    alias-removido: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> removed."
+    alias-removido-reinicie: "{prefixo}<erro>Alias /{nome} was removed. Restart the server for it to disappear completely."
+    alias-nao-existe: "{prefixo}<erro>There is no alias <destaque>/{nome}</destaque>. See the list with <destaque>/aliases</destaque>."
+    alias-ja-existe: "{prefixo}<erro>Alias <destaque>/{nome}</destaque> already exists. Remove it first with <destaque>/aliases remover {nome}</destaque>."
+    alias-nome-invalido: "{prefixo}<erro>Invalid name: use lowercase letters, numbers, - _ or . (up to 32 characters)."
+    alias-circular: "{prefixo}<erro>An alias cannot call itself."
+    alias-forcado: "{prefixo}<primaria>/{nome} now overrides any command with the same name."
+    alias-nao-forcado: "{prefixo}<sucesso>/{nome} no longer overrides other commands (it is disabled if there is a conflict)."
+    verificar-livre: "{prefixo}<sucesso>/{nome} is free: no plugin, nor Paper or Minecraft, uses that name."
+    verificar-usado: "{prefixo}<secundaria>/{nome} already exists in <destaque>{donos}</destaque>{alias}."
+    verificar-alias-de: " <normal>(it is a native alias of <destaque>/{principal}</destaque>)"
+    verificar-nosso: "{prefixo}<normal>/{nome} is one of your aliases → <destaque>/{destino}</destaque> {estado}<newline>  {detalhe}"
+    info-cabecalho: "{prefixo}<primaria>/{comando}</primaria> <normal>— command from <destaque>{donos}</destaque>"
+    info-alias-de: "  <normal>/{comando} is a native alias of <destaque>/{principal}</destaque>"
+    info-nativos: "  <normal>Names that already exist: <destaque>{nomes}</destaque>"
+    info-nossos: "  <normal>Your aliases for it: <destaque>{nomes}</destaque>"
+    info-nao-existe: "{prefixo}<erro>No command <destaque>/{comando}</destaque> is registered on the server."
+  arvores:
+    muda-protegida: "{prefixo}<erro>This sapling was replanted by reforestation and cannot be broken."
+    solo-da-muda-protegido: "{prefixo}<erro>You cannot break the block under a reforestation sapling."
+  entidades:
+    # {quantidade} {tipo} {lugar} {detalhes} (e.g. "12 zombie, 5 creeper")
+    entidades-removidas:
+      - "{prefixo}<normal>Removed <secundaria>{quantidade}</secundaria> <destaque>{tipo}</destaque> {lugar}."
+      - "<suave>   {detalhes}"
+    entidades-nada: "{prefixo}<normal>No <destaque>{tipo}</destaque> to remove {lugar}."
+    entidades-tipo-invalido: "{prefixo}<erro>Unknown type: <destaque>{valor}</destaque>. Use <destaque>mobs</destaque>, <destaque>hostis</destaque>, <destaque>passivos</destaque>, <destaque>itens</destaque>, <destaque>xp</destaque>, <destaque>tudo</destaque>... or a mob name (e.g. <destaque>zombie</destaque>)."
+    entidades-raio-grande: "{prefixo}<erro>The maximum radius is <destaque>{maximo}</destaque> blocks."
+    # Where the cleanup happened (becomes {lugar} in the messages above)
+    entidades-lugar-raio: "within {raio} blocks"
+    entidades-lugar-mundo: "in {mundo}"
+    entidades-lugar-todos: "in all worlds"
+    # Name of each type (becomes {tipo} in the messages above)
+    entidades-tipo-mobs: "mobs"
+    entidades-tipo-hostis: "hostile mobs"
+    entidades-tipo-passivos: "passive mobs"
+    entidades-tipo-domesticados: "tamed mobs"
+    entidades-tipo-nomeados: "named mobs"
+    entidades-tipo-itens: "dropped items"
+    entidades-tipo-xp: "xp orbs"
+    entidades-tipo-flechas: "arrows and tridents"
+    entidades-tipo-barcos: "boats"
+    entidades-tipo-carrinhos: "minecarts"
+    entidades-tipo-tudo: "mobs, items, xp and arrows"
+  spawn:
+    # ---- Spawns menu (/spawns). {tipo} {local} {pacote}
+    menu-spawns-titulo: "<suave>Server spawns"
+    menu-spawn-nome: "<primaria><bold>Spawn {tipo}"
+    menu-spawn-desc-principal: "<suave>Where /spawn takes everyone."
+    menu-spawn-desc-novatos: "<suave>Where first-time players appear."
+    menu-spawn-desc-pacote: "<suave>Spawn of those with the {pacote} package."
+    menu-spawn-lore-definido:
+      - "<normal>Location: <destaque>{local}"
+      - ""
+      - "<secundaria>▶ Left-click: <destaque>go there"
+      - "<secundaria>▶ Right-click: <destaque>move it to where you are"
+    menu-spawn-lore-apagar:
+      - "<erro>▶ Shift + right-click: <destaque>delete"
+    menu-spawn-lore-sem-principal:
+      - "<normal>Not set: uses the world spawn."
+      - ""
+      - "<secundaria>▶ Click: <destaque>set it where you are"
+    menu-spawn-lore-sem:
+      - "<normal>Not set: uses the main spawn."
+      - ""
+      - "<secundaria>▶ Click: <destaque>set it where you are"
+    menu-spawn-apagar-nome: "<erro><bold>Delete the {tipo} spawn?"
+    menu-spawn-apagar-lore:
+      - "<normal>Click again to confirm."
+    menu-spawns-ajuda-nome: "<primaria>How it works"
+    menu-spawns-ajuda-lore:
+      - "<normal>Players with a permission package that has"
+      - "<normal>its own spawn go there on <destaque>/spawn</destaque> (the largest wins)."
+      - "<normal>Everyone else goes to the <destaque>main</destaque> spawn."
+      - "<normal>New players appear at the <destaque>first join</destaque> spawn."
+    spawn-enviou: "{prefixo}<normal><secundaria>{jogador}</secundaria> was sent to spawn."
+    spawn-definido: "{prefixo}<normal>Spawn <secundaria>{tipo}</secundaria> set at <destaque>{local}</destaque>."
+    spawn-apagado: "{prefixo}<normal>Spawn <secundaria>{tipo}</secundaria> deleted."
+    spawn-nao-definido: "{prefixo}<erro>Spawn {tipo} is not set."
+    spawn-tipo-invalido: "{prefixo}<erro><destaque>{valor}</destaque> is not a spawn type. Use <destaque>principal</destaque>, <destaque>primeira-entrada</destaque> or the name of a package from pacotes.yml."
+    # Name of each spawn (becomes {tipo} in the messages above)
+    spawn-nome-principal: "main"
+    spawn-nome-novatos: "first join"
+    spawn-nome-pacote: "{pacote} package"
+  nick:
+    # ---- Nicknames menu (/nicks). {n} {nick} {nome}
+    menu-nicks-titulo: "<suave>Online nicknames <normal>({n})"
+    menu-nick-lore:
+      - "<normal>Real name: <destaque>{nome}"
+      - ""
+      - "<secundaria>▶ Click: <destaque>type /tell to them"
+    menu-nicks-vazio: "<normal>Nobody online is using a nickname."
+    nick-definido-outro: "{prefixo}<normal><secundaria>{jogador}</secundaria> now appears as {nick}<normal>."
+    nick-removido-outro: "{prefixo}<normal>The nickname of <secundaria>{jogador}</secundaria> was removed."
+    nick-tamanho: "{prefixo}<erro>The nickname must have <destaque>{minimo}</destaque> to <destaque>{maximo}</destaque> characters (not counting colors)."
+    nick-caracteres: "{prefixo}<erro>The nickname can only contain letters, numbers and _."
+    nick-proibido: "{prefixo}<erro>That nickname contains a word that is not allowed."
+    nick-nome-de-outro: "{prefixo}<erro><destaque>{nome}</destaque> is the name of another player."
+    nick-em-uso: "{prefixo}<erro>Another player already uses that nickname."
+    # {resultado} = "nickname → real name"
+    nick-nomereal: "{prefixo}<normal>{resultado}"
+    nick-ninguem: "{prefixo}<erro>Nobody uses the nickname <destaque>{apelido}</destaque>."
+    nick-nenhum-online: "{prefixo}<normal>Nobody online is using a nickname."
+    nick-clique-tell: "{prefixo}<click:suggest_command:'/tell {nome} '><hover:show_text:'Click to type'><secundaria><u>Click here to send a message to {nome}</u></secundaria></hover></click>"
+  tutorial:
+    # Text a new scene gets when it is created ({numero} = scene number)
+    tutorial-cena-texto-inicial: "<normal>Describe here what the player is seeing in scene {numero}."
+    ajuda-vazia: "{prefixo}<erro>Help has not been set up yet."
+    ajuda-secao-nao-existe: "{prefixo}<erro>Section <destaque>{secao}</destaque> does not exist. Use <destaque>/ajuda</destaque> to see them all."
+    tutorial-iniciado-outro: "{prefixo}<sucesso>Tutorial started for <destaque>{jogador}</destaque>."
+    tutorial-pulado: "{prefixo}<normal>You skipped the tutorial. Use <secundaria>/tutorial</secundaria> to watch it again anytime."
+    tutorial-nao-esta: "{prefixo}<erro>You are not in a tutorial."
+    tutorial-ja-em-andamento: "{prefixo}<erro>This player is already in the tutorial."
+    tutorial-sem-cenas: "{prefixo}<erro>The tutorial has no scenes yet. <normal>(Admins: /tutorial cena adicionar)"
+    tutorial-pular-desativado: "{prefixo}<erro>This tutorial cannot be skipped."
+    tutorial-comando-bloqueado: "{prefixo}<erro>You cannot use commands during the tutorial. <normal>Use /skiptutorial to leave."
+    tutorial-restaurado: "{prefixo}<normal>The server restarted during your tutorial: you were sent back to where you were."
+    tutorial-cena-adicionada: "{prefixo}<sucesso>Scene <destaque>{numero}</destaque> created here. <normal>Edit the title and message in tutorial.yml or in CONFIGURADOR.html."
+    tutorial-cena-posicionada: "{prefixo}<sucesso>Scene <destaque>{numero}</destaque> is now here."
+    tutorial-cena-removida: "{prefixo}<sucesso>Scene <destaque>{numero}</destaque> removed. <normal>The other scenes keep the same number."
+    tutorial-cena-ja-existe: "{prefixo}<erro>Scene <destaque>{numero}</destaque> already exists. <normal>Use <destaque>/tutorial cena posicionar {numero}</destaque> to change its location, or pick another number."
+    tutorial-cena-numero-invalido: "{prefixo}<erro>The scene number must be between 1 and 9999."
+    tutorial-cena-movida: "{prefixo}<sucesso>Scene <destaque>{de}</destaque> is now scene <destaque>{para}</destaque>."
+    tutorial-cena-nao-existe: "{prefixo}<erro>Scene <destaque>{numero}</destaque> does not exist. See them with <destaque>/tutorial cena lista</destaque>."
+    tutorial-cena-mundo: "{prefixo}<erro>The world of scene <destaque>{numero}</destaque> is not loaded."
+    tutorial-cena-teleportado: "{prefixo}<normal>You are at the point of scene <destaque>{numero}</destaque>."
+    tutorial-cena-lista-cabecalho: "{prefixo}<primaria>Tutorial scenes <suave>({quantidade})"
+    tutorial-cena-lista-linha: "  <secundaria>{numero}.</secundaria> {titulo} <suave>— {local} · {transicao} · {segundos}s"
+    tutorial-fim-definido: "{prefixo}<sucesso>When the tutorial ends, the player will come here."
+    tutorial-fim-voltar: "{prefixo}<sucesso>When the tutorial ends, the player goes back to where they were."
+  autenticacao:
+    # screen fields and buttons
+    campo-senha: "<normal>Password"
+    campo-confirmar: "<normal>Repeat the password"
+    campo-email: "<normal>E-mail (optional, to recover the password)"
+    campo-codigo: "<normal>Code received by e-mail"
+    campo-nova-senha: "<normal>New password"
+    botao-registrar: "<sucesso>Create account"
+    botao-entrar: "<sucesso>Log in"
+    botao-esqueci: "<info>Forgot password"
+    botao-recuperar: "<sucesso>Change password"
+    botao-voltar: "<normal>« Back"
+    botao-sair: "<erro>Leave the server"
+    barra-espera: "<normal>Log in to your account <suave>·</suave> <secundaria>{segundos}s"
+    estado-offline: "<suave>offline"
+    estado-logado: "<sucesso>online, logged in"
+    estado-esperando: "<secundaria>online, on the login screen"
+    # errors and notices (screen and commands)
+    ja-registrado: "<erro>This name already has an account. Use its password to join."
+    nao-registrado: "<erro>This name has no account yet. Create one with <destaque>/register <password> <password>"
+    limite-ip: "<erro>Limit of <destaque>{limite}</destaque> accounts per connection reached."
+    senha-curta: "<erro>The password must have at least <destaque>{minimo}</destaque> characters."
+    senha-longa: "<erro>The password can have at most <destaque>{maximo}</destaque> characters."
+    senha-espaco: "<erro>The password can't have spaces."
+    senha-nome: "<erro>The password can't be your name."
+    senha-fraca: "<erro>That password is too easy to guess. Choose another one."
+    senhas-diferentes: "<erro>The two passwords don't match."
+    senha-errada: "<erro>Wrong password. <normal>Attempts left: <destaque>{restantes}"
+    email-invalido: "<erro>Invalid e-mail: <destaque>{email}"
+    sem-email: "<erro>This account has no e-mail linked. Talk to the staff to recover the password."
+    recuperacao-desligada: "<erro>E-mail recovery is turned off on this server. Talk to the staff."
+    aguarde-envio: "<erro>Wait <destaque>{segundos}s</destaque> to ask for another e-mail."
+    email-falhou: "<erro>The e-mail couldn't be sent now. Try again later or talk to the staff."
+    codigo-invalido: "<erro>Wrong or expired code."
+    codigo-enviado: "<sucesso>Code sent to <destaque>{email}</destaque>. <normal>Valid for {minutos} minutes."
+    codigo-enviado-comando: "{prefixo}<sucesso>Code sent to <destaque>{email}</destaque>. <normal>Use <destaque>/recuperarsenha <code> <new-password></destaque> (valid for {minutos} minutes)."
+    precisa-logar: "{prefixo}<erro>Log in to your account first: <destaque>/login <password></destaque> or <destaque>/register <password> <password>"
+    ja-logado: "{prefixo}<erro>You are already logged in."
+    nao-necessario: "{prefixo}<erro>This server isn't asking for passwords."
+    recuperar-logado: "{prefixo}<erro>You are already logged in. To change the password use <destaque>/changepassword <current> <new>"
+    email-vinculado: "{prefixo}<sucesso>E-mail <destaque>{email}</destaque> linked to your account."
+    email-confirmar-enviado: "{prefixo}<normal>We sent a code to <destaque>{email}</destaque>. Use <destaque>/email confirmar <code></destaque> ({minutos} minutes)."
+    email-confirmado: "{prefixo}<sucesso>E-mail <destaque>{email}</destaque> confirmed and linked."
+    email-removido: "{prefixo}<sucesso>E-mail removed from your account."
+    email-atual: "{prefixo}<normal>Your account's e-mail: <destaque>{email}</destaque>. <suave>(/email vincular <email> to change it)"
+    email-nenhum: "{prefixo}<normal>Your account has no e-mail. Link one with <destaque>/email vincular <email></destaque> to be able to recover the password."
+    senha-trocada: "{prefixo}<sucesso>Password changed!"
+    senha-atual-errada: "{prefixo}<erro>The current password is wrong."
+    deslogou: "{prefixo}<normal>You logged out of your account."
+    logado-por-admin: "{prefixo}<sucesso>An admin let you in."
+    # disconnections
+    kick-saiu: "<normal>See you next time!"
+    kick-nome-em-uso: "<erro>The player <destaque>{jogador}</destaque> is already online on this server."
+    kick-logout: "<normal>You logged out of your account. Join again to log in."
+    kick-conta-apagada: "<erro>Your account was deleted by an admin. Join again to create another one."
+    kick-deslogado-admin: "<erro>Your session was ended by an admin."
+    # /contas (admins)
+    admin-sem-conta: "{prefixo}<erro><destaque>{jogador}</destaque> has no registered account."
+    admin-sem-ip: "{prefixo}<erro>There is no IP saved for <destaque>{jogador}</destaque>."
+    admin-senha-definida: "{prefixo}<sucesso>Password of <destaque>{jogador}</destaque> changed. <normal>Their session was ended."
+    admin-apagada: "{prefixo}<sucesso>Account of <destaque>{jogador}</destaque> deleted."
+    admin-logou: "{prefixo}<sucesso><destaque>{jogador}</destaque> was let in without a password."
+    admin-nao-esperando: "{prefixo}<erro><destaque>{jogador}</destaque> is not on the login screen."
+    admin-deslogou: "{prefixo}<sucesso>Session of <destaque>{jogador}</destaque> ended."
+    admin-info:
+      - "{prefixo}<primaria>Account of <secundaria>{jogador}</secundaria> <suave>({estado}<suave>)"
+      - "  <normal>Registered on: <destaque>{registrado}</destaque> <suave>(IP {ip-registro})"
+      - "  <normal>Last login: <destaque>{ultimo-login}</destaque> <suave>(IP {ip})"
+      - "  <normal>E-mail: <destaque>{email}"
+      - "  <normal>Wrong passwords since the last login: <destaque>{falhas}"
+      - "  <normal>Accounts on the same IP: <destaque>{contas}</destaque> <suave>(/contas ip {jogador})"
+    admin-ip: "{prefixo}<normal>Accounts of IP <destaque>{ip}</destaque> <suave>({quantidade})</suave><normal>: <secundaria>{contas}"
+    admin-email-ver: "{prefixo}<normal>E-mail of <secundaria>{jogador}</secundaria>: <destaque>{email}"
+    admin-email-definido: "{prefixo}<sucesso>E-mail of <destaque>{jogador}</destaque> is now <destaque>{email}</destaque>."
+    admin-email-removido: "{prefixo}<sucesso>E-mail of <destaque>{jogador}</destaque> removed."
+    admin-local-definido: "{prefixo}<sucesso>Waiting spot set at <destaque>{local}</destaque>."
+  kits:
+    kit-nao-existe: "{prefixo}<erro>The kit <destaque>{kit}</destaque> doesn't exist. See the kits with <destaque>/kits</destaque>."
+    kit-sem-permissao: "{prefixo}<erro>You don't have permission to take the kit {kit}<erro>."
+    kit-vazio: "{prefixo}<erro>The kit {kit}<erro> is empty."
+    kit-inventario-cheio: "{prefixo}<erro>The items of the kit {kit}<erro> don't fit in your inventory. Free some space and try again."
+    kit-itens-no-chao: "{prefixo}<normal>Your inventory got full: the rest of the items went to the ground."
+    kit-dado: "{prefixo}<sucesso>Kit {kit}<sucesso> given to <destaque>{jogador}</destaque>."
+    kit-nenhum: "{prefixo}<erro>There are no kits yet."
+    kit-lista: "{prefixo}<normal>Kits ({quantidade}): <secundaria>{kits}"
+    kit-nome-invalido: "{prefixo}<erro>Invalid name: <destaque>{kit}</destaque>. Use only lowercase letters, numbers, - and _ (up to 32)."
+    kit-ja-existe: "{prefixo}<erro>There is already a kit called <destaque>{kit}</destaque>."
+    kit-criado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> created! Put the items in the menu and close it to save. <suave>(permission: {permissao})"
+    kit-em-edicao: "{prefixo}<erro>The kit <destaque>{kit}</destaque> is open in the editor right now. Wait until it is closed."
+    kit-deletado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> deleted."
+    kit-editado: "{prefixo}<sucesso>Kit <destaque>{kit}</destaque> updated (<destaque>{campo}</destaque>)."
+    kit-icone-mao-vazia: "{prefixo}<erro>Hold the item that will be the icon."
+    kit-icone-invalido: "{prefixo}<erro>Invalid item: <destaque>{valor}</destaque>. E.g. <destaque>diamond_sword</destaque>."
+    kit-permissao-invalida: "{prefixo}<erro>Invalid permission: <destaque>{permissao}</destaque>. It must start with <destaque>{inicio}</destaque> (or use padrao / nenhuma)."
+    kit-zerado: "{prefixo}<sucesso>The wait time of the kit {kit}<sucesso> was reset for <destaque>{jogador}</destaque>."
+    kit-info:
+      - "{prefixo}<primaria>Kit {exibicao} <suave>({kit})"
+      - "  <normal>Items: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Wait: <destaque>{espera}</destaque>  <suave>·</suave>  <normal>One-time: <destaque>{uso-unico}"
+      - "  <normal>Icon: <destaque>{icone}</destaque>  <suave>·</suave>  <normal>Permission: <destaque>{permissao}"
+    texto-sim: "yes"
+    texto-nao: "no"
+    texto-sem-espera: "no wait"
+    texto-permissao-nenhuma: "none (free)"
+    # ---- editor (admins)
+    kit-editor-aberto: "{prefixo}<normal>Editing the kit {kit}<normal>: whatever is in the top 5 rows becomes the kit. Close the menu to save."
+    kit-salvo: "{prefixo}<sucesso>Kit {kit}<sucesso> saved with <destaque>{itens}</destaque> item(s)."
+    kit-edicao-cancelada: "{prefixo}<normal>Editing of the kit {kit}<normal> cancelled; nothing changed. <suave>({devolvidos} item(s) you put in were given back to you)"
+    kit-icone-cursor-vazio: "{prefixo}<erro>Pick up an item with the mouse and click the icon button with it."
+    kit-icone-trocado: "{prefixo}<sucesso>Icon of the kit {kit}<sucesso> changed to <destaque>{icone}</destaque>."
+    editor-titulo: "<suave>Editing kit: {kit}"
+    editor-salvar-nome: "<sucesso><bold>Save"
+    editor-salvar-lore:
+      - "<normal>Saves the items of the top 5 rows"
+      - "<normal>as the new content of the kit."
+      - ""
+      - "<suave>Closing the menu also saves."
+    editor-cancelar-nome: "<erro><bold>Cancel"
+    editor-cancelar-lore:
+      - "<normal>Closes without saving: the kit doesn't change."
+      - "<normal>The items you put in during this"
+      - "<normal>edit go back to your inventory."
+    editor-icone-nome: "<primaria><bold>Kit icon"
+    editor-icone-lore:
+      - "<normal>Current: <destaque>{icone}"
+      - ""
+      - "<secundaria>▶ Pick up an item with the mouse and click"
+      - "<secundaria>  here to use it as the icon."
+    editor-info-nome: "<primaria><bold>Kit {exibicao}"
+    editor-info-lore:
+      - "<normal>Wait: <destaque>{espera}"
+      - "<normal>One-time: <destaque>{uso-unico}"
+      - "<normal>Permission: <destaque>{permissao}"
+      - ""
+      - "<suave>To change:"
+      - "<suave>/editkit {kit} nome <text>"
+      - "<suave>/editkit {kit} descricao <line1|line2>"
+      - "<suave>/editkit {kit} espera <time|0>"
+      - "<suave>/editkit {kit} uso-unico <sim|nao>"
+      - "<suave>/editkit {kit} permissao <name|padrao|nenhuma>"
+    # ---- players' menu
+    menu-titulo: "<suave>Kits <normal>({pagina}/{paginas})"
+    menu-kit-nome: "{kit}"
+    menu-status-disponivel:
+      - "<sucesso>✔ Available"
+    menu-status-espera:
+      - "<erro>⌛ Available in <destaque>{tempo}"
+    menu-status-usado:
+      - "<erro>✖ You already took this kit"
+    menu-status-bloqueado:
+      - "<erro>🔒 No permission"
+    menu-kit-lore:
+      - "<normal>Items: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Wait: <destaque>{espera}"
+      - ""
+      - "<secundaria>▶ Left click: <destaque>take the kit"
+      - "<secundaria>▶ Right click: <destaque>see the items"
+    menu-kit-lore-unico:
+      - "<normal>Items: <destaque>{itens}</destaque>  <suave>·</suave>  <normal>Can be taken <destaque>only once"
+      - ""
+      - "<secundaria>▶ Left click: <destaque>take the kit"
+      - "<secundaria>▶ Right click: <destaque>see the items"
+    menu-anterior: "<secundaria>« Previous page"
+    menu-proxima: "<secundaria>Next page »"
+    menu-previa-titulo: "<suave>Items of the kit {kit}"
+    menu-voltar-kits: "<secundaria>« Back to kits"

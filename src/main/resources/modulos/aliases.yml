@@ -1,0 +1,73 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: ALIASES  (atalhos para QUALQUER comando do servidor)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Funciona com comandos do Minecraft, do Paper e de qualquer outro plugin.
+#
+#   No jogo (permissão cpessencial.aliases.gerenciar):
+#     /aliases                      -> lista seus aliases e se estão ativos
+#     /aliases criar dia time set day
+#     /aliases remover dia
+#     /aliases verificar gm         -> diz se o nome está livre ou quem já usa (Minecraft, Paper, plugin...)
+#     /aliases info gamemode        -> mostra o dono do comando e os aliases que ele JÁ tem nativamente
+#     /aliases forcar gm            -> usa o alias mesmo se o nome já existir (substitui o original)
+#
+#   Aliases criados no jogo funcionam na hora. O Tab passa a completar os argumentos
+#   deles depois de reiniciar o servidor.
+#
+#   CONFLITOS: se o nome do alias já existir no servidor (ex.: outro plugin tem /gm), o alias
+#   fica DESATIVADO e aparece um aviso no console, para não quebrar o comando do outro plugin.
+#   Para substituir mesmo assim, use "sobrescrever: true".
+
+comandos:
+  # Ajuda do módulo: /aliases ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [aliases]
+  aliases: [aliases, atalhos]
+
+configuracoes:
+  # Cada alias pode ser escrito de 3 jeitos:
+  #
+  #   1) Curto:       nome: "comando"
+  #   2) Vários:      nome: ["comando 1", "comando 2"]     (executa todos, em ordem)
+  #   3) Completo:
+  #        nome:
+  #          comando: "comando de destino"   (ou uma lista)
+  #          descricao: "texto mostrado na ajuda"
+  #          permissao: ""                   (vazio = sem permissão extra; o comando de destino
+  #                                           continua conferindo a permissão dele)
+  #          sobrescrever: false             (true = substitui um comando que já exista com esse nome)
+  #          trocar-primeiro-argumento:      (troca o 1º argumento digitado, ex.: 1 -> creative)
+  #            "1": creative
+  #
+  #   No comando de destino você pode usar:
+  #     {args}     tudo o que o jogador digitou depois do alias
+  #     {1} {2}..  só o 1º, 2º... argumento
+  #     {jogador}  o nome de quem usou
+  #   Se não usar nenhum desses, o que for digitado é colocado no final automaticamente.
+  aliases:
+    gm:
+      comando: "gamemode {args}"
+      descricao: "Atalho para /gamemode (aceita 0-3, s, c, a, sp)"
+      trocar-primeiro-argumento:
+        "0": survival
+        "1": creative
+        "2": adventure
+        "3": spectator
+        s: survival
+        c: creative
+        a: adventure
+        sp: spectator
+
+    # Exemplos (tire o # para ativar):
+    # gmc: "gamemode creative {args}"
+    # gms: "gamemode survival {args}"
+    # gma: "gamemode adventure {args}"
+    # gmsp: "gamemode spectator {args}"
+    # lixeira: "limpar"
+    # anunciar: "say [Anúncio] {args}"
+    # inicio:
+    #   comando: ["warp spawn", "curar"]
+    #   descricao: "Vai para o spawn e se cura"
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "aliases:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

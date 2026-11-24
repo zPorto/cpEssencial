@@ -1,0 +1,70 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: ENTRADA E SAÍDA  (mensagens quando alguém entra/sai)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Placeholders: {jogador} {online} {max} {numero} (nº de jogadores únicos que já entraram)
+#
+#   Também dá para editar dentro do jogo:
+#     /entradasaida ver
+#     /entradasaida definir entrada <green>+ {jogador}
+#     /entradasaida desligar saida
+#     /entradasaida testar
+#
+#   Quem tem a permissão cpessencial.entrada-saida.silencioso entra e sai sem aviso.
+
+comandos:
+  # Ajuda do módulo: /entrada-saida ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [entrada-saida]
+  entradasaida: [entradasaida, joinmsg]
+
+configuracoes:
+  # Os textos padrão (mensagem de entrada, saída e primeira entrada, boas-vindas e título) ficam em
+  # idiomas/<idioma>.yml > opcoes.entrada-saida. Escrever um texto aqui (ex.: entrada.mensagem) ou usar
+  # /entradasaida definir faz ele valer no lugar do idioma.
+  entrada:
+    ativado: true
+
+  saida:
+    ativado: true
+
+  # Mensagem especial na primeira vez que o jogador entra no servidor.
+  primeira-entrada:
+    ativado: true
+
+  # Se uma mensagem estiver desligada, esconder também a mensagem amarela padrão do Minecraft?
+  esconder-mensagem-padrao: true
+
+  # Formatos por grupo. O jogador usa o PRIMEIRO grupo da lista cuja permissão ele tenha.
+  # Você pode criar quantos grupos quiser, com o nome e a permissão que quiser
+  # (não precisa começar com cpessencial. — usar outro prefixo evita que cpessencial.* case).
+  # Se o grupo não definir "entrada" ou "saida", usa o formato geral acima.
+  #
+  # OPs: o Minecraft considera que OPs têm qualquer permissão não registrada, então sem esta
+  # opção todo OP cairia no primeiro grupo. Com true, OPs são pulados nos grupos e só têm o
+  # grupo se a opção do grupo for false (ignorar-ops: false dentro do grupo).
+  ignorar-ops-nos-grupos: true
+  grupos:
+    admin:
+      permissao: cpessencial.entrada-saida.grupo.admin
+      # ignorar-ops: false   # descomente para este grupo valer também para OPs
+      entrada: "<suave>[<sucesso>+</sucesso>]</suave> <erro><bold>ADMIN</bold></erro> <destaque>{jogador}</destaque> <normal>chegou!"
+      saida: "<suave>[<erro>-</erro>]</suave> <erro><bold>ADMIN</bold></erro> <destaque>{jogador}</destaque> <normal>saiu."
+    vip:
+      permissao: cpessencial.entrada-saida.grupo.vip
+      entrada: "<suave>[<sucesso>+</sucesso>]</suave> <primaria>[VIP]</primaria> <secundaria>{jogador}</secundaria> <normal>entrou no servidor!"
+      saida: "<suave>[<erro>-</erro>]</suave> <primaria>[VIP]</primaria> <secundaria>{jogador}</secundaria> <normal>saiu."
+
+  # Mensagem privada enviada só para quem entrou.
+  boas-vindas:
+    ativado: true
+
+  # Título na tela de quem entrou.
+  titulo:
+    ativado: true
+    duracao-segundos: 3
+
+  # Som para quem entrou ("" = sem som).
+  som: "entity.player.levelup"
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "entrada-saida:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

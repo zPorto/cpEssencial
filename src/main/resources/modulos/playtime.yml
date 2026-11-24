@@ -1,0 +1,18 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: TEMPO DE JOGO  (/playtime, /playtime <jogador>, /playtime top)
+# ═══════════════════════════════════════════════════════════════════
+
+comandos:
+  # Ajuda do módulo: /playtime ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [playtime]
+  playtime: [playtime, tempodejogo, pt]
+
+configuracoes:
+  # Na primeira vez que o plugin vê um jogador, importa o tempo que o Minecraft já registrou.
+  importar-tempo-do-minecraft: true
+  salvar-a-cada-minutos: 5
+  top:
+    por-pagina: 10
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "playtime:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

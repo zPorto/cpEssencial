@@ -1,0 +1,171 @@
+package br.com.cpessencial.modulos.entradasaida;
+
+import br.com.cpessencial.CpEssencial;
+import br.com.cpessencial.core.Falha;
+import br.com.cpessencial.core.Permissoes;
+import br.com.cpessencial.core.Modulo;
+import br.com.cpessencial.core.Texto;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Mensagens de entrada e saída do servidor: por grupo (permissão), primeira entrada,
+ * boas-vindas privadas, título e som. Editável pelo arquivo ou pelo comando /entradasaida.
+ */
+public final class EntradaSaidaModulo extends Modulo {
+
+    private static final List<String> TIPOS = List.of("entrada", "saida", "primeira-entrada");
+
+    public EntradaSaidaModulo(CpEssencial plugin) {
+        super(plugin, "entrada-saida", "Entrada e Saída");
+    }
+
+    @Override
+    protected void registrarComandos() {
+        comando("entradasaida", Permissoes.ENTRADA_EDITAR, "<ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada] [texto]", c -> {
+            String acao = c.argObrigatorio(0).toLowerCase(Locale.ROOT);
+            switch (acao) {
+                case "ver" -> {
+                    for (String t : TIPOS) {
+                        c.msg("es-ver-linha", "tipo", t, "estado", Texto.fmt(bruto(ligado(t) ? "es-ligado" : "es-desligado")),
+                                "texto", conf().getString(t + ".mensagem", ""));
+                    }
+                }
+                case "testar" -> {
+                    Player p = c.jogador();
+                    for (String t : TIPOS) {
+                        String tpl = formato(p, t);
+                        if (!tpl.isEmpty()) p.sendMessage(Texto.componente(tpl, placeholders(p, tpl)));
+                    }
+                    enviarBoasVindas(p);
+                }
+                case "definir" -> {
+                    String sintaxe = "definir <entrada|saida|primeira-entrada> <texto>";
+                    String tipo = tipo(c.argObrigatorio(1, sintaxe));
+                    String texto = c.resto(2);
+                    if (texto.isBlank()) throw Falha.uso(sintaxe);
+                    conf().set(tipo + ".mensagem", texto);
+                    arquivo().salvar();
+                    c.msg("es-definido", "tipo", tipo, "texto", texto);
+                }
+                case "ligar", "desligar" -> {
+                    String tipo = tipo(c.argObrigatorio(1, acao + " <entrada|saida|primeira-entrada>"));
+                    conf().set(tipo + ".ativado", acao.equals("ligar"));
+                    arquivo().salvar();
+                    c.msg(acao.equals("ligar") ? "es-ligou" : "es-desligou", "tipo", tipo);
+                }
+                default -> throw Falha.uso();
+            }
+        }, "entradasaida", "joinmsg").descricao("Configura as mensagens de entrada e saída").sugestoes(c -> switch (c.digitando()) {
+            case 0 -> List.of("ver", "definir", "testar", "ligar", "desligar");
+            case 1 -> List.of("definir", "ligar", "desligar").contains(c.arg(0).toLowerCase(Locale.ROOT)) ? TIPOS : List.of();
+            default -> List.of();
+        });
+    }
+
+    private static String tipo(String s) {
+        String t = s.toLowerCase(Locale.ROOT).replace("ç", "c").replace("í", "i");
+        if (t.equals("primeira") || t.equals("primeira-vez")) t = "primeira-entrada";
+        if (!TIPOS.contains(t)) throw Falha.msg("es-tipo-invalido", "tipo", s);
+        return t;
+    }
+
+    private boolean ligado(String tipo) {
+        return conf().getBoolean(tipo + ".ativado", true);
+    }
+
+    /**
+     * Formato da mensagem para o jogador: o primeiro grupo (na ordem do arquivo) cuja permissão
+     * o jogador tenha e que defina esse tipo; senão o formato geral.
+     */
+    private String formato(Player p, String tipo) {
+        if (!ligado(tipo)) return "";
+        ConfigurationSection grupos = conf().getConfigurationSection("grupos");
+        if (grupos != null) {
+            for (String g : grupos.getKeys(false)) {
+                ConfigurationSection gs = grupos.getConfigurationSection(g);
+                if (gs == null || !gs.isString(tipo)) continue;
+                String perm = gs.getString("permissao", "");
+                if (perm.isEmpty()) continue;
+                // OPs passam em qualquer permissão não registrada; esta opção os exclui do grupo
+                if (p.isOp() && gs.getBoolean("ignorar-ops", conf().getBoolean("ignorar-ops-nos-grupos", true))) continue;
+                if (p.hasPermission(perm)) return gs.getString(tipo, "");
+            }
+        }
+        return conf().getString(tipo + ".mensagem", "");
+    }
+
+    private Object[] placeholders(Player p, String... textos) {
+        // {numero} percorre todos os jogadores que já entraram: só calcula se alguma mensagem usar
+        boolean precisaNumero = false;
+        for (String t : textos) if (t != null && t.contains("{numero}")) precisaNumero = true;
+        return new Object[]{
+                "jogador", p.getName(),
+                "online", Bukkit.getOnlinePlayers().size(),
+                "max", Bukkit.getMaxPlayers(),
+                "numero", precisaNumero ? Bukkit.getOfflinePlayers().length : 0
+        };
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void aoEntrar(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        boolean primeira = !p.hasPlayedBefore();
+        String tpl = formato(p, primeira && ligado("primeira-entrada") ? "primeira-entrada" : "entrada");
+        if (primeira && tpl.isEmpty()) tpl = formato(p, "entrada");
+
+        if (p.hasPermission(Permissoes.ENTRADA_SILENCIOSO) || tpl.isEmpty()) {
+            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.ENTRADA_SILENCIOSO)) {
+                e.joinMessage(null);
+            }
+        } else {
+            e.joinMessage(Texto.componente(tpl, placeholders(p, tpl)));
+        }
+        enviarBoasVindas(p);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void aoSair(PlayerQuitEvent e) {
+        Player p = e.getPlayer();
+        String tpl = formato(p, "saida");
+        if (p.hasPermission(Permissoes.ENTRADA_SILENCIOSO) || tpl.isEmpty()) {
+            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.ENTRADA_SILENCIOSO)) {
+                e.quitMessage(null);
+            }
+        } else {
+            // o jogador ainda conta como online neste momento
+            Object[] ph = placeholders(p, tpl);
+            ph[3] = Bukkit.getOnlinePlayers().size() - 1;
+            e.quitMessage(Texto.componente(tpl, ph));
+        }
+    }
+
+    /** Mensagem privada, título e som enviados só para quem entrou. */
+    private void enviarBoasVindas(Player p) {
+        Object[] ph = placeholders(p, String.join("\n", conf().getStringList("boas-vindas.linhas")),
+                conf().getString("titulo.titulo", ""), conf().getString("titulo.subtitulo", ""));
+        if (conf().getBoolean("boas-vindas.ativado", true)) {
+            List<String> linhas = conf().getStringList("boas-vindas.linhas");
+            if (!linhas.isEmpty()) p.sendMessage(Texto.componente(String.join("\n", linhas), ph));
+        }
+        if (conf().getBoolean("titulo.ativado", true)) {
+            Component t = Texto.componente(conf().getString("titulo.titulo", ""), ph);
+            Component s = Texto.componente(conf().getString("titulo.subtitulo", ""), ph);
+            p.showTitle(Title.title(t, s, Title.Times.times(
+                    Duration.ofMillis(500), Duration.ofMillis(conf().getLong("titulo.duracao-segundos", 3) * 1000), Duration.ofMillis(800))));
+        }
+        String som = conf().getString("som", "");
+        if (som != null && !som.isBlank()) p.playSound(p.getLocation(), som, 1f, 1f);
+    }
+}

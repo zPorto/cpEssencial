@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: NICK  (/nick, /nomereal, /nicks)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /nick <apelido>            muda o seu nome no chat e na lista do TAB
+#   /nick off                  volta ao nome normal
+#   /nick <apelido> <jogador>  muda o de outro jogador (cpessencial.nick.outros)
+#   /nomereal <apelido>        mostra quem está usando um apelido
+#   /nicks                     menu com os apelidos de quem está online
+#
+#   Cores no apelido (aceita &a, &#FF8800 e MiniMessage), cada uma liberada por permissão:
+#     cpessencial.nick.cores       cores (&a, <red>, <#FF8800>)
+#     cpessencial.nick.formatacao  negrito, itálico, sublinhado... (&l, <bold>)
+#     cpessencial.nick.gradiente   <gradient:red:gold>, <rainbow>
+#   O que a pessoa não pode usar é retirado. Clique, hover e outras tags nunca são aceitas.
+#   cpessencial.nick.livre ignora as regras de caracteres, palavras proibidas e nomes repetidos.
+#
+#   O nome acima da cabeça do jogador não muda (o Minecraft não deixa sem plugins extras).
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /nick ?
+  ajuda: [nick]
+  nick: [nick, apelido, nickname]
+  nomereal: [nomereal, realname]
+  nicks: [nicks, apelidos]
+
+configuracoes:
+  # Tamanho do apelido, contando só as letras (as cores não contam).
+  tamanho-minimo: 3
+  tamanho-maximo: 16
+
+  # Caracteres aceitos (expressão regular). Padrão: letras sem acento, números e _.
+  # Para aceitar acentos e espaços: "[A-Za-zÀ-ÿ0-9_ ]+"
+  caracteres-permitidos: "[A-Za-z0-9_]+"
+
+  # Palavras que não podem aparecer no apelido (maiúsculas e minúsculas tanto faz).
+  palavras-proibidas:
+    - admin
+    - moderador
+    - staff
+    - owner
+    - dono
+
+  # Impede usar o nome verdadeiro de outro jogador que já entrou no servidor.
+  impedir-nome-de-outro-jogador: true
+  # Dois jogadores não podem ter o mesmo apelido.
+  apelidos-unicos: true
+
+  # Texto antes de todo apelido, para todos saberem que é um apelido (ex.: "<gray>~"). "" = nada.
+  prefixo-de-apelido: ""
+
+  # Também muda o nome na lista do TAB.
+  mudar-na-lista-tab: true
+
+  cooldowns:
+    nick: 30
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "nick:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

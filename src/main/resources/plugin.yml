@@ -1,0 +1,372 @@
+name: cpEssencial
+version: '${versao}'
+main: br.com.cpessencial.CpEssencial
+api-version: '26.3'
+description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 26.3.
+authors: [zPorto]
+
+# Os comandos são registrados pelo próprio plugin (API do Paper), por isso não aparecem aqui.
+# Os nomes/apelidos de cada comando ficam em plugins/cpEssencial/modulos/<modulo>.yml
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  PERMISSÕES
+#  Padrão: cpessencial.<modulo>.<acao>   (".outros" = fazer a ação em outro jogador)
+#
+#  PACOTES DE PERMISSÕES (ex.: cpessencial.pacote.vip) NÃO ficam aqui: eles são definidos em
+#  plugins/cpEssencial/pacotes.yml, onde o dono do servidor escolhe o que cada pacote libera.
+#  (o nome antigo cpessencial.grupo.<nome> continua funcionando)
+# ═══════════════════════════════════════════════════════════════════════════════
+permissions:
+
+  # ---------------------------------------------------------------- TUDO
+  cpessencial.*:
+    description: Todas as permissões do cpEssencial
+    default: op
+    children:
+      cpessencial.admin: true
+      cpessencial.comandos: true
+      cpessencial.bypass.*: true
+      cpessencial.teleporte.*: true
+      cpessencial.tempo.*: true
+      cpessencial.cura.*: true
+      cpessencial.reparar.*: true
+      cpessencial.entrada-saida.*: true
+      cpessencial.warps.*: true
+      cpessencial.punicoes.*: true
+      cpessencial.inventario.*: true
+      cpessencial.playtime.*: true
+      cpessencial.aliases.*: true
+      cpessencial.arvores.*: true
+      cpessencial.entidades.*: true
+      cpessencial.cadeia.*: true
+      cpessencial.spawn.*: true
+      cpessencial.nick.*: true
+      cpessencial.tutorial.*: true
+      cpessencial.kits.*: true
+      cpessencial.autenticacao.*: true
+
+  cpessencial.admin:
+    description: /cpessencial recarregar, modulos, pacotes e versao (e ver todos os comandos nas listas)
+    default: op
+  cpessencial.comandos:
+    description: '/cpessencial comandos, quando lista-de-comandos.quem-pode-usar = permissao (config.yml)'
+    default: op
+
+  # ---------------------------------------------------------------- BYPASS
+  cpessencial.bypass.*:
+    description: Ignora todas as restrições
+    default: op
+    children:
+      cpessencial.bypass.cooldown: true
+      cpessencial.bypass.espera: true
+      cpessencial.bypass.invisiveis: true
+  cpessencial.bypass.cooldown:
+    description: Ignora o tempo de recarga (cooldown) dos comandos
+    default: op
+  cpessencial.bypass.espera:
+    description: Teleporta sem tempo de espera
+    default: op
+  cpessencial.bypass.invisiveis:
+    description: Pode usar comandos em jogadores invisíveis/vanish
+    default: op
+
+  # ---------------------------------------------------------------- TELEPORTE
+  cpessencial.teleporte.*:
+    description: Todos os comandos de teleporte
+    default: op
+    children:
+      cpessencial.teleporte.tp: true
+      cpessencial.teleporte.tp.outros: true
+      cpessencial.teleporte.tphere: true
+      cpessencial.teleporte.tpall: true
+      cpessencial.teleporte.tppos: true
+      cpessencial.teleporte.tpa: true
+      cpessencial.teleporte.tpahere: true
+      cpessencial.teleporte.tpaceitar: true
+      cpessencial.teleporte.tptoggle: true
+      cpessencial.teleporte.voltar: true
+      cpessencial.teleporte.voltar.morte: true
+      cpessencial.teleporte.casa: true
+      cpessencial.teleporte.casa.outros: true
+      cpessencial.teleporte.casas.ilimitado: true
+  cpessencial.teleporte.tp: {description: '/tp <jogador> — também ignora o /tptoggle dos outros', default: op}
+  cpessencial.teleporte.tp.outros: {description: '/tp <jogador> <alvo>', default: op}
+  cpessencial.teleporte.tphere: {description: '/tphere <jogador>', default: op}
+  cpessencial.teleporte.tpall: {description: '/tpall', default: op}
+  cpessencial.teleporte.tppos: {description: '/tppos <x> <y> <z>', default: op}
+  cpessencial.teleporte.tpa: {description: '/tpa e /tpacancelar', default: op}
+  cpessencial.teleporte.tpahere: {description: '/tpahere', default: op}
+  cpessencial.teleporte.tpaceitar: {description: '/tpaceitar e /tpnegar', default: op}
+  cpessencial.teleporte.tptoggle: {description: '/tptoggle', default: op}
+  cpessencial.teleporte.voltar: {description: '/voltar após teleportes', default: op}
+  cpessencial.teleporte.voltar.morte: {description: '/voltar para o local da morte', default: op}
+  cpessencial.teleporte.casa: {description: '/casa, /casas, /sethome e /delhome (as próprias casas)', default: op}
+  cpessencial.teleporte.casa.outros: {description: 'Ver, ir e apagar casas de outros jogadores (/casa jogador:nome, /casas jogador)', default: op}
+  cpessencial.teleporte.casas.vip: {description: 'Limite de casas "vip" (configuracoes.casas.limites no teleporte.yml)', default: false}
+  cpessencial.teleporte.casas.moderador: {description: 'Limite de casas "moderador" (configuracoes.casas.limites no teleporte.yml)', default: false}
+  cpessencial.teleporte.casas.ilimitado: {description: 'Casas sem limite', default: op}
+
+  # ---------------------------------------------------------------- TEMPO E CLIMA
+  cpessencial.tempo.*:
+    description: Todos os comandos de tempo e clima
+    default: op
+    children:
+      cpessencial.tempo.horario: true
+      cpessencial.tempo.clima: true
+      cpessencial.tempo.congelar: true
+  cpessencial.tempo.horario: {description: '/dia, /noite, /tempo', default: op}
+  cpessencial.tempo.clima: {description: '/sol, /chuva, /tempestade, /clima', default: op}
+  cpessencial.tempo.congelar: {description: '/tempo congelar|descongelar', default: op}
+
+  # ---------------------------------------------------------------- CURA
+  cpessencial.cura.*:
+    description: Todos os comandos de cura
+    default: op
+    children:
+      cpessencial.cura.curar: true
+      cpessencial.cura.curar.outros: true
+      cpessencial.cura.alimentar: true
+      cpessencial.cura.alimentar.outros: true
+  cpessencial.cura.curar: {description: '/curar', default: op}
+  cpessencial.cura.curar.outros: {description: '/curar <jogador>', default: op}
+  cpessencial.cura.alimentar: {description: '/alimentar', default: op}
+  cpessencial.cura.alimentar.outros: {description: '/alimentar <jogador>', default: op}
+
+  # ---------------------------------------------------------------- REPARAR
+  cpessencial.reparar.*:
+    description: Todos os comandos de reparo
+    default: op
+    children:
+      cpessencial.reparar.mao: true
+      cpessencial.reparar.todos: true
+  cpessencial.reparar.mao: {description: '/reparar', default: op}
+  cpessencial.reparar.todos: {description: '/reparar todos', default: op}
+
+  # ---------------------------------------------------------------- ENTRADA E SAÍDA
+  cpessencial.entrada-saida.*:
+    description: Tudo de entrada e saída
+    default: op
+    children:
+      cpessencial.entrada-saida.editar: true
+  cpessencial.entrada-saida.editar: {description: '/entradasaida', default: op}
+  cpessencial.entrada-saida.silencioso: {description: 'Entra e sai sem anunciar (dê individualmente; não vem em nenhum pacote)', default: false}
+
+  # ---------------------------------------------------------------- WARPS
+  cpessencial.warps.*:
+    description: Todos os comandos de warp
+    default: op
+    children:
+      cpessencial.warps.usar: true
+      cpessencial.warps.usar.outros: true
+      cpessencial.warps.criar: true
+      cpessencial.warps.deletar: true
+      cpessencial.warps.editar: true
+      cpessencial.warps.portal: true
+      cpessencial.warps.warp.*: true
+  cpessencial.warps.usar: {description: '/warp, /warps e portais', default: op}
+  cpessencial.warps.usar.outros: {description: '/warp <warp> <jogador>', default: op}
+  cpessencial.warps.criar: {description: '/setwarp', default: op}
+  cpessencial.warps.deletar: {description: '/delwarp', default: op}
+  cpessencial.warps.editar: {description: '/editwarp', default: op}
+  cpessencial.warps.portal: {description: '/portalwarp (item Criador de Portal), /delportal e quebrar portais', default: op}
+  cpessencial.warps.warp.*: {description: 'Acesso a todas as warps privadas (use cpessencial.warps.warp.<nome> para uma só)', default: op}
+
+  # ---------------------------------------------------------------- PUNIÇÕES
+  cpessencial.punicoes.*:
+    description: Todos os comandos de punição
+    default: op
+    children:
+      cpessencial.punicoes.kick: true
+      cpessencial.punicoes.ban: true
+      cpessencial.punicoes.tempban: true
+      cpessencial.punicoes.unban: true
+      cpessencial.punicoes.banip: true
+      cpessencial.punicoes.unbanip: true
+      cpessencial.punicoes.verban: true
+      cpessencial.punicoes.notificar: true
+      cpessencial.punicoes.imune: true
+  cpessencial.punicoes.kick: {description: '/kick', default: op}
+  cpessencial.punicoes.ban: {description: '/ban', default: op}
+  cpessencial.punicoes.tempban: {description: '/tempban', default: op}
+  cpessencial.punicoes.unban: {description: '/unban', default: op}
+  cpessencial.punicoes.banip: {description: '/banip', default: op}
+  cpessencial.punicoes.unbanip: {description: '/unbanip', default: op}
+  cpessencial.punicoes.verban: {description: '/verban', default: op}
+  cpessencial.punicoes.notificar: {description: 'Vê os avisos de punições (inclusive silenciosas)', default: op}
+  cpessencial.punicoes.imune: {description: 'Não pode ser punido por outros jogadores', default: op}
+
+  # ---------------------------------------------------------------- INVENTÁRIO
+  cpessencial.inventario.*:
+    description: Todos os comandos de inventário e as ferramentas de itens
+    default: op
+    children:
+      cpessencial.inventario.ver: true
+      cpessencial.inventario.editar: true
+      cpessencial.inventario.ender: true
+      cpessencial.inventario.ender.editar: true
+      cpessencial.inventario.enderchest: true
+      cpessencial.inventario.limpar: true
+      cpessencial.inventario.limpar.outros: true
+      cpessencial.inventario.imune: true
+      cpessencial.inventario.dar: true
+      cpessencial.inventario.item: true
+      cpessencial.inventario.encantar: true
+      cpessencial.inventario.encantar.inseguro: true
+      cpessencial.inventario.renomear: true
+      cpessencial.inventario.lore: true
+      cpessencial.inventario.editaritem: true
+      cpessencial.inventario.tiraritem: true
+      cpessencial.inventario.itens-proibidos: true
+      cpessencial.inventario.sem-limite: true
+  cpessencial.inventario.ver: {description: '/invsee (somente olhar)', default: op}
+  cpessencial.inventario.editar: {description: '/invsee podendo mexer nos itens', default: op}
+  cpessencial.inventario.ender: {description: '/endersee (somente olhar)', default: op}
+  cpessencial.inventario.ender.editar: {description: '/endersee podendo mexer nos itens', default: op}
+  cpessencial.inventario.enderchest: {description: '/ec (o próprio baú do fim)', default: op}
+  cpessencial.inventario.limpar: {description: '/limpar', default: op}
+  cpessencial.inventario.limpar.outros: {description: '/limpar <jogador>', default: op}
+  cpessencial.inventario.imune: {description: 'Inventário não pode ser editado/limpo por quem não é imune', default: op}
+  cpessencial.inventario.dar: {description: '/dar (give): dá itens a um jogador ou a todos', default: op}
+  cpessencial.inventario.item: {description: '/item (i): pega itens para si', default: op}
+  cpessencial.inventario.encantar: {description: '/encantar (enchant): encanta o item da mão dentro dos limites normais', default: op}
+  cpessencial.inventario.encantar.inseguro: {description: '/encantar acima do nível máximo, encantamentos que não servem no item ou que não combinam', default: op}
+  cpessencial.inventario.renomear: {description: '/renomear (rename): muda o nome do item da mão', default: op}
+  cpessencial.inventario.lore: {description: '/lore: edita a descrição do item da mão', default: op}
+  cpessencial.inventario.editaritem: {description: '/editaritem (itemedit): edita as propriedades, mostra, duplica e apaga o item da mão', default: op}
+  cpessencial.inventario.tiraritem: {description: '/tiraritem: tira itens do inventário de um jogador', default: op}
+  cpessencial.inventario.itens-proibidos: {description: 'Dar itens da lista itens-proibidos do inventario.yml (bloco de comando, barreira...)', default: op}
+  cpessencial.inventario.sem-limite: {description: 'Ignora a quantidade-maxima do inventario.yml', default: op}
+
+  # ---------------------------------------------------------------- PLAYTIME
+  cpessencial.playtime.*:
+    description: Todos os comandos de tempo de jogo
+    default: op
+    children:
+      cpessencial.playtime.ver: true
+      cpessencial.playtime.ver.outros: true
+      cpessencial.playtime.top: true
+  cpessencial.playtime.ver: {description: '/playtime', default: op}
+  cpessencial.playtime.ver.outros: {description: '/playtime <jogador>', default: op}
+  cpessencial.playtime.top: {description: '/playtime top', default: op}
+
+  # ---------------------------------------------------------------- ALIASES
+  cpessencial.aliases.*:
+    description: Tudo do módulo de aliases
+    default: op
+    children:
+      cpessencial.aliases.gerenciar: true
+  cpessencial.aliases.gerenciar: {description: '/aliases (listar, criar, remover, forçar, verificar nomes e ver aliases nativos)', default: op}
+
+  # ---------------------------------------------------------------- ÁRVORES
+  cpessencial.arvores.*:
+    description: Tudo do módulo de árvores
+    default: op
+    children:
+      cpessencial.arvores.usar: true
+      cpessencial.arvores.quebrar-mudas: true
+  cpessencial.arvores.usar: {description: 'Derrubar a árvore inteira quebrando o tronco da base com um machado', default: op}
+  cpessencial.arvores.quebrar-mudas: {description: 'Quebrar as mudas replantadas pelo módulo de árvores (quando estão protegidas)', default: op}
+  cpessencial.entidades.*:
+    description: Todos os comandos do módulo de entidades
+    default: op
+    children:
+      cpessencial.entidades.remover: true
+  cpessencial.entidades.remover: {description: '/remover: remove mobs, itens no chão, xp... (estilo /killall)', default: op}
+
+  # ---------------------------------------------------------------- TUTORIAL E AJUDA
+  cpessencial.tutorial.*:
+    description: Tudo do módulo de tutorial e ajuda
+    default: op
+    children:
+      cpessencial.tutorial.ajuda: true
+      cpessencial.tutorial.ver: true
+      cpessencial.tutorial.outros: true
+      cpessencial.tutorial.editar: true
+  cpessencial.tutorial.ajuda: {description: '/ajuda (menu ou texto de ajuda do servidor)', default: op}
+  cpessencial.tutorial.ver: {description: '/tutorial (assistir) e /pulartutorial', default: op}
+  cpessencial.tutorial.outros: {description: '/tutorial iniciar <jogador> (mostrar o tutorial para outro jogador)', default: op}
+  cpessencial.tutorial.editar: {description: '/tutorial cena ... e /tutorial fim ... (criar e ajustar as cenas)', default: op}
+
+  # ---------------------------------------------------------------- CADEIA
+  cpessencial.cadeia.*:
+    description: Todos os comandos da cadeia
+    default: op
+    children:
+      cpessencial.cadeia.prender: true
+      cpessencial.cadeia.soltar: true
+      cpessencial.cadeia.ver: true
+      cpessencial.cadeia.celas: true
+      cpessencial.cadeia.notificar: true
+      cpessencial.cadeia.imune: true
+      cpessencial.cadeia.pena: true
+  cpessencial.cadeia.prender: {description: '/prender e mudar o tempo de quem está preso', default: op}
+  cpessencial.cadeia.soltar: {description: '/soltar (e prender sem tempo, "para sempre")', default: op}
+  cpessencial.cadeia.ver: {description: '/presos (menu e histórico)', default: op}
+  cpessencial.cadeia.celas: {description: '/celas, /setcela e /delcela', default: op}
+  cpessencial.cadeia.notificar: {description: 'Recebe os avisos silenciosos (-s) e vê o chat dos presos', default: op}
+  cpessencial.cadeia.imune: {description: 'Não pode ser preso por outros jogadores', default: op}
+  cpessencial.cadeia.pena: {description: '/pena (o preso vê quanto falta)', default: true}
+
+  # ---------------------------------------------------------------- SPAWN
+  cpessencial.spawn.*:
+    description: Todos os comandos de spawn
+    default: op
+    children:
+      cpessencial.spawn.usar: true
+      cpessencial.spawn.outros: true
+      cpessencial.spawn.definir: true
+  cpessencial.spawn.usar: {description: '/spawn', default: op}
+  cpessencial.spawn.outros: {description: '/spawn <jogador>', default: op}
+  cpessencial.spawn.definir: {description: '/setspawn, /delspawn e /spawns', default: op}
+
+  # ---------------------------------------------------------------- NICK
+  cpessencial.nick.*:
+    description: Todos os comandos de apelido
+    default: op
+    children:
+      cpessencial.nick.usar: true
+      cpessencial.nick.outros: true
+      cpessencial.nick.cores: true
+      cpessencial.nick.formatacao: true
+      cpessencial.nick.gradiente: true
+      cpessencial.nick.livre: true
+      cpessencial.nick.nomereal: true
+  cpessencial.nick.usar: {description: '/nick (o próprio apelido)', default: op}
+  cpessencial.nick.outros: {description: '/nick <apelido> <jogador>', default: op}
+  cpessencial.nick.cores: {description: 'Cores no apelido (&a, <red>, <#FF8800>)', default: op}
+  cpessencial.nick.formatacao: {description: 'Negrito, itálico, sublinhado... no apelido', default: op}
+  cpessencial.nick.gradiente: {description: 'Gradiente e arco-íris no apelido', default: op}
+  cpessencial.nick.livre: {description: 'Ignora as regras de caracteres, palavras proibidas e nomes repetidos', default: op}
+  cpessencial.nick.nomereal: {description: '/nomereal e /nicks', default: op}
+
+  # ---------------------------------------------------------------- KITS
+  cpessencial.kits.*:
+    description: Todos os comandos de kits e todos os kits
+    default: op
+    children:
+      cpessencial.kits.usar: true
+      cpessencial.kits.kit.*: true
+      cpessencial.kits.dar: true
+      cpessencial.kits.criar: true
+      cpessencial.kits.editar: true
+      cpessencial.kits.deletar: true
+      cpessencial.kits.bypass.espera: true
+  cpessencial.kits.usar: {description: '/kit e /kits (cada kit ainda pede a própria permissão)', default: op}
+  cpessencial.kits.kit.*: {description: 'Pega todos os kits (use cpessencial.kits.kit.<nome> para um só)', default: op}
+  cpessencial.kits.dar: {description: '/kit <kit> <jogador> (dá sem esperar e sem a permissão do kit)', default: op}
+  cpessencial.kits.criar: {description: '/criarkit', default: op}
+  cpessencial.kits.editar: {description: '/editarkit (editor de itens e propriedades)', default: op}
+  cpessencial.kits.deletar: {description: '/delkit', default: op}
+  cpessencial.kits.bypass.espera: {description: 'Pega kits sem esperar o tempo de espera (uso único continua valendo)', default: op}
+
+
+  # ---------------------------------------------------------------- AUTENTICAÇÃO
+  # /login, /registrar e /recuperarsenha não têm permissão: todos precisam conseguir entrar na conta.
+  cpessencial.autenticacao.*:
+    description: Tudo do módulo de autenticação
+    default: op
+    children:
+      cpessencial.autenticacao.conta: true
+      cpessencial.autenticacao.admin: true
+  cpessencial.autenticacao.conta: {description: '/trocarsenha, /email e /logout (cuidar da própria conta)', default: true}
+  cpessencial.autenticacao.admin: {description: '/contas: trocar senhas, apagar registros, liberar, encerrar sessões, ver IPs e e-mails', default: op}

@@ -1,0 +1,115 @@
+# ═══════════════════════════════════════════════════════════════════
+#   cpEssencial — configuração principal
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Como está organizado:
+#     config.yml          -> este arquivo: idioma, identidade visual, prefixo e módulos ligados
+#     modulos/<nome>.yml  -> comandos e opções de cada módulo
+#     idiomas/<idioma>.yml-> TODAS as mensagens, separadas por módulo (pt_BR.yml, en_US.yml...)
+#     pacotes.yml         -> pacotes de permissões (o que cada pacote libera)
+#     dados/              -> arquivos salvos pelo plugin (warps, playtime...). Não precisa mexer.
+#     DOCUMENTACAO.html   -> abra no navegador: documentação interativa de tudo (gerada automaticamente)
+#     CONFIGURADOR.html   -> abra no navegador: muda as opções de tudo sem editar estes arquivos
+#
+#   Textos: use as cores da identidade visual (<primaria>, <secundaria>...: veja abaixo),
+#           MiniMessage (<green>, <bold>, <#FF8800>, <gradient:red:gold>...)
+#           ou os códigos clássicos (&a, &l, &#FF8800). Todos funcionam.
+#           Deixe uma mensagem como "" para não enviá-la.
+#           Teste cores em: https://webui.advntr.dev
+#
+#   Depois de editar: /cpessencial recarregar
+#   (ligar/desligar módulos ou renomear comandos precisa reiniciar o servidor)
+# ═══════════════════════════════════════════════════════════════════
+
+# Idioma das mensagens: o nome de um arquivo da pasta idiomas/ (sem o .yml).
+# Vêm prontos: pt_BR (Português) e en_US (English). Para criar outro, copie o pt_BR.yml com outro
+# nome (ex.: es_ES.yml), traduza e escolha aqui. O que faltar no arquivo usa o texto em português.
+idioma: pt_BR
+
+# ---------------------------------------------------------------- IDENTIDADE VISUAL
+# As cores e o nome do SEU servidor, usados em todas as mensagens do plugin.
+# Mude as cores aqui (ou na página "Identidade visual" do CONFIGURADOR.html) e todas as mensagens
+# que usam essas cores mudam juntas. Aceita nome de cor (gold, aqua...) ou código #RRGGBB.
+identidade-visual:
+  # Nome do servidor: aparece no prefixo ({servidor}).
+  nome-do-servidor: "cpEssencial"
+  cores:
+    # títulos, nomes de comandos e o nome do servidor
+    primaria: "#34C77B"
+    # destaques: nomes de jogadores, quantidades, o que é obrigatório
+    secundaria: "#3FC8D0"
+    # texto comum das mensagens
+    normal: "#B9D3CA"
+    # separadores, observações e detalhes discretos
+    suave: "#4F7C79"
+    # valores importantes dentro do texto (nomes, números, comandos)
+    destaque: "#FFFFFF"
+    # mensagens de sucesso (pronto, ligado, aceito)
+    sucesso: "#62E39B"
+    # mensagens de erro e avisos (sem permissão, não encontrado)
+    erro: "#FF6B6B"
+    # informações extras, links e o que é opcional
+    info: "#8BE0D0"
+  # (o visual do CONFIGURADOR.html e do DOCUMENTACAO.html — claro/escuro e cor do painel — cada um escolhe
+  #  nos botões ◐ e da bolinha colorida, no topo das páginas)
+
+# Antes de toda mensagem que tem {prefixo}. Use {servidor} para o nome acima e
+# {cor-primaria}, {cor-secundaria}... para usar as cores em gradientes.
+prefixo: "<suave>[</suave><gradient:{cor-primaria}:{cor-secundaria}>{servidor}</gradient><suave>]</suave> "
+
+# Cria/atualiza DOCUMENTACAO.html (nesta pasta): abra no navegador para ver comandos, permissões,
+# opções e mensagens de cada módulo. É recriado ao iniciar o servidor e com /cpessencial recarregar.
+gerar-documentacao: true
+
+# Cria o CONFIGURADOR.html (nesta pasta): uma página para mudar todas as opções sem editar os .yml.
+# Abra no Edge ou Chrome no MESMO PC do servidor, clique em "Conectar" e escolha esta pasta.
+# As mudanças são aplicadas sozinhas em 1 a 2 segundos (ou quando o servidor ligar).
+# Servidor hospedado: use "Baixar alterações" na página e envie o arquivo para a pasta editor/.
+configurador: true
+
+# Lista de comandos (/cpessencial comandos e /<modulo> ?). Ela já mostra para cada jogador SÓ os comandos
+# que ele tem permissão de usar: quem não é admin não vê /invsee, /tutorial cena, /cpessencial recarregar etc.
+# Atenção: OPs têm todas as permissões, então veem tudo. Para testar, use uma conta sem OP.
+lista-de-comandos:
+  # Como o /cpessencial comandos aparece para jogadores:
+  #   menu -> abre um baú com os módulos; clicar num módulo mostra os comandos dele no chat (padrão)
+  #   chat -> lista todos os módulos e comandos direto no chat
+  # Nos dois, cada comando no chat mostra detalhes ao passar o mouse e é digitado ao clicar.
+  # (o visual do menu é fixo; no console sempre aparece no chat)
+  formato: menu
+  # Quem pode usar o /cpessencial comandos:
+  #   todos     -> qualquer jogador (padrão)
+  #   permissao -> só quem tiver a permissão cpessencial.comandos (coloque num pacote do pacotes.yml ou dê pelo LuckPerms)
+  #   admins    -> só quem tiver cpessencial.admin
+  quem-pode-usar: todos
+  # Comandos que NUNCA aparecem na lista, mesmo para quem pode usá-los (admins ainda veem).
+  # Escreva o nome sem a barra. Ex.: [invsee, endersee, tpall]
+  ocultar: []
+  # Quantas linhas cabem no chat ABERTO (tecla T) dos seus jogadores. O padrão do Minecraft é 20.
+  # Listas que cabem aparecem inteiras; as que não cabem viram páginas com botões [« Anterior] [Próxima »]
+  # (também: /cpessencial comandos 2, /cpessencial comandos teleporte 2, /teleporte ? 2).
+  linhas-do-chat: 20
+
+# Ligue (true) ou desligue (false) cada módulo.
+modulos:
+  teleporte: true       # /tp /tpa /voltar ...
+  tempo: true           # /dia /noite /sol /chuva ...
+  cura: true            # /curar /alimentar
+  reparar: true         # /reparar
+  entrada-saida: true   # mensagens de entrada e saída
+  warps: true           # /warp /warps /setwarp + portais
+  punicoes: true        # /kick /ban /tempban /banip ...
+  inventario: true      # /invsee /endersee /ec /limpar + /dar /item /encantar /editaritem (admins)
+  playtime: true        # /playtime
+  aliases: true         # atalhos para qualquer comando (/gm ...)
+  arvores: true         # derrubar árvores com machado + replantio (estilo TreeAssist)
+  entidades: true       # /remover: limpa mobs, itens no chão, xp... (estilo /killall)
+  spawn: true           # /spawn /setspawn: spawn principal, de novatos e por pacote de permissões
+  cadeia: true          # /prender /soltar /presos /celas: cadeia com tempo e restrições
+  nick: true            # /nick: apelido no chat e no TAB
+  tutorial: true        # /ajuda (menu ou texto) e /tutorial guiado com câmera
+  kits: true            # /kit /kits: kits de itens com menu, espera e editor dentro do jogo
+  autenticacao: false   # /login /registrar: senha para servidores em offline-mode (pirata)
+
+# As mensagens gerais ficam em idiomas/<idioma>.yml, na seção "geral:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

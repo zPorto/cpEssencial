@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: KITS  (/kit, /kits, /criarkit, /editarkit, /delkit)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /kit                       abre o menu de kits (clique esquerdo pega, direito mostra os itens)
+#   /kit <kit>                 pega um kit
+#   /kit <kit> <jogador>       dá um kit a outro jogador, sem esperar (cpessencial.kits.dar)
+#   /criarkit <nome>           cria um kit e abre o editor de itens
+#   /editarkit <kit>           abre o editor: o que estiver nas 5 primeiras linhas ao salvar vira o kit
+#   /editarkit <kit> <campo> <valor>   nome, descricao, icone, espera, uso-unico, permissao, renomear, info, zerar
+#   /delkit <kit>              apaga um kit
+#
+#   Cada kit tem a própria permissão: cpessencial.kits.kit.<nome> (cpessencial.kits.kit.* libera todos).
+#   Dá para trocar por outra com /editarkit <kit> permissao <nome> (sempre começa com cpessencial.kits.)
+#   ou deixar o kit livre com /editarkit <kit> permissao nenhuma.
+#
+#   Os kits ficam em dados/kits.yml (os itens são guardados exatamente como estavam no editor:
+#   encantamentos, nomes, lore e tudo mais). Crie e edite pelo jogo, não por esse arquivo.
+
+comandos:
+  # Lista de comandos deste módulo no jogo: /kits ?
+  ajuda: [kits]
+  kit: [kit]
+  kits: [kits]
+  criarkit: [criarkit, createkit]
+  editarkit: [editarkit, editkit]
+  delkit: [delkit, deletarkit]
+
+configuracoes:
+  # Quando os itens do kit não cabem no inventário do jogador:
+  #   soltar  -> entrega o que couber e solta o resto no chão, aos pés do jogador
+  #   recusar -> não entrega nada e avisa para liberar espaço (a espera não começa)
+  inventario-cheio: soltar
+
+  # Som tocado ao receber um kit (nome do som do Minecraft, ex.: entity.item.pickup). "" = sem som.
+  som-ao-receber: "entity.item.pickup"
+
+  # Kit dado automaticamente na PRIMEIRA vez que o jogador entra no servidor (nome do kit). "" = nenhum.
+  # Ele é entregue mesmo sem a permissão do kit e conta como usado (a espera começa).
+  kit-primeira-entrada: ""
+
+  # Cria o kit de exemplo "inicial" (ferramentas de pedra e pão) quando o módulo é ligado pela primeira vez.
+  criar-kit-de-exemplo: true
+
+  menu:
+    # Mostra no menu também os kits que o jogador não pode pegar (com o aviso "sem permissão").
+    # false = cada jogador só vê os kits que pode usar.
+    mostrar-bloqueados: true
+    # Vidro da moldura do menu.
+    vidro: GREEN_STAINED_GLASS_PANE
+
+  # Valores de um kit recém-criado com /criarkit (depois dá para mudar com /editarkit).
+  padrao:
+    # Nome exibido ({nome} = nome do kit com a primeira letra maiúscula).
+    exibicao: "<primaria>{nome}"
+    icone: CHEST
+    # Tempo de espera entre usos (ex.: 30m, 12h, 1d). 0 = sem espera.
+    espera: "0"
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "kits:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).
