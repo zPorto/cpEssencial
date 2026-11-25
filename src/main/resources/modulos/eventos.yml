@@ -1,0 +1,107 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: MENSAGENS DE EVENTOS  (mensagens quando alguém entra, sai ou morre)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Placeholders: {jogador} {online} {max} {numero} (nº de jogadores únicos que já entraram)
+#
+#   Também dá para editar dentro do jogo:
+#     /msgeventos ver
+#     /msgeventos definir entrada <green>+ {jogador}
+#     /msgeventos desligar saida
+#     /msgeventos testar
+#     /msgeventos testar mortes      -> prévia das mensagens de morte
+#     /msgeventos desligar mortes
+#
+#   Quem tem a permissão cpessencial.eventos.silencioso entra e sai sem aviso.
+
+comandos:
+  # Ajuda do módulo: /msgeventos ? (ou qualquer comando deste módulo seguido de ?)
+  ajuda: [msgeventos]
+  eventos: [msgeventos, eventmsg]
+
+configuracoes:
+  # Os textos padrão (mensagem de entrada, saída e primeira entrada, boas-vindas e título) ficam em
+  # idiomas/<idioma>.yml > opcoes.eventos. Escrever um texto aqui (ex.: entrada.mensagem) ou usar
+  # /msgeventos definir faz ele valer no lugar do idioma.
+  entrada:
+    ativado: true
+
+  saida:
+    ativado: true
+
+  # Mensagem especial na primeira vez que o jogador entra no servidor.
+  primeira-entrada:
+    ativado: true
+
+  # Se uma mensagem estiver desligada, esconder também a mensagem amarela padrão do Minecraft?
+  esconder-mensagem-padrao: true
+
+  # Formatos por grupo. O jogador usa o PRIMEIRO grupo da lista cuja permissão ele tenha.
+  # Você pode criar quantos grupos quiser, com o nome e a permissão que quiser
+  # (não precisa começar com cpessencial. — usar outro prefixo evita que cpessencial.* case).
+  # Se o grupo não definir "entrada" ou "saida", usa o formato geral acima.
+  #
+  # OPs: o Minecraft considera que OPs têm qualquer permissão não registrada, então sem esta
+  # opção todo OP cairia no primeiro grupo. Com true, OPs são pulados nos grupos e só têm o
+  # grupo se a opção do grupo for false (ignorar-ops: false dentro do grupo).
+  ignorar-ops-nos-grupos: true
+  grupos:
+    admin:
+      permissao: cpessencial.eventos.grupo.admin
+      # ignorar-ops: false   # descomente para este grupo valer também para OPs
+      entrada: "<suave>[<sucesso>+</sucesso>]</suave> <erro><bold>ADMIN</bold></erro> <destaque>{jogador}</destaque> <normal>chegou!"
+      saida: "<suave>[<erro>-</erro>]</suave> <erro><bold>ADMIN</bold></erro> <destaque>{jogador}</destaque> <normal>saiu."
+    vip:
+      permissao: cpessencial.eventos.grupo.vip
+      entrada: "<suave>[<sucesso>+</sucesso>]</suave> <primaria>[VIP]</primaria> <secundaria>{jogador}</secundaria> <normal>entrou no servidor!"
+      saida: "<suave>[<erro>-</erro>]</suave> <primaria>[VIP]</primaria> <secundaria>{jogador}</secundaria> <normal>saiu."
+
+  # Mensagem privada enviada só para quem entrou.
+  boas-vindas:
+    ativado: true
+
+  # Título na tela de quem entrou.
+  titulo:
+    ativado: true
+    duracao-segundos: 3
+
+  # Som para quem entrou ("" = sem som).
+  som: "entity.player.levelup"
+
+  # ---------------------------------------------------------------- MENSAGENS DE MORTE
+  # Substituem a mensagem de morte do Minecraft. Cada causa (queda, lava, morto por jogador...) tem
+  # sua própria mensagem, com VARIAÇÕES: escreva várias linhas e uma é sorteada a cada morte.
+  # Os textos ficam em idiomas/<idioma>.yml > opcoes.eventos.mortes.mensagens (ou escreva aqui,
+  # em mortes.mensagens.<causa>, para valer no lugar do idioma). Mensagens só para um mob:
+  # mortes.mensagens.mobs.<mob> (ex.: creeper, zombie, warden).
+  # Veja todas de uma vez com /msgeventos testar mortes.
+  #
+  # Variáveis: {jogador} quem morreu · {assassino} quem matou (jogador ou mob) · {mob} o mob
+  #            {arma} item na mão de quem matou (passe o mouse para ver o item) · {mundo} {x} {y} {z}
+  #            {sequencia} abates seguidos de quem matou
+  # Quem tem cpessencial.eventos.silencioso morre sem anunciar (como na entrada e saída).
+  mortes:
+    ativado: true
+    # Quem vê a mensagem:
+    #   todos      -> todo o servidor (padrão)
+    #   mundo      -> só quem está no mesmo mundo
+    #   raio       -> só quem está perto (veja "raio")
+    #   envolvidos -> só quem morreu e quem matou
+    #   ninguem    -> ninguém (só aparece no console)
+    quem-ve: todos
+    raio: 100
+    # Mostrar a mesma mensagem na tela de morte ("Você morreu!") de quem morreu.
+    mostrar-na-tela-de-morte: true
+    # Mandar só para quem morreu onde ele morreu, com botão de /voltar (se ele puder usar).
+    local-da-morte: true
+    # Som para quem matou outro jogador ("" = sem som).
+    som-para-quem-matou: "entity.experience_orb.pickup"
+    # Sequência de abates em PvP: anuncia quando alguém chega nesses números de abates seguidos
+    # (sem morrer) e quando alguém derruba um jogador que estava numa sequência.
+    sequencia:
+      ativado: true
+      anunciar-em: [3, 5, 10, 15, 20, 30, 50]
+      zerar-ao-sair: true          # sair do servidor zera a sequência
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "eventos:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

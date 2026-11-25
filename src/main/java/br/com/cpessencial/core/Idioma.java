@@ -192,7 +192,7 @@ public final class Idioma {
             }
         }
         if (!mudou) return;
-        // módulos que ficaram sem nenhuma mensagem personalizável (ex.: entrada-saida: {})
+        // módulos que ficaram sem nenhuma mensagem personalizável (ex.: um módulo sem mensagens: {})
         for (String sec : inter.getKeys(false)) {
             ConfigurationSection ys = y.getConfigurationSection(sec);
             if (ys != null && ys.getKeys(false).isEmpty() && !jar.isConfigurationSection(sec)) y.set(sec, null);

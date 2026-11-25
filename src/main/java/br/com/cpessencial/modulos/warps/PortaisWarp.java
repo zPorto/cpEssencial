@@ -316,8 +316,8 @@ final class PortaisWarp implements Listener {
     private int[] limites() {
         ConfigurationSection c = conf();
         return new int[]{
-                Math.max(1, c.getInt("tamanho.largura-minima", 2)), Math.max(1, c.getInt("tamanho.largura-maxima", 21)),
-                Math.max(1, c.getInt("tamanho.altura-minima", 3)), Math.max(1, c.getInt("tamanho.altura-maxima", 21))};
+                Math.max(1, c.getInt("tamanho.largura-minima", 1)), Math.max(1, c.getInt("tamanho.largura-maxima", 21)),
+                Math.max(1, c.getInt("tamanho.altura-minima", 2)), Math.max(1, c.getInt("tamanho.altura-maxima", 21))};
     }
 
     /** Placeholders {min} {max} {permitidos} + os específicos do erro. */

@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════
-#   Módulo: WARPS  (/warp, /warps, /setwarp, /editwarp, portais)
+#   Módulo: WARPS  (/warp, /warps, /setwarp, /editwarp, /portal)
 # ═══════════════════════════════════════════════════════════════════
 #
 #   Criar e personalizar:
@@ -15,14 +15,15 @@
 #
 #   Portais (como o do Nether, mas levando para uma warp OU executando um comando de teleporte):
 #     1. Construa uma moldura retangular em pé (igual a um portal do Nether), com o miolo vazio.
-#     2. /portalwarp warp loja             -> você recebe o "Criador de Portal" da warp loja
-#        /portalwarp warp loja agua        -> o miolo vira água parada em vez da textura roxa
-#        /portalwarp warp loja nether Ana  -> entrega o item para outro jogador
-#        /portalwarp comando rtp           -> portal que executa /rtp (de outro plugin) para quem entrar
+#     2. /portal criar warp loja             -> você recebe o "Criador de Portal" da warp loja
+#        /portal criar warp loja agua        -> o miolo vira água parada em vez da textura roxa
+#        /portal criar warp loja nether Ana  -> entrega o item para outro jogador
+#        /portal criar comando rtp           -> portal que executa /rtp (de outro plugin) para quem entrar
 #                                            (só comandos de TELEPORTE: veja portal.comandos abaixo)
 #     3. Clique com o botão direito em qualquer bloco da moldura: o portal é criado.
-#     Para remover: /delportal olhando para ele, /delportal loja (todos da warp),
-#     /delportal comando rtp (todos do comando) ou quebre a moldura (precisa de cpessencial.warps.portal).
+#     Ver todos:   /portal lista   (separados em portais de warps e de comandos; [ir] leva até o portal)
+#     Para remover: /portal remover olhando para ele, /portal remover warp loja (todos da warp),
+#     /portal remover comando rtp (todos do comando) ou quebre a moldura (precisa de cpessencial.warps.portal).
 
 comandos:
   # Ajuda do módulo: /warps ? (ou qualquer comando deste módulo seguido de ?)
@@ -32,8 +33,7 @@ comandos:
   setwarp: [setwarp, criarwarp]
   delwarp: [delwarp, deletarwarp]
   editwarp: [editwarp, editarwarp]
-  portalwarp: [portalwarp, criarportal]
-  delportal: [delportal, deletarportal]
+  portal: [portal, portais]
 
 configuracoes:
   usar-espera: true            # aplica a espera configurada em teleporte.yml
@@ -56,21 +56,24 @@ configuracoes:
       item: ARROW
 
   portal:
-    # Preenchimento padrão quando o /portalwarp não informa: nether (textura roxa) ou agua (água parada).
+    # Preenchimento padrão quando o /portal criar não informa: nether (textura roxa) ou agua (água parada).
     tipo-padrao: nether
 
-    # Blocos aceitos na moldura. Vazio = qualquer bloco sólido. Ex.: [OBSIDIAN, CRYING_OBSIDIAN]
+    # A moldura tem 1 bloco de espessura: a base, as duas laterais e o topo, ligados entre si.
+    # Os 4 CANTOS não fazem parte da moldura: podem ficar vazios ou ter qualquer bloco decorativo
+    # (escada, lanterna, laje...), mesmo que não esteja na lista abaixo.
+    # Blocos aceitos na moldura (base, laterais e topo). Vazio = qualquer bloco sólido. Ex.: [OBSIDIAN, CRYING_OBSIDIAN]
     molduras-permitidas: []
-    exigir-cantos: false                 # true = os 4 cantos também precisam de bloco
+    exigir-cantos: false                 # true = os 4 cantos também precisam de um bloco aceito
 
-    # Tamanho do MIOLO (espaço de dentro), igual ao portal do Nether: de 2x3 até 21x21.
+    # Tamanho do MIOLO (espaço de dentro), largura x altura. O menor é 1x2: o espaço de um jogador em pé.
     tamanho:
-      largura-minima: 2
+      largura-minima: 1
       largura-maxima: 21
-      altura-minima: 3
+      altura-minima: 2
       altura-maxima: 21
 
-    # O item "Criador de Portal" (só existe via /portalwarp). Placeholders: {warp} {nome} {tipo}
+    # O item "Criador de Portal" (só existe via /portal criar). Placeholders: {warp} {nome} {tipo}
     item:
       material: BLAZE_ROD
       # nome e lore do item: em idiomas/<idioma>.yml > opcoes.warps.portal.item
@@ -89,8 +92,8 @@ configuracoes:
       # ban, gamemode, eco...) são recusados mesmo se estiverem nesta lista.
       liberados: [rtp, randomtp, wild, wilderness, tpr, spawn, hub, lobby, home, casa, warp, back, voltar]
       # Destinos com nome, para comandos que precisam de argumentos. {jogador} = quem entrou no portal.
-      #   Ex.:  mundo-rtp: "rtp world"   ->   /portalwarp comando mundo-rtp
-      # Sem nome aqui, /portalwarp comando rtp executa só "/rtp".
+      #   Ex.:  mundo-rtp: "rtp world"   ->   /portal criar comando mundo-rtp
+      # Sem nome aqui, /portal criar comando rtp executa só "/rtp".
       destinos: {}
       # Se o jogador não for teleportado até X segundos depois de entrar, o console avisa
       # (o comando pode não ser de teleporte, ou o jogador não tem permissão para usá-lo). 0 = não conferir.

@@ -28,7 +28,7 @@
 #     padrao:             quem recebe o pacote SEM você dar: todos | op | ninguem
 #     herda:              pacotes deste arquivo que este também inclui (ex.: o VIP inclui o Jogador)
 #     permissoes:         permissões do cpEssencial. Ponha "-" na frente para TIRAR uma
-#                         permissão que viria de um pacote herdado. Ex.: "-cpessencial.reparar.mao"
+#                         permissão que viria de um pacote herdado. Ex.: "-cpessencial.inventario.reparar"
 #                         Curingas valem: "cpessencial.teleporte.*" (todo o módulo), "cpessencial.*" (tudo)
 #     grupo-no-servidor:  nome do grupo equivalente no SEU plugin de permissões (ex.: o grupo "vip"
 #                         do LuckPerms). Só serve para montar os comandos prontos do LuckPerms.
@@ -46,7 +46,6 @@ pacotes:
       - cpessencial.teleporte.tpahere
       - cpessencial.teleporte.tpaceitar
       - cpessencial.teleporte.tptoggle
-      - cpessencial.teleporte.voltar
       - cpessencial.warps.usar
       - cpessencial.playtime.ver
       - cpessencial.playtime.ver.outros
@@ -69,10 +68,9 @@ pacotes:
     grupo-no-servidor: vip
     herda: [jogador]
     permissoes:
-      - cpessencial.teleporte.voltar.morte
       - cpessencial.cura.curar
       - cpessencial.cura.alimentar
-      - cpessencial.reparar.mao
+      - cpessencial.inventario.reparar
       - cpessencial.inventario.enderchest
       - cpessencial.teleporte.casas.vip
       - cpessencial.nick.usar
@@ -88,9 +86,11 @@ pacotes:
       - cpessencial.teleporte.tp
       - cpessencial.teleporte.tphere
       - cpessencial.teleporte.tppos
+      - cpessencial.teleporte.voltar          # /voltar: volta ao local anterior (fora dos pacotes de jogador e VIP:
+      - cpessencial.teleporte.voltar.morte    #   recuperar itens e voltar a uma luta rápido é vantagem demais)
       - cpessencial.cura.curar.outros
       - cpessencial.cura.alimentar.outros
-      - cpessencial.reparar.todos
+      - cpessencial.inventario.reparar.todos
       - cpessencial.punicoes.kick
       - cpessencial.punicoes.tempban
       - cpessencial.punicoes.verban

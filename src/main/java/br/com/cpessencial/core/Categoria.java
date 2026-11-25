@@ -8,7 +8,7 @@ public enum Categoria {
     JOGADOR("Jogador", "green", "Comandos para você mesmo: teleporte e casas, kits, cura, reparo, inventário e itens, tempo de jogo e apelido."),
     MUNDO("Mundo", "aqua", "Mexem no mundo: horário e clima, warps, árvores e entidades."),
     MODERACAO("Moderação", "red", "Ferramentas da equipe para punir, prender e manter a ordem."),
-    SERVIDOR("Servidor", "gold", "Login, spawn, ajuda, tutorial, mensagens de entrada/saída, atalhos e o próprio plugin.");
+    SERVIDOR("Servidor", "gold", "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos e o próprio plugin.");
 
     private final String nome;
     private final String cor;
@@ -37,7 +37,7 @@ public enum Categoria {
     /** Categoria de cada módulo pelo id (módulos desconhecidos ficam em Servidor). */
     public static Categoria de(String idModulo) {
         return switch (idModulo) {
-            case "teleporte", "cura", "reparar", "inventario", "playtime", "nick", "kits" -> JOGADOR;
+            case "teleporte", "cura", "inventario", "playtime", "nick", "kits" -> JOGADOR;
             case "tempo", "warps", "arvores", "entidades" -> MUNDO;
             case "punicoes", "cadeia" -> MODERACAO;
             default -> SERVIDOR;

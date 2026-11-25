@@ -15,14 +15,13 @@ import br.com.cpessencial.modulos.spawn.SpawnModulo;
 import br.com.cpessencial.modulos.arvores.ArvoresModulo;
 import br.com.cpessencial.modulos.cura.CuraModulo;
 import br.com.cpessencial.modulos.entidades.EntidadesModulo;
-import br.com.cpessencial.modulos.entradasaida.EntradaSaidaModulo;
+import br.com.cpessencial.modulos.eventos.EventosModulo;
 import br.com.cpessencial.modulos.inventario.InventarioModulo;
 import br.com.cpessencial.modulos.nucleo.Configurador;
 import br.com.cpessencial.modulos.nucleo.Documentacao;
 import br.com.cpessencial.modulos.nucleo.NucleoModulo;
 import br.com.cpessencial.modulos.playtime.PlaytimeModulo;
 import br.com.cpessencial.modulos.punicoes.PunicoesModulo;
-import br.com.cpessencial.modulos.reparar.ReparoModulo;
 import br.com.cpessencial.modulos.teleporte.TeleporteModulo;
 import br.com.cpessencial.modulos.teleporte.TeleporteService;
 import br.com.cpessencial.modulos.tempo.TempoModulo;
@@ -66,6 +65,10 @@ public final class CpEssencial extends JavaPlugin {
         // primeira vez = ainda não existe config.yml (o plugin acabou de ser instalado)
         boolean primeiraVez = !new java.io.File(getDataFolder(), "config.yml").exists();
         configPrincipal = new ConfigArquivo(this, "config.yml");
+        // até o 1.0-SNAPSHOT-b4: o módulo "Entrada e Saída" virou "Mensagens de Eventos" (eventos)
+        new MigracaoEventos(this, configPrincipal).migrar();
+        // até o 1.0-SNAPSHOT-b4: o módulo "Reparar" virou parte do Inventário
+        new MigracaoReparar(this, configPrincipal).migrar();
         // versões antigas: mensagens espalhadas nos .yml -> idiomas/pt_BR.yml
         idioma.migrar();
         idioma.migrarOpcoes();
@@ -90,8 +93,7 @@ public final class CpEssencial extends JavaPlugin {
         adicionar(teleporteModulo);
         adicionar(new TempoModulo(this));
         adicionar(new CuraModulo(this));
-        adicionar(new ReparoModulo(this));
-        adicionar(new EntradaSaidaModulo(this));
+        adicionar(new EventosModulo(this));
         adicionar(new WarpsModulo(this));
         adicionar(new PunicoesModulo(this));
         adicionar(new InventarioModulo(this));

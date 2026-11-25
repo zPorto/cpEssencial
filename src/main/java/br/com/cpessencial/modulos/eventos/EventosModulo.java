@@ -1,4 +1,4 @@
-package br.com.cpessencial.modulos.entradasaida;
+package br.com.cpessencial.modulos.eventos;
 
 import br.com.cpessencial.CpEssencial;
 import br.com.cpessencial.core.Falha;
@@ -20,20 +20,26 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Mensagens de entrada e saída do servidor: por grupo (permissão), primeira entrada,
- * boas-vindas privadas, título e som. Editável pelo arquivo ou pelo comando /entradasaida.
+ * Mensagens de eventos do servidor: entrada e saída por grupo (permissão), primeira entrada,
+ * boas-vindas privadas, título e som. Também as mensagens de morte ({@link MensagensDeMorte}).
+ * Editável pelo arquivo ou pelo comando /msgeventos.
  */
-public final class EntradaSaidaModulo extends Modulo {
+public final class EventosModulo extends Modulo {
 
     private static final List<String> TIPOS = List.of("entrada", "saida", "primeira-entrada");
+    private final MensagensDeMorte mortes = new MensagensDeMorte(this);
 
-    public EntradaSaidaModulo(CpEssencial plugin) {
-        super(plugin, "entrada-saida", "Entrada e Saída");
+    public EventosModulo(CpEssencial plugin) {
+        super(plugin, "eventos", "Mensagens de Eventos");
+    }
+
+    CpEssencial plugin() {
+        return plugin;
     }
 
     @Override
     protected void registrarComandos() {
-        comando("entradasaida", Permissoes.ENTRADA_EDITAR, "<ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada] [texto]", c -> {
+        comando("eventos", Permissoes.EVENTOS_EDITAR, "<ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada|mortes] [texto]", c -> {
             String acao = c.argObrigatorio(0).toLowerCase(Locale.ROOT);
             switch (acao) {
                 case "ver" -> {
@@ -41,9 +47,15 @@ public final class EntradaSaidaModulo extends Modulo {
                         c.msg("es-ver-linha", "tipo", t, "estado", Texto.fmt(bruto(ligado(t) ? "es-ligado" : "es-desligado")),
                                 "texto", conf().getString(t + ".mensagem", ""));
                     }
+                    c.msg("es-ver-linha", "tipo", "mortes", "estado", Texto.fmt(bruto(mortes.ligado() ? "es-ligado" : "es-desligado")),
+                            "texto", bruto("es-mortes-resumo"));
                 }
                 case "testar" -> {
                     Player p = c.jogador();
+                    if (c.arg(1) != null && c.arg(1).equalsIgnoreCase("mortes")) {
+                        mortes.previa(p);
+                        return;
+                    }
                     for (String t : TIPOS) {
                         String tpl = formato(p, t);
                         if (!tpl.isEmpty()) p.sendMessage(Texto.componente(tpl, placeholders(p, tpl)));
@@ -60,16 +72,27 @@ public final class EntradaSaidaModulo extends Modulo {
                     c.msg("es-definido", "tipo", tipo, "texto", texto);
                 }
                 case "ligar", "desligar" -> {
-                    String tipo = tipo(c.argObrigatorio(1, acao + " <entrada|saida|primeira-entrada>"));
+                    if ("mortes".equalsIgnoreCase(c.argObrigatorio(1, acao + " <entrada|saida|primeira-entrada|mortes>"))) {
+                        conf().set("mortes.ativado", acao.equals("ligar"));
+                        arquivo().salvar();
+                        c.msg(acao.equals("ligar") ? "es-ligou" : "es-desligou", "tipo", "mortes");
+                        return;
+                    }
+                    String tipo = tipo(c.argObrigatorio(1, acao + " <entrada|saida|primeira-entrada|mortes>"));
                     conf().set(tipo + ".ativado", acao.equals("ligar"));
                     arquivo().salvar();
                     c.msg(acao.equals("ligar") ? "es-ligou" : "es-desligou", "tipo", tipo);
                 }
                 default -> throw Falha.uso();
             }
-        }, "entradasaida", "joinmsg").descricao("Configura as mensagens de entrada e saída").sugestoes(c -> switch (c.digitando()) {
+        }, "msgeventos", "eventmsg").descricao("Configura as mensagens de entrada, saída e morte").sugestoes(c -> switch (c.digitando()) {
             case 0 -> List.of("ver", "definir", "testar", "ligar", "desligar");
-            case 1 -> List.of("definir", "ligar", "desligar").contains(c.arg(0).toLowerCase(Locale.ROOT)) ? TIPOS : List.of();
+            case 1 -> switch (c.arg(0).toLowerCase(Locale.ROOT)) {
+                case "definir" -> TIPOS;
+                case "ligar", "desligar" -> List.of("entrada", "saida", "primeira-entrada", "mortes");
+                case "testar" -> List.of("mortes");
+                default -> List.<String>of();
+            };
             default -> List.of();
         });
     }
@@ -125,8 +148,8 @@ public final class EntradaSaidaModulo extends Modulo {
         String tpl = formato(p, primeira && ligado("primeira-entrada") ? "primeira-entrada" : "entrada");
         if (primeira && tpl.isEmpty()) tpl = formato(p, "entrada");
 
-        if (p.hasPermission(Permissoes.ENTRADA_SILENCIOSO) || tpl.isEmpty()) {
-            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.ENTRADA_SILENCIOSO)) {
+        if (p.hasPermission(Permissoes.EVENTOS_SILENCIOSO) || tpl.isEmpty()) {
+            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.EVENTOS_SILENCIOSO)) {
                 e.joinMessage(null);
             }
         } else {
@@ -135,12 +158,19 @@ public final class EntradaSaidaModulo extends Modulo {
         enviarBoasVindas(p);
     }
 
+    /** Mensagem de morte (prioridade alta: substitui a do Minecraft depois dos outros plugins). */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void aoMorrer(org.bukkit.event.entity.PlayerDeathEvent e) {
+        mortes.aoMorrer(e);
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void aoSair(PlayerQuitEvent e) {
         Player p = e.getPlayer();
+        mortes.saiu(p.getUniqueId());
         String tpl = formato(p, "saida");
-        if (p.hasPermission(Permissoes.ENTRADA_SILENCIOSO) || tpl.isEmpty()) {
-            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.ENTRADA_SILENCIOSO)) {
+        if (p.hasPermission(Permissoes.EVENTOS_SILENCIOSO) || tpl.isEmpty()) {
+            if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.EVENTOS_SILENCIOSO)) {
                 e.quitMessage(null);
             }
         } else {

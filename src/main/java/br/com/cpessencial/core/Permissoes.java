@@ -48,13 +48,13 @@ public final class Permissoes {
     public static final String ALIMENTAR = R + "cura.alimentar";
     public static final String ALIMENTAR_OUTROS = R + "cura.alimentar.outros";
 
-    // ---- reparar
-    public static final String REPARAR_MAO = R + "reparar.mao";
-    public static final String REPARAR_TODOS = R + "reparar.todos";
+    // ---- reparar (parte do módulo de inventário)
+    public static final String REPARAR_MAO = R + "inventario.reparar";
+    public static final String REPARAR_TODOS = R + "inventario.reparar.todos";
 
     // ---- entrada e saída
-    public static final String ENTRADA_SILENCIOSO = R + "entrada-saida.silencioso";
-    public static final String ENTRADA_EDITAR = R + "entrada-saida.editar";
+    public static final String EVENTOS_SILENCIOSO = R + "eventos.silencioso";
+    public static final String EVENTOS_EDITAR = R + "eventos.editar";
 
     // ---- warps
     public static final String WARP_USAR = R + "warps.usar";

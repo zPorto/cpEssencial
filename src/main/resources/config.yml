@@ -95,11 +95,10 @@ modulos:
   teleporte: true       # /tp /tpa /voltar ...
   tempo: true           # /dia /noite /sol /chuva ...
   cura: true            # /curar /alimentar
-  reparar: true         # /reparar
-  entrada-saida: true   # mensagens de entrada e saída
+  eventos: true         # /msgeventos: mensagens de entrada, saída e morte
   warps: true           # /warp /warps /setwarp + portais
   punicoes: true        # /kick /ban /tempban /banip ...
-  inventario: true      # /invsee /endersee /ec /limpar + /dar /item /encantar /editaritem (admins)
+  inventario: true      # /invsee /endersee /ec /limpar /reparar + /dar /item /encantar /editaritem (admins)
   playtime: true        # /playtime
   aliases: true         # atalhos para qualquer comando (/gm ...)
   arvores: true         # derrubar árvores com machado + replantio (estilo TreeAssist)

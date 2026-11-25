@@ -44,6 +44,7 @@ public final class WarpsModulo extends Modulo {
 
     @Override
     protected void aoAtivar() {
+        atualizarTamanhoMinimo();
         dados = new ConfigArquivo(plugin, "dados/warps.yml");
         portais = new PortaisWarp(this, plugin);
         carregar();
@@ -73,6 +74,31 @@ public final class WarpsModulo extends Modulo {
             }
         }
         if (orfaos > 0) salvarDados();
+    }
+
+    /**
+     * Até o 1.0-SNAPSHOT-b3 o menor portal era 2x3 (como o do Nether). Quem ainda tem esse padrão no
+     * warps.yml passa para 1x2 (o espaço de um jogador); quem mudou os valores continua com os seus.
+     */
+    private void atualizarTamanhoMinimo() {
+        var y = arquivo().yaml();
+        boolean mudou = false;
+        String l = "configuracoes.portal.tamanho.largura-minima", a = "configuracoes.portal.tamanho.altura-minima";
+        if (y.contains(l, true) && y.contains(a, true) && y.getInt(l) == 2 && y.getInt(a) == 3) {
+            y.set(l, 1);
+            y.set(a, 2);
+            mudou = true;
+            plugin.getLogger().info("Warps: o tamanho mínimo dos portais passou de 2x3 para 1x2 (o espaço de um jogador).");
+        }
+        // /portalwarp e /delportal viraram /portal criar e /portal remover: os nomes padrão antigos saem do arquivo
+        if (List.of("portalwarp", "criarportal").equals(y.getStringList("comandos.portalwarp"))
+                | List.of("delportal", "deletarportal").equals(y.getStringList("comandos.delportal"))) {
+            if (List.of("portalwarp", "criarportal").equals(y.getStringList("comandos.portalwarp"))) y.set("comandos.portalwarp", null);
+            if (List.of("delportal", "deletarportal").equals(y.getStringList("comandos.delportal"))) y.set("comandos.delportal", null);
+            mudou = true;
+            plugin.getLogger().info("Warps: /portalwarp e /delportal agora são /portal criar e /portal remover (e /portal lista mostra todos).");
+        }
+        if (mudou) arquivo().salvar();
     }
 
     /** dados/warps.yml (usado pelo configurador). Null se o módulo nunca foi ligado. */
@@ -214,99 +240,197 @@ public final class WarpsModulo extends Modulo {
             default -> List.of();
         });
 
-        // /portalwarp warp <warp> ...     -> portal que leva a uma warp
-        // /portalwarp comando <cmd> ...  -> portal que executa um comando de TELEPORTE (ex.: /rtp de outro plugin)
-        // /portalwarp <warp> ...         -> forma antiga (continua valendo)
-        comando("portalwarp", Permissoes.WARP_PORTAL, "<warp|comando> <destino> [nether|agua] [jogador]", c -> {
-            String primeiro = c.argObrigatorio(0).toLowerCase(Locale.ROOT);
-            boolean ehComando = primeiro.equals("comando") || primeiro.equals("command");
-            int base = ehComando || primeiro.equals("warp") ? 1 : 0;
-            String destino = c.argObrigatorio(base, ehComando ? "comando <comando> [nether|agua] [jogador]" : "warp <warp> [nether|agua] [jogador]");
-            Portal.Tipo tipo = Portal.Tipo.ler(conf().getString("portal.tipo-padrao", "nether"));
-            if (tipo == null) tipo = Portal.Tipo.NETHER;
-            if (c.arg(base + 1) != null) {
-                tipo = Portal.Tipo.ler(c.arg(base + 1));
-                if (tipo == null) throw Falha.msg("portal-tipo-invalido", "tipo", c.arg(base + 1));
-            }
-            Player alvo = c.arg(base + 2) != null ? c.online(base + 2) : c.jogador();
-            ItemStack item;
-            Object exibicao;
-            if (ehComando) {
-                String d = destino.replaceFirst("^/+", "");
-                Object[] erro = portais.comandos.problema(d, true);
-                if (erro != null) throw Falha.msg((String) erro[0], "comando", erro[1], "liberados", String.join(", ", portais.comandos.liberados()));
-                item = portais.criarItemComando(d, tipo);
-                exibicao = "/" + portais.comandos.comandoDe(d);
-            } else {
-                Warp w = warp(destino);
-                item = portais.criarItem(w, tipo);
-                exibicao = Texto.fmt(w.exibicao);
-            }
-            for (ItemStack sobrou : alvo.getInventory().addItem(item).values()) {
-                alvo.getWorld().dropItemNaturally(alvo.getLocation(), sobrou); // inventário cheio
-            }
-            c.msg(alvo, "portal-item-recebido", "warp", exibicao, "tipo", portais.nomeTipo(tipo));
-            if (alvo != c.sender) c.msg("portal-item-dado", "warp", exibicao, "jogador", alvo.getName());
-        }, "portalwarp", "criarportal").descricao("Recebe o item que transforma uma moldura em portal para uma warp ou um comando de teleporte")
-                .sugestoes(c -> {
-                    String primeiro = c.arg(0) == null ? "" : c.arg(0).toLowerCase(Locale.ROOT);
-                    boolean ehComando = primeiro.equals("comando");
-                    int base = ehComando || primeiro.equals("warp") ? 1 : 0;
-                    int i = c.digitando();
-                    if (i == 0) {
-                        List<String> l = new ArrayList<>(List.of("warp", "comando"));
-                        l.addAll(warps.keySet());
-                        return l;
-                    }
-                    if (i == base) {
-                        if (!ehComando) return new ArrayList<>(warps.keySet());
-                        List<String> l = new ArrayList<>(portais.comandos.destinos());
-                        for (String s : portais.comandos.liberados()) l.add(ComandosDePortal.raiz(s));
-                        return l;
-                    }
-                    if (i == base + 1) return List.of("nether", "agua");
-                    if (i == base + 2) return c.jogadores();
-                    return List.of();
-                });
+        // /portal criar warp <warp> ...      -> item que cria um portal para uma warp
+        // /portal criar comando <cmd> ...   -> item que cria um portal que executa um comando de TELEPORTE
+        // /portal lista [warp|comando]      -> portais criados, separados em de warps e de comandos
+        // /portal remover [warp|comando]... -> remove o portal à frente, ou todos de uma warp/comando
+        // /portal ir <id>                   -> vai até um portal da lista
+        comando("portal", Permissoes.WARP_PORTAL, "<criar|lista|remover|ir> [warp|comando] [destino|portal] [nether|agua] [jogador]", this::portal, "portal", "portais")
+                .descricao("Cria, lista e remove portais (para warps e para comandos de teleporte)")
+                .parte(null, "criar <warp|comando> <destino> [nether|agua] [jogador]", "Recebe o item que transforma uma moldura em portal")
+                .parte(null, "lista [warp|comando] [página]", "Lista os portais criados, separados em portais de warps e de comandos")
+                .parte(null, "remover [warp|comando] [destino]", "Remove o portal que você está olhando, ou todos de uma warp ou de um comando")
+                .parte(null, "ir <portal>", "Vai até um portal da lista")
+                .sugestoes(this::sugerirPortal);
+    }
 
-        comando("delportal", Permissoes.WARP_PORTAL, "[warp|comando] [destino]", c -> {
-            if (c.arg(0) != null && c.arg(0).equalsIgnoreCase("comando")) {
-                String d = c.argObrigatorio(1, "comando <destino>").replaceFirst("^/+", "");
-                int n = portais.removerDoComando(d);
-                if (n == 0) throw Falha.msg("portal-nenhum-do-comando", "comando", "/" + portais.comandos.comandoDe(d));
-                salvarDados();
-                c.msg("portal-removido", "quantidade", n);
-                return;
-            }
-            if (c.arg(0) != null) {
-                Warp w = warp(c.arg(0));
-                int n = portais.removerDaWarp(w.nome);
-                if (n == 0) throw Falha.msg("portal-nenhum-da-warp", "warp", Texto.fmt(w.exibicao));
-                salvarDados();
-                c.msg("portal-removido", "quantidade", n);
-                return;
-            }
-            Player p = c.jogador();
-            Block alvo = p.getTargetBlockExact(8, FluidCollisionMode.ALWAYS);
-            Portal portal = portais.noBloco(alvo);
-            if (portal == null) throw Falha.msg("portal-nao-e-portal");
-            portais.remover(portal, true);
+    private void portal(Ctx c) {
+        String acao = c.argObrigatorio(0).toLowerCase(Locale.ROOT);
+        switch (acao) {
+            case "criar", "create" -> portalCriar(c);
+            case "lista", "listar", "list" -> portalLista(c);
+            case "remover", "apagar", "remove" -> portalRemover(c);
+            case "ir", "tp" -> portalIr(c);
+            default -> throw Falha.uso();
+        }
+    }
+
+    private void portalCriar(Ctx c) {
+        String sintaxe = "criar <warp|comando> <destino> [nether|agua] [jogador]";
+        String para = c.argObrigatorio(1, sintaxe).toLowerCase(Locale.ROOT);
+        boolean ehComando = para.equals("comando") || para.equals("command");
+        if (!ehComando && !para.equals("warp")) throw Falha.uso(sintaxe);
+        String destino = c.argObrigatorio(2, sintaxe);
+        Portal.Tipo tipo = Portal.Tipo.ler(conf().getString("portal.tipo-padrao", "nether"));
+        if (tipo == null) tipo = Portal.Tipo.NETHER;
+        if (c.arg(3) != null) {
+            tipo = Portal.Tipo.ler(c.arg(3));
+            if (tipo == null) throw Falha.msg("portal-tipo-invalido", "tipo", c.arg(3));
+        }
+        Player alvo = c.arg(4) != null ? c.online(4) : c.jogador();
+        ItemStack item;
+        Object exibicao;
+        if (ehComando) {
+            String d = destino.replaceFirst("^/+", "");
+            Object[] erro = portais.comandos.problema(d, true);
+            if (erro != null) throw Falha.msg((String) erro[0], "comando", erro[1], "liberados", String.join(", ", portais.comandos.liberados()));
+            item = portais.criarItemComando(d, tipo);
+            exibicao = "/" + portais.comandos.comandoDe(d);
+        } else {
+            Warp w = warp(destino);
+            item = portais.criarItem(w, tipo);
+            exibicao = Texto.fmt(w.exibicao);
+        }
+        for (ItemStack sobrou : alvo.getInventory().addItem(item).values()) {
+            alvo.getWorld().dropItemNaturally(alvo.getLocation(), sobrou); // inventário cheio
+        }
+        c.msg(alvo, "portal-item-recebido", "warp", exibicao, "tipo", portais.nomeTipo(tipo));
+        if (alvo != c.sender) c.msg("portal-item-dado", "warp", exibicao, "jogador", alvo.getName());
+    }
+
+    private void portalRemover(Ctx c) {
+        String qual = c.arg(1) == null ? null : c.arg(1).toLowerCase(Locale.ROOT);
+        if ("comando".equals(qual)) {
+            String d = c.argObrigatorio(2, "remover comando <destino>").replaceFirst("^/+", "");
+            int n = portais.removerDoComando(d);
+            if (n == 0) throw Falha.msg("portal-nenhum-do-comando", "comando", "/" + portais.comandos.comandoDe(d));
             salvarDados();
-            c.msg("portal-removido", "quantidade", 1);
-        }, "delportal", "deletarportal").descricao("Remove o portal que você está olhando (ou todos de uma warp ou de um comando)")
-                .sugestoes(c -> {
-                    if (c.digitando() == 0) {
-                        List<String> l = new ArrayList<>(List.of("comando"));
-                        l.addAll(warps.keySet());
-                        return l;
-                    }
-                    if (c.digitando() == 1 && "comando".equalsIgnoreCase(c.arg(0))) {
-                        List<String> l = new ArrayList<>();
-                        for (Portal p : portais.todos()) if (p.ehComando() && !l.contains(p.comando)) l.add(p.comando);
-                        return l;
-                    }
-                    return List.of();
-                });
+            c.msg("portal-removido", "quantidade", n);
+            return;
+        }
+        if ("warp".equals(qual)) {
+            Warp w = warp(c.argObrigatorio(2, "remover warp <warp>"));
+            int n = portais.removerDaWarp(w.nome);
+            if (n == 0) throw Falha.msg("portal-nenhum-da-warp", "warp", Texto.fmt(w.exibicao));
+            salvarDados();
+            c.msg("portal-removido", "quantidade", n);
+            return;
+        }
+        if (qual != null) throw Falha.uso("remover [warp|comando] [destino]");
+        Player p = c.jogador();
+        Block alvo = p.getTargetBlockExact(8, FluidCollisionMode.ALWAYS);
+        Portal portal = portais.noBloco(alvo);
+        if (portal == null) throw Falha.msg("portal-nao-e-portal");
+        portais.remover(portal, true);
+        salvarDados();
+        c.msg("portal-removido", "quantidade", 1);
+    }
+
+    /** /portal lista [warp|comando] [página]: em páginas só se não couber no chat aberto. */
+    private void portalLista(Ctx c) {
+        String filtro = null;
+        int pagina = 1;
+        for (int i = 1; i < c.n(); i++) {
+            String a = c.arg(i).toLowerCase(Locale.ROOT);
+            if (a.matches("[0-9]{1,3}")) pagina = Integer.parseInt(a);
+            else if (a.equals("warp") || a.equals("warps")) filtro = "warp";
+            else if (a.equals("comando") || a.equals("comandos")) filtro = "comando";
+            else throw Falha.uso("lista [warp|comando] [página]");
+        }
+        List<Portal> deWarps = new ArrayList<>(), deComandos = new ArrayList<>();
+        for (Portal p : portais.todos()) (p.ehComando() ? deComandos : deWarps).add(p);
+        if (deWarps.isEmpty() && deComandos.isEmpty()) throw Falha.msg("portal-lista-vazia");
+
+        // cada linha: {chave, kv}
+        List<Object[]> linhas = new ArrayList<>();
+        boolean podeIr = c.sender instanceof Player;
+        if (!"comando".equals(filtro)) {
+            linhas.add(new Object[]{"portal-lista-secao-warps", new Object[]{"quantidade", deWarps.size()}});
+            if (deWarps.isEmpty()) linhas.add(new Object[]{"portal-lista-secao-vazia", new Object[0]});
+            for (Portal p : deWarps) linhas.add(linhaPortal(p, podeIr));
+        }
+        if (!"warp".equals(filtro)) {
+            linhas.add(new Object[]{"portal-lista-secao-comandos", new Object[]{"quantidade", deComandos.size()}});
+            if (deComandos.isEmpty()) linhas.add(new Object[]{"portal-lista-secao-vazia", new Object[0]});
+            for (Portal p : deComandos) linhas.add(linhaPortal(p, podeIr));
+        }
+        int limite = limiteChat() - linhasDe("portal-lista-cabecalho");
+        int porPagina = linhas.size() <= limite ? linhas.size() : Math.max(3, limite - 1);
+        int paginas = (linhas.size() + porPagina - 1) / porPagina;
+        if (pagina < 1 || pagina > paginas) throw Falha.msg("comandos-pagina-invalida", "paginas", paginas);
+        c.msg("portal-lista-cabecalho", "quantidade", deWarps.size() + deComandos.size(), "warps", deWarps.size(), "comandos", deComandos.size());
+        for (int i = (pagina - 1) * porPagina; i < Math.min(linhas.size(), pagina * porPagina); i++) {
+            c.msg((String) linhas.get(i)[0], (Object[]) linhas.get(i)[1]);
+        }
+        if (paginas > 1) navegacao(c.sender, pagina, paginas, "/" + c.cmd.rotulo() + " lista " + (filtro == null ? "" : filtro + " "));
+    }
+
+    private Object[] linhaPortal(Portal p, boolean podeIr) {
+        String rotulo = comandos().stream().filter(x -> x.id().equals("portal")).findFirst().map(x -> x.rotulo()).orElse("portal");
+        Object ir = podeIr ? Texto.fmt(bruto("portal-lista-ir").replace("{comando}", "/" + rotulo + " ir " + p.id)) : Texto.fmt("");
+        return new Object[]{"portal-lista-linha", new Object[]{"destino", portais.exibicao(p), "tipo", portais.nomeTipo(p.tipo),
+                "largura", p.largura(), "altura", p.altura(), "mundo", p.mundo,
+                "x", (p.x1 + p.x2) / 2, "y", p.y1, "z", (p.z1 + p.z2) / 2, "id", p.id, "ir", ir}};
+    }
+
+    /** /portal ir <portal>: para na frente do portal (não dentro, senão ele leva o admin embora). */
+    private void portalIr(Ctx c) {
+        Player p = c.jogador();
+        String id = c.argObrigatorio(1, "ir <portal>");
+        Portal portal = null;
+        for (Portal x : portais.todos()) if (x.id.equalsIgnoreCase(id)) portal = x;
+        if (portal == null) throw Falha.msg("portal-nao-encontrado", "id", id);
+        org.bukkit.World w = portal.world();
+        if (w == null) throw Falha.msg("warp-mundo-indisponivel", "warp", portais.exibicao(portal), "mundo", portal.mundo);
+        Location l;
+        if (portal.eixo == org.bukkit.Axis.X) {
+            l = new Location(w, (portal.x1 + portal.x2 + 1) / 2.0, portal.y1, portal.z1 - 0.5, 0f, 0f);
+        } else {
+            l = new Location(w, portal.x1 - 0.5, portal.y1, (portal.z1 + portal.z2 + 1) / 2.0, -90f, 0f);
+        }
+        Portal destino = portal;
+        plugin.teleporte().teleportar(p, l, false, () -> msg(p, "portal-teleportado", "destino", portais.exibicao(destino)));
+    }
+
+    private List<String> sugerirPortal(Ctx c) {
+        int i = c.digitando();
+        if (i == 0) return List.of("criar", "lista", "remover", "ir");
+        String acao = c.arg(0).toLowerCase(Locale.ROOT);
+        String qual = c.arg(1) == null ? "" : c.arg(1).toLowerCase(Locale.ROOT);
+        switch (acao) {
+            case "criar" -> {
+                if (i == 1) return List.of("warp", "comando");
+                if (i == 2) {
+                    if (qual.equals("warp")) return new ArrayList<>(warps.keySet());
+                    List<String> l = new ArrayList<>(portais.comandos.destinos());
+                    for (String s : portais.comandos.liberados()) l.add(ComandosDePortal.raiz(s));
+                    return l;
+                }
+                if (i == 3) return List.of("nether", "agua");
+                if (i == 4) return c.jogadores();
+            }
+            case "lista" -> {
+                if (i == 1) return List.of("warp", "comando");
+            }
+            case "remover" -> {
+                if (i == 1) return List.of("warp", "comando");
+                if (i == 2 && qual.equals("warp")) return new ArrayList<>(warps.keySet());
+                if (i == 2 && qual.equals("comando")) {
+                    List<String> l = new ArrayList<>();
+                    for (Portal p : portais.todos()) if (p.ehComando() && !l.contains(p.comando)) l.add(p.comando);
+                    return l;
+                }
+            }
+            case "ir" -> {
+                if (i == 1) {
+                    List<String> l = new ArrayList<>();
+                    for (Portal p : portais.todos()) l.add(p.id);
+                    return l;
+                }
+            }
+            default -> { }
+        }
+        return List.of();
     }
 
     private void editar(Ctx c) {

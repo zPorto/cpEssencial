@@ -207,47 +207,44 @@ modulos:
           - ["", "Enche a sua fome."]
           - ["Steve", "Enche a fome do Steve."]
 
-  # ------------------------------------------------------------------ REPARAR
-  reparar:
-    guia:
-      - "Conserta a durabilidade de ferramentas, armas e armaduras."
-      - "- `/reparar`: só o item que está na sua mão."
-      - "- `/reparar todos`: todo o inventário, inclusive a armadura vestida (exige `cpessencial.reparar.todos`)."
-      - "Itens listados em `itens-bloqueados` (ex.: ELYTRA) nunca são reparados por comando. Cada forma tem seu cooldown."
-    comandos:
-      reparar:
-        parametros:
-          todos: "Escreva `todos` para reparar o inventário inteiro. Sem escrever nada: só o item da mão."
-        exemplos:
-          - ["", "Repara o item que você está segurando."]
-          - ["todos", "Repara tudo do inventário."]
 
-  # ------------------------------------------------------------------ ENTRADA E SAÍDA
-  entrada-saida:
+  # ------------------------------------------------------------------ MENSAGENS DE EVENTOS
+  eventos:
     guia:
-      - "Personaliza as mensagens que aparecem para todos quando alguém **entra** ou **sai** do servidor, mais uma mensagem especial na **primeira entrada**."
+      - "Personaliza as mensagens dos **eventos** do servidor, que aparecem para todos: quando alguém **entra**, **sai** ou **morre**, mais uma mensagem especial na **primeira entrada**. Tudo é configurado pelo comando `/msgeventos` ou pelo `eventos.yml`."
       - "Também manda, só para quem entrou, uma mensagem de **boas-vindas**, um **título** na tela e um **som**."
       - "# Formatos especiais (por permissão)"
-      - "Em `grupos` no `entrada-saida.yml`, cada grupo tem uma permissão (pode ser qualquer nome, ex.: `entradasaida.vip`) e o seu próprio texto. O jogador usa o primeiro grupo da lista cuja permissão ele tenha. Com `ignorar-ops-nos-grupos: true`, OPs usam o formato geral."
+      - "Em `grupos` no `eventos.yml`, cada grupo tem uma permissão (pode ser qualquer nome, ex.: `eventos.vip`) e o seu próprio texto. O jogador usa o primeiro grupo da lista cuja permissão ele tenha. Com `ignorar-ops-nos-grupos: true`, OPs usam o formato geral."
       - "# Entrar em silêncio"
-      - "Quem tem `cpessencial.entrada-saida.silencioso` entra e sai sem aviso nenhum (ela não vem em nenhum pacote: dê de propósito)."
+      - "Quem tem `cpessencial.eventos.silencioso` entra, sai e morre sem aviso nenhum (ela não vem em nenhum pacote: dê de propósito)."
       - "Variáveis nos textos: `{jogador}`, `{online}`, `{max}` e `{numero}` (quantos jogadores diferentes já entraram)."
+      - "# Mensagens de morte"
+      - "Substituem a mensagem de morte do Minecraft. Cada **causa** tem a sua (morto por jogador, por mob, queda, lava, afogamento, explosão, void, fome, raio, congelamento...), e cada uma aceita **várias variações**: uma é sorteada a cada morte."
+      - "- Mobs podem ter mensagem própria em `mortes.mensagens.mobs.<mob>` (ex.: `creeper`, `warden`). Os outros usam a mensagem `mob`."
+      - "- `{arma}` mostra o item na mão de quem matou, com o item completo ao passar o mouse; `{mob}` aparece no idioma de cada jogador."
+      - "- `quem-ve` escolhe quem recebe: todos, o mesmo mundo, quem está perto (raio), só os envolvidos ou ninguém."
+      - "- A mesma mensagem aparece na tela de morte, e quem morreu recebe só para ele o local da morte com um botão de `/voltar` (se puder usar)."
+      - "- **Sequência de abates** (PvP): anuncia quando alguém chega a 3, 5, 10... abates seguidos e quando alguém encerra a sequência de outro."
+      - "- Veja todas as mensagens de uma vez com `/msgeventos testar mortes`. Os textos ficam em `idiomas/<idioma>.yml > opcoes.eventos.mortes`."
+      - "Variáveis das mortes: `{jogador}` (quem morreu), `{assassino}`, `{mob}`, `{arma}`, `{mundo}`, `{x}`, `{y}`, `{z}` e `{sequencia}`."
     comandos:
-      entradasaida:
+      eventos:
         parametros:
           "ver|definir|testar|ligar|desligar":
             - "O que fazer:"
             - "- ver: mostra as três mensagens atuais e se estão ligadas"
             - "- definir: troca o texto de uma mensagem (informe o tipo e o texto)"
-            - "- testar: envia para você como as mensagens e as boas-vindas ficariam"
+            - "- testar: envia para você como as mensagens e as boas-vindas ficariam (`testar mortes`: todas as mensagens de morte)"
             - "- ligar / desligar: liga ou desliga uma das mensagens (informe o tipo)"
-          "entrada|saida|primeira-entrada": ["Qual mensagem (usado com definir, ligar e desligar).", "- entrada: quando alguém entra", "- saida: quando alguém sai", "- primeira-entrada: na primeira vez que o jogador entra no servidor"]
+          "entrada|saida|primeira-entrada|mortes": ["Qual mensagem (usado com definir, ligar e desligar).", "- mortes: as mensagens de morte (só com ligar, desligar e testar)", "- entrada: quando alguém entra", "- saida: quando alguém sai", "- primeira-entrada: na primeira vez que o jogador entra no servidor"]
           texto: "O novo texto (só com definir). Pode ter espaços, cores (`<green>`, `&a`…) e as variáveis `{jogador}`, `{online}`, `{max}`, `{numero}`."
         exemplos:
           - ["ver", "Mostra as mensagens atuais."]
           - ["definir entrada <green>+ {jogador} chegou!", "Troca a mensagem de entrada."]
           - ["desligar saida", "Para de anunciar quando alguém sai."]
           - ["testar", "Mostra para você como ficou."]
+          - ["testar mortes", "Mostra uma variação de cada mensagem de morte."]
+          - ["desligar mortes", "Volta a usar as mensagens de morte do Minecraft."]
 
   # ------------------------------------------------------------------ WARPS
   warps:
@@ -258,12 +255,13 @@ modulos:
       - "- Personalize com `/editwarp`: nome bonito com cores, ícone no menu, descrição, mudar o local, deixar privada ou renomear."
       - "- Warp **privada** só pode ser usada por quem tem `cpessencial.warps.warp.<nome>` (ou `cpessencial.warps.warp.*`)."
       - "# Portais"
-      - "- Construa uma moldura retangular **em pé**, igual à do portal do Nether, com o miolo vazio (de 2x3 até 21x21). Por padrão qualquer bloco sólido serve; o `warps.yml` pode limitar (ex.: só obsidiana)."
-      - "- Use `/portalwarp warp loja` para ganhar o item **Criador de Portal** e clique com o botão direito em qualquer bloco da moldura."
-      - "- **Portal para comando de teleporte:** `/portalwarp comando rtp` cria um portal que executa `/rtp` (ex.: o teleporte aleatório de outro plugin) para quem entrar. Só comandos de **teleporte** são aceitos: a primeira palavra precisa estar em `portal.comandos.liberados` no warps.yml, e comandos como op, give, ban ou gamemode são sempre recusados. O comando roda como o próprio jogador (com as permissões dele), nunca pelo console."
-      - "- Comandos com argumentos: dê um nome em `portal.comandos.destinos` (ex.: `mundo-rtp: \"rtp world\"`) e use `/portalwarp comando mundo-rtp`."
+      - "- Construa uma moldura retangular **em pé**, igual à do portal do Nether, com o miolo vazio: do tamanho de um jogador (1x2) até 21x21. A moldura tem 1 bloco de espessura (base, laterais e topo ligados); os 4 cantos são livres para blocos decorativos ou podem ficar vazios. Por padrão qualquer bloco sólido serve na moldura; o `warps.yml` pode limitar (ex.: só obsidiana)."
+      - "- Use `/portal criar warp loja` para ganhar o item **Criador de Portal** e clique com o botão direito em qualquer bloco da moldura."
+      - "- **Portal para comando de teleporte:** `/portal criar comando rtp` cria um portal que executa `/rtp` (ex.: o teleporte aleatório de outro plugin) para quem entrar. Só comandos de **teleporte** são aceitos: a primeira palavra precisa estar em `portal.comandos.liberados` no warps.yml, e comandos como op, give, ban ou gamemode são sempre recusados. O comando roda como o próprio jogador (com as permissões dele), nunca pelo console."
+      - "- Comandos com argumentos: dê um nome em `portal.comandos.destinos` (ex.: `mundo-rtp: \"rtp world\"`) e use `/portal criar comando mundo-rtp`."
       - "- O miolo vira a textura roxa do Nether (ou água parada) e quem passar por ele vai para a warp. Ele nunca leva ao Nether, não faz nascer piglins e a água não escorre."
-      - "- Para remover: quebre a moldura (com `cpessencial.warps.portal`), olhe para ele e use `/delportal`, `/delportal loja` para todos os portais da warp, ou `/delportal comando rtp` para todos os portais do comando."
+      - "- Para remover: quebre a moldura (com `cpessencial.warps.portal`), olhe para ele e use `/portal remover`, `/portal remover warp loja` para todos os portais da warp, ou `/portal remover comando rtp` para todos os portais do comando."
+      - "- `/portal lista` mostra todos os portais criados, separados em **portais de warps** e **portais de comandos**, com o local de cada um e um botão **[ir]** que leva até ele."
     comandos:
       warp:
         parametros:
@@ -306,26 +304,28 @@ modulos:
           - ["loja icone EMERALD", "Ícone de esmeralda."]
           - ["loja descricao Compre e venda|Aberta 24h", "Descrição em duas linhas."]
           - ["loja privada sim", "Só quem tem cpessencial.warps.warp.loja pode usar."]
-      portalwarp:
+      portal:
         parametros:
-          "warp|comando": ["Para onde o portal leva:", "- warp: para uma warp deste plugin", "- comando: executa um comando de teleporte (ex.: /rtp de outro plugin)", "- sem `warp`/`comando` (ex.: `/portalwarp loja`): vale como warp"]
-          destino: ["O nome da warp, ou o comando de teleporte.", "Para comando: a primeira palavra (ex.: `rtp`) ou o nome de um destino de `portal.comandos.destinos` no warps.yml. Precisa estar liberado em `portal.comandos.liberados`."]
-          "nether|agua": ["Como o miolo do portal vai ficar.", "- nether: a textura roxa do portal do Nether", "- agua: água parada (que não escorre)", "- sem informar: o `portal.tipo-padrao` do warps.yml"]
-          jogador: "Quem recebe o item Criador de Portal. Sem informar: você."
+          "criar|lista|remover|ir":
+            - "O que fazer:"
+            - "- criar: recebe o item Criador de Portal (para uma warp ou um comando de teleporte)"
+            - "- lista: mostra todos os portais, separados em portais de warps e de comandos; [ir] leva até o portal"
+            - "- remover: remove o portal que você está olhando (até 8 blocos), ou todos de uma warp ou de um comando"
+            - "- ir: vai até um portal da lista (para na frente dele)"
+          "warp|comando": ["Para onde o portal leva (criar), quais listar (lista) ou de onde remover (remover):", "- warp: portais de uma warp deste plugin", "- comando: portais que executam um comando de teleporte (ex.: /rtp de outro plugin)"]
+          "destino|portal": ["Com criar e remover: o nome da warp, ou o comando de teleporte (a primeira palavra, ex.: `rtp`, ou um destino de `portal.comandos.destinos` no warps.yml; precisa estar em `portal.comandos.liberados`).", "Com ir: o código do portal (aparece na lista)."]
+          "nether|agua": ["Só com criar: como o miolo do portal vai ficar.", "- nether: a textura roxa do portal do Nether", "- agua: água parada (que não escorre)", "- sem informar: o `portal.tipo-padrao` do warps.yml"]
+          jogador: "Só com criar: quem recebe o item Criador de Portal. Sem informar: você."
         exemplos:
-          - ["warp loja", "Recebe o item para criar um portal até a loja."]
-          - ["warp spawn agua", "Portal de água até o spawn."]
-          - ["warp arena nether Steve", "Entrega o item para o Steve."]
-          - ["comando rtp", "Portal que executa /rtp (teleporte aleatório de outro plugin)."]
-          - ["comando mundo-rtp agua", "Portal de água que executa o destino mundo-rtp do warps.yml."]
-      delportal:
-        parametros:
-          "warp|comando": "Uma warp (remove todos os portais dela) ou a palavra `comando`. Sem informar: remove o portal que você está olhando (até 8 blocos)."
-          destino: "Depois de `comando`: o comando ou destino cujos portais serão removidos (ex.: `rtp`)."
-        exemplos:
-          - ["", "Remove o portal à sua frente."]
-          - ["loja", "Remove todos os portais da loja."]
-          - ["comando rtp", "Remove todos os portais que executam /rtp."]
+          - ["criar warp loja", "Recebe o item para criar um portal até a loja."]
+          - ["criar warp spawn agua", "Portal de água até o spawn."]
+          - ["criar warp arena nether Steve", "Entrega o item para o Steve."]
+          - ["criar comando rtp", "Portal que executa /rtp (teleporte aleatório de outro plugin)."]
+          - ["lista", "Todos os portais, separados em de warps e de comandos."]
+          - ["lista comando", "Só os portais de comandos."]
+          - ["remover", "Remove o portal à sua frente."]
+          - ["remover warp loja", "Remove todos os portais da loja."]
+          - ["remover comando rtp", "Remove todos os portais que executam /rtp."]
 
   # ------------------------------------------------------------------ PUNIÇÕES
   punicoes:
@@ -405,6 +405,11 @@ modulos:
       - "- `/editaritem info` mostra tudo do item e tem um botão que copia o comando `/item ...` que recria o mesmo item, com todos os componentes."
       - "# Remover"
       - "- `/tiraritem Steve diamond 10` tira itens do inventário de alguém (sem quantidade: todos daquele item). `/editaritem apagar` apaga o item da sua mão e `/editaritem duplicar` faz cópias dele."
+      - "# Reparo"
+      - "Conserta a durabilidade de ferramentas, armas e armaduras."
+      - "- `/reparar`: só o item que está na sua mão."
+      - "- `/reparar todos`: todo o inventário, inclusive a armadura vestida (exige `cpessencial.inventario.reparar.todos`)."
+      - "Itens listados em `reparar.itens-bloqueados` (ex.: ELYTRA) nunca são reparados por comando. Cada forma tem seu cooldown."
     comandos:
       invsee:
         parametros:
@@ -503,6 +508,12 @@ modulos:
         exemplos:
           - ["Steve diamond 10", "Tira 10 diamantes do Steve."]
           - ["Steve tnt", "Tira toda a TNT do Steve."]
+      reparar:
+        parametros:
+          todos: "Escreva `todos` para reparar o inventário inteiro. Sem escrever nada: só o item da mão."
+        exemplos:
+          - ["", "Repara o item que você está segurando."]
+          - ["todos", "Repara tudo do inventário."]
 
   # ------------------------------------------------------------------ PLAYTIME
   playtime:
@@ -1078,10 +1089,18 @@ variaveis-por-modulo:
     estado: "Se o alias está ligado, desligado ou em conflito."
     detalhe: "Explicação do estado do alias."
     alias: "Texto extra quando o nome é um apelido de outro comando."
-  entrada-saida:
+  eventos:
     tipo: "Qual mensagem: entrada, saída ou primeira entrada."
     estado: "Se a mensagem está ligada ou desligada."
     texto: "O texto da mensagem."
+    assassino: "Quem matou: o apelido do jogador ou o nome do mob (no idioma de quem lê)."
+    mob: "O mob que matou (o nome dado a ele, ou o tipo no idioma de quem lê)."
+    arma: "O item na mão de quem matou; passe o mouse para ver o item completo."
+    sequencia: "Quantos abates seguidos quem matou tem (ou tinha, na sequência encerrada)."
+    voltar: "Botão que leva ao local da morte com /voltar (vazio se o jogador não puder usar)."
+    causa: "A causa da morte (na prévia do /msgeventos testar mortes)."
+    variacoes: "Quantas variações a causa tem."
+    mobs: "Os mobs que têm mensagem própria."
   entidades:
     tipo: "O que foi removido (mobs hostis, itens no chão...)."
     valor: "O tipo digitado que não existe."
@@ -1105,10 +1124,9 @@ variaveis-por-modulo:
   playtime:
     status: "Se o jogador está online ou offline."
     posicao: "Posição no ranking."
-  reparar:
-    item: "Nome do item reparado."
   inventario:
     comando: "Comando usado para abrir o inventário."
+    item: "Nome do item reparado."
   autenticacao:
     minimo: "Tamanho mínimo da senha (senha.minimo)."
     maximo: "Tamanho máximo da senha (senha.maximo)."

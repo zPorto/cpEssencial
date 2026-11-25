@@ -1,10 +1,12 @@
 # ═══════════════════════════════════════════════════════════════════
-#   Módulo: INVENTÁRIO  (/invsee, /endersee, /ec, /limpar + ferramentas de itens para admins)
+#   Módulo: INVENTÁRIO  (/invsee, /endersee, /ec, /limpar, /reparar + ferramentas de itens para admins)
 # ═══════════════════════════════════════════════════════════════════
 #
 #   /invsee e /endersee abrem o inventário real do jogador (alterações são na hora).
 #   Quem tem só cpessencial.inventario.ver apenas OLHA; com .editar pode mexer.
 #   Jogadores com cpessencial.inventario.imune só podem ser editados/limpos por outro imune.
+#
+#   /reparar conserta o item da mão; /reparar todos, o inventário inteiro (cpessencial.inventario.reparar.todos).
 #
 #   Ferramentas de itens (admins): criar, modificar e remover itens.
 #     /dar <jogador|todos> <item> [qtd]   /item <item> [qtd]   (aceitam a sintaxe com componentes do Minecraft)
@@ -17,6 +19,7 @@ comandos:
   endersee: [endersee, verender]
   enderchest: [enderchest, ec, bau]
   limpar: [limpar, clear, ci]
+  reparar: [reparar, repair, fix]
   dar: [dar, give]
   item: [item, i]
   encantar: [encantar, enchant]
@@ -30,6 +33,16 @@ configuracoes:
     pedir-confirmacao: true      # exige repetir o comando para evitar acidentes
     segundos-para-confirmar: 10
     manter-armadura: false
+
+  # /reparar
+  reparar:
+    # Itens que NÃO podem ser reparados por comando (nomes do Minecraft, ex.: ELYTRA, TRIDENT).
+    itens-bloqueados: []
+
+  # Tempo de recarga em segundos (0 = sem cooldown).
+  cooldowns:
+    reparar-mao: 0               # /reparar
+    reparar-todos: 300           # /reparar todos
 
   # Ferramentas de itens para admins (/dar, /item, /encantar, /editaritem...).
   itens:

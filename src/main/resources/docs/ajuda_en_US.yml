@@ -207,47 +207,44 @@ modulos:
           - ["", "Fills your hunger."]
           - ["Steve", "Fills Steve's hunger."]
 
-  # ------------------------------------------------------------------ REPAIR
-  reparar:
-    guia:
-      - "Restores the durability of tools, weapons and armor."
-      - "- `/repair`: only the item in your hand."
-      - "- `/repair todos`: your whole inventory, including the armor you're wearing (requires `cpessencial.reparar.todos`)."
-      - "Items listed in `itens-bloqueados` (e.g. ELYTRA) are never repaired by command. Each form has its own cooldown."
-    comandos:
-      reparar:
-        parametros:
-          todos: "Type `todos` to repair the whole inventory. Without typing anything: only the item in your hand."
-        exemplos:
-          - ["", "Repairs the item you're holding."]
-          - ["todos", "Repairs everything in your inventory."]
 
-  # ------------------------------------------------------------------ JOIN AND QUIT
-  entrada-saida:
+  # ------------------------------------------------------------------ EVENT MESSAGES
+  eventos:
     guia:
-      - "Customizes the messages everyone sees when someone **joins** or **leaves** the server, plus a special message on their **first join**."
+      - "Customizes the server **event** messages everyone sees: when someone **joins**, **leaves** or **dies**, plus a special message on their **first join**. Everything is set up with the `/msgeventos` command or in `eventos.yml`."
       - "It also sends, only to the player who joined, a **welcome** message, a **title** on the screen and a **sound**."
       - "# Special formats (by permission)"
-      - "In `grupos` in `entrada-saida.yml`, each group has a permission (it can be any name, e.g. `entradasaida.vip`) and its own text. The player uses the first group in the list whose permission they have. With `ignorar-ops-nos-grupos: true`, OPs use the general format."
+      - "In `grupos` in `eventos.yml`, each group has a permission (it can be any name, e.g. `eventos.vip`) and its own text. The player uses the first group in the list whose permission they have. With `ignorar-ops-nos-grupos: true`, OPs use the general format."
       - "# Joining silently"
-      - "Players with `cpessencial.entrada-saida.silencioso` join and leave with no announcement at all (it isn't in any package: grant it on purpose)."
+      - "Players with `cpessencial.eventos.silencioso` join, leave and die with no announcement at all (it isn't in any package: grant it on purpose)."
       - "Variables in the texts: `{jogador}`, `{online}`, `{max}` and `{numero}` (how many different players have ever joined)."
+      - "# Death messages"
+      - "They replace Minecraft's death message. Each **cause** has its own (killed by a player, by a mob, fall, lava, drowning, explosion, void, starvation, lightning, freezing...), and each one accepts **several variations**: one is picked at random on each death."
+      - "- Mobs can have their own message in `mortes.mensagens.mobs.<mob>` (e.g. `creeper`, `warden`). The others use the `mob` message."
+      - "- `{arma}` shows the item in the killer's hand, with the full item on hover; `{mob}` shows up in each player's language."
+      - "- `quem-ve` picks who gets it: everyone, the same world, players nearby (radius), only those involved, or nobody."
+      - "- The same message shows on the death screen, and whoever died privately gets where it happened with a `/voltar` button (if they can use it)."
+      - "- **Kill streaks** (PvP): announces when someone reaches 3, 5, 10... kills in a row and when someone ends another player's streak."
+      - "- See all messages at once with `/msgeventos testar mortes`. The texts live in `idiomas/<idioma>.yml > opcoes.eventos.mortes`."
+      - "Death variables: `{jogador}` (who died), `{assassino}`, `{mob}`, `{arma}`, `{mundo}`, `{x}`, `{y}`, `{z}` and `{sequencia}`."
     comandos:
-      entradasaida:
+      eventos:
         parametros:
           "ver|definir|testar|ligar|desligar":
             - "What to do:"
             - "- ver: shows the three current messages and whether they are on"
             - "- definir: changes the text of a message (give the type and the text)"
-            - "- testar: sends you a preview of the messages and the welcome"
+            - "- testar: sends you a preview of the messages and the welcome (`testar mortes`: every death message)"
             - "- ligar / desligar: turns one of the messages on or off (give the type)"
-          "entrada|saida|primeira-entrada": ["Which message (used with definir, ligar and desligar).", "- entrada: when someone joins", "- saida: when someone leaves", "- primeira-entrada: the first time a player joins the server"]
+          "entrada|saida|primeira-entrada|mortes": ["Which message (used with definir, ligar and desligar).", "- mortes: the death messages (only with ligar, desligar and testar)", "- entrada: when someone joins", "- saida: when someone leaves", "- primeira-entrada: the first time a player joins the server"]
           texto: "The new text (only with definir). It can have spaces, colors (`<green>`, `&a`…) and the variables `{jogador}`, `{online}`, `{max}`, `{numero}`."
         exemplos:
           - ["ver", "Shows the current messages."]
           - ["definir entrada <green>+ {jogador} arrived!", "Changes the join message."]
           - ["desligar saida", "Stops announcing when someone leaves."]
           - ["testar", "Shows you how it looks."]
+          - ["testar mortes", "Shows one variation of each death message."]
+          - ["desligar mortes", "Goes back to Minecraft's death messages."]
 
   # ------------------------------------------------------------------ WARPS
   warps:
@@ -258,12 +255,13 @@ modulos:
       - "- Customize it with `/editwarp`: a fancy colored name, menu icon, description, change the location, make it private or rename it."
       - "- A **private** warp can only be used by players with `cpessencial.warps.warp.<nome>` (or `cpessencial.warps.warp.*`)."
       - "# Portals"
-      - "- Build an **upright** rectangular frame, just like a Nether portal, with an empty inside (from 2x3 up to 21x21). By default any solid block works; `warps.yml` can restrict it (e.g. obsidian only)."
-      - "- Use `/portalwarp warp loja` to get the **Portal Creator** item and right-click any block of the frame."
-      - "- **Portal to a teleport command:** `/portalwarp comando rtp` creates a portal that runs `/rtp` (e.g. another plugin's random teleport) for whoever walks in. Only **teleport** commands are accepted: the first word must be in `portal.comandos.liberados` in warps.yml, and commands like op, give, ban or gamemode are always refused. The command runs as the player themselves (with their permissions), never from the console."
-      - "- Commands with arguments: give them a name in `portal.comandos.destinos` (e.g. `world-rtp: \"rtp world\"`) and use `/portalwarp comando world-rtp`."
+      - "- Build an **upright** rectangular frame, just like a Nether portal, with an empty inside: from the size of one player (1x2) up to 21x21. The frame is 1 block thick (bottom, sides and top connected); the 4 corners are free for decorative blocks or can stay empty. By default any solid block works in the frame; `warps.yml` can restrict it (e.g. obsidian only)."
+      - "- Use `/portal criar warp loja` to get the **Portal Creator** item and right-click any block of the frame."
+      - "- **Portal to a teleport command:** `/portal criar comando rtp` creates a portal that runs `/rtp` (e.g. another plugin's random teleport) for whoever walks in. Only **teleport** commands are accepted: the first word must be in `portal.comandos.liberados` in warps.yml, and commands like op, give, ban or gamemode are always refused. The command runs as the player themselves (with their permissions), never from the console."
+      - "- Commands with arguments: give them a name in `portal.comandos.destinos` (e.g. `world-rtp: \"rtp world\"`) and use `/portal criar comando world-rtp`."
       - "- The inside turns into the purple Nether texture (or still water) and anyone who walks through it goes to the warp. It never leads to the Nether, doesn't spawn piglins, and the water doesn't flow."
-      - "- To remove it: break the frame (with `cpessencial.warps.portal`), look at it and use `/delportal`, `/delportal loja` for all of the warp's portals, or `/delportal comando rtp` for all of the command's portals."
+      - "- To remove it: break the frame (with `cpessencial.warps.portal`), look at it and use `/portal remover`, `/portal remover warp loja` for all of the warp's portals, or `/portal remover comando rtp` for all of the command's portals."
+      - "- `/portal lista` shows every created portal, split into **warp portals** and **command portals**, with where each one is and a **[go]** button that takes you there."
     comandos:
       warp:
         parametros:
@@ -306,26 +304,28 @@ modulos:
           - ["loja icone EMERALD", "Emerald icon."]
           - ["loja descricao Buy and sell|Open 24h", "Two-line description."]
           - ["loja privada sim", "Only players with cpessencial.warps.warp.loja can use it."]
-      portalwarp:
+      portal:
         parametros:
-          "warp|comando": ["Where the portal leads:", "- warp: to a warp of this plugin", "- comando: runs a teleport command (e.g. /rtp from another plugin)", "- without `warp`/`comando` (e.g. `/portalwarp loja`): counts as a warp"]
-          destino: ["The warp name, or the teleport command.", "For a command: its first word (e.g. `rtp`) or the name of a destination in `portal.comandos.destinos` in warps.yml. It must be allowed in `portal.comandos.liberados`."]
-          "nether|agua": ["What the inside of the portal will look like.", "- nether: the purple Nether portal texture", "- agua: still water (that doesn't flow)", "- if omitted: `portal.tipo-padrao` from warps.yml"]
-          jogador: "Who receives the Portal Creator item. If omitted: you."
+          "criar|lista|remover|ir":
+            - "What to do:"
+            - "- criar: gets the Portal Creator item (for a warp or a teleport command)"
+            - "- lista: shows every portal, split into warp portals and command portals; [go] takes you to the portal"
+            - "- remover: removes the portal you're looking at (up to 8 blocks away), or all of a warp or of a command"
+            - "- ir: goes to a portal from the list (stops in front of it)"
+          "warp|comando": ["Where the portal leads (criar), which ones to list (lista) or where to remove from (remover):", "- warp: portals of a warp of this plugin", "- comando: portals that run a teleport command (e.g. /rtp from another plugin)"]
+          "destino|portal": ["With criar and remover: the warp name, or the teleport command (its first word, e.g. `rtp`, or a destination in `portal.comandos.destinos` in warps.yml; it must be in `portal.comandos.liberados`).", "With ir: the portal code (shown in the list)."]
+          "nether|agua": ["Only with criar: what the inside of the portal will look like.", "- nether: the purple Nether portal texture", "- agua: still water (that doesn't flow)", "- if omitted: `portal.tipo-padrao` from warps.yml"]
+          jogador: "Only with criar: who receives the Portal Creator item. If omitted: you."
         exemplos:
-          - ["warp loja", "Gives you the item to create a portal to loja."]
-          - ["warp spawn agua", "Water portal to spawn."]
-          - ["warp arena nether Steve", "Gives the item to Steve."]
-          - ["comando rtp", "Portal that runs /rtp (another plugin's random teleport)."]
-          - ["comando world-rtp agua", "Water portal that runs the world-rtp destination from warps.yml."]
-      delportal:
-        parametros:
-          "warp|comando": "A warp (removes all its portals) or the word `comando`. If omitted: removes the portal you're looking at (up to 8 blocks away)."
-          destino: "After `comando`: the command or destination whose portals will be removed (e.g. `rtp`)."
-        exemplos:
-          - ["", "Removes the portal in front of you."]
-          - ["loja", "Removes all of loja's portals."]
-          - ["comando rtp", "Removes all portals that run /rtp."]
+          - ["criar warp loja", "Gives you the item to create a portal to loja."]
+          - ["criar warp spawn agua", "Water portal to spawn."]
+          - ["criar warp arena nether Steve", "Gives the item to Steve."]
+          - ["criar comando rtp", "Portal that runs /rtp (another plugin's random teleport)."]
+          - ["lista", "Every portal, split into warp and command portals."]
+          - ["lista comando", "Only the command portals."]
+          - ["remover", "Removes the portal in front of you."]
+          - ["remover warp loja", "Removes all of loja's portals."]
+          - ["remover comando rtp", "Removes all portals that run /rtp."]
 
   # ------------------------------------------------------------------ PUNISHMENTS
   punicoes:
@@ -405,6 +405,11 @@ modulos:
       - "- `/itemedit info` shows everything about the item and has a button that copies the `/item ...` command that recreates the same item, with all its components."
       - "# Removing"
       - "- `/tiraritem Steve diamond 10` takes items out of someone's inventory (no amount: all of that item). `/itemedit apagar` deletes the item in your hand and `/itemedit duplicar` makes copies of it."
+      - "# Repair"
+      - "Restores the durability of tools, weapons and armor."
+      - "- `/repair`: only the item in your hand."
+      - "- `/repair todos`: your whole inventory, including the armor you're wearing (requires `cpessencial.inventario.reparar.todos`)."
+      - "Items listed in `reparar.itens-bloqueados` (e.g. ELYTRA) are never repaired by command. Each form has its own cooldown."
     comandos:
       invsee:
         parametros:
@@ -503,6 +508,12 @@ modulos:
         exemplos:
           - ["Steve diamond 10", "Takes 10 diamonds from Steve."]
           - ["Steve tnt", "Takes all of Steve's TNT."]
+      reparar:
+        parametros:
+          todos: "Type `todos` to repair the whole inventory. Without typing anything: only the item in your hand."
+        exemplos:
+          - ["", "Repairs the item you're holding."]
+          - ["todos", "Repairs everything in your inventory."]
 
   # ------------------------------------------------------------------ PLAYTIME
   playtime:
@@ -1078,10 +1089,18 @@ variaveis-por-modulo:
     estado: "Whether the alias is on, off or in conflict."
     detalhe: "Explanation of the alias's state."
     alias: "Extra text when the name is an alias of another command."
-  entrada-saida:
+  eventos:
     tipo: "Which message: join, quit or first join."
     estado: "Whether the message is on or off."
     texto: "The message text."
+    assassino: "Who killed: the player's nickname or the mob's name (in the reader's language)."
+    mob: "The mob that killed (its given name, or the type in the reader's language)."
+    arma: "The item in the killer's hand; hover to see the full item."
+    sequencia: "How many kills in a row the killer has (or had, for an ended streak)."
+    voltar: "Button that takes you back to where you died with /voltar (empty if the player can't use it)."
+    causa: "The cause of death (in the /msgeventos testar mortes preview)."
+    variacoes: "How many variations the cause has."
+    mobs: "The mobs that have their own message."
   entidades:
     tipo: "What was removed (hostile mobs, items on the ground...)."
     valor: "The typed type that doesn't exist."
@@ -1105,10 +1124,9 @@ variaveis-por-modulo:
   playtime:
     status: "Whether the player is online or offline."
     posicao: "Position in the ranking."
-  reparar:
-    item: "Name of the repaired item."
   inventario:
     comando: "Command used to open the inventory."
+    item: "Name of the repaired item."
   autenticacao:
     minimo: "Minimum password length (senha.minimo)."
     maximo: "Maximum password length (senha.maximo)."

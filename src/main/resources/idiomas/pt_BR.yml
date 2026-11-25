@@ -90,15 +90,6 @@ cura:
   alimentado-por: "{prefixo}<sucesso>Você foi alimentado por <destaque>{jogador}</destaque>! 🍖"
 
 # ────────────────────────────────────────────────────────────────────
-#   REPARAR
-# ────────────────────────────────────────────────────────────────────
-reparar:
-  # /reparar: quando o item da mão é reparado.
-  reparado: "{prefixo}<sucesso>Seu item <destaque>{item}</destaque> foi reparado! 🔧"
-  # /reparar todos: quando os itens do inventário são reparados.
-  reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(ns) reparado(s)! 🔧"
-
-# ────────────────────────────────────────────────────────────────────
 #   WARPS
 # ────────────────────────────────────────────────────────────────────
 warps:
@@ -159,6 +150,10 @@ inventario:
   # /dar Steve diamond 5: aparece para o Steve (quem RECEBEU), dizendo o item e quem deu.
   # (só se inventario.yml > itens.avisar-quem-recebe for true)
   item-recebido: "{prefixo}<sucesso>Você recebeu <destaque>{quantidade}x {item}</destaque> de <destaque>{autor}</destaque>."
+  # /reparar: quando o item da mão é reparado.
+  reparado: "{prefixo}<sucesso>Seu item <destaque>{item}</destaque> foi reparado! 🔧"
+  # /reparar todos: quando os itens do inventário são reparados.
+  reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(ns) reparado(s)! 🔧"
 
 # ────────────────────────────────────────────────────────────────────
 #   PLAYTIME
@@ -312,8 +307,7 @@ modulos:
   teleporte: "Teleporte"
   tempo: "Tempo e Clima"
   cura: "Cura e Fome"
-  reparar: "Reparar"
-  entrada-saida: "Entrada e Saída"
+  eventos: "Mensagens de Eventos"
   warps: "Warps"
   punicoes: "Punições"
   cadeia: "Cadeia"
@@ -340,7 +334,7 @@ categorias:
     descricao: "Ferramentas da equipe para punir, prender e manter a ordem."
   servidor:
     nome: "Servidor"
-    descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada/saída, atalhos e o próprio plugin."
+    descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos e o próprio plugin."
 
 # ════════════════════════════════════════════════════════════════════
 #   VISÃO NATIVA (menu do /cpessencial comandos e linhas fixas do /cpessencial)
@@ -516,28 +510,16 @@ comandos:
     ajuda:
       descricao: Lista os comandos do módulo Cura e Fome
       uso: '[?]'
-  reparar:
-    reparar:
-      descricao: Repara o item da mão (ou todos)
-      uso: '[todos]'
-      partes:
-      - uso: ''
-        descricao: Repara o item da sua mão
-      - uso: todos
-        descricao: Repara todos os itens do inventário
-    ajuda:
-      descricao: Lista os comandos do módulo Reparar
-      uso: '[?]'
-  entrada-saida:
-    entradasaida:
-      descricao: Configura as mensagens de entrada e saída
-      uso: <ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada] [texto]
+  eventos:
+    eventos:
+      descricao: Configura as mensagens de entrada, saída e morte
+      uso: <ver|definir|testar|ligar|desligar> [entrada|saida|primeira-entrada|mortes] [texto]
       usos:
         definir <entrada|saida|primeira-entrada> <texto>: definir <entrada|saida|primeira-entrada> <texto>
-        ligar <entrada|saida|primeira-entrada>: ligar <entrada|saida|primeira-entrada>
-        desligar <entrada|saida|primeira-entrada>: desligar <entrada|saida|primeira-entrada>
+        ligar <entrada|saida|primeira-entrada|mortes>: ligar <entrada|saida|primeira-entrada|mortes>
+        desligar <entrada|saida|primeira-entrada|mortes>: desligar <entrada|saida|primeira-entrada|mortes>
     ajuda:
-      descricao: Lista os comandos do módulo Entrada e Saída
+      descricao: Lista os comandos do módulo Mensagens de Eventos
       uso: '[?]'
   warps:
     warp:
@@ -565,17 +547,25 @@ comandos:
         <warp> descricao <texto|limpar>: <warp> descricao <texto|limpar>
         <warp> privada <sim|nao>: <warp> privada <sim|nao>
         <warp> renomear <novo-nome>: <warp> renomear <novo-nome>
-    portalwarp:
-      descricao: Recebe o item que transforma uma moldura em portal para uma warp ou um comando de teleporte
-      uso: <warp|comando> <destino> [nether|agua] [jogador]
+    portal:
+      descricao: Cria, lista e remove portais (para warps e para comandos de teleporte)
+      uso: <criar|lista|remover|ir> [warp|comando] [destino|portal] [nether|agua] [jogador]
+      partes:
+      - uso: criar <warp|comando> <destino> [nether|agua] [jogador]
+        descricao: Recebe o item que transforma uma moldura em portal
+      - uso: lista [warp|comando] [página]
+        descricao: Lista os portais criados, separados em portais de warps e de comandos
+      - uso: remover [warp|comando] [destino]
+        descricao: Remove o portal que você está olhando, ou todos de uma warp ou de um comando
+      - uso: ir <portal>
+        descricao: Vai até um portal da lista
       usos:
-        comando <comando> [nether|agua] [jogador]: comando <comando> [nether|agua] [jogador]
-        warp <warp> [nether|agua] [jogador]: warp <warp> [nether|agua] [jogador]
-    delportal:
-      descricao: Remove o portal que você está olhando (ou todos de uma warp ou de um comando)
-      uso: '[warp|comando] [destino]'
-      usos:
-        comando <destino>: comando <destino>
+        criar <warp|comando> <destino> [nether|agua] [jogador]: criar <warp|comando> <destino> [nether|agua] [jogador]
+        lista [warp|comando] [página]: lista [warp|comando] [página]
+        remover [warp|comando] [destino]: remover [warp|comando] [destino]
+        remover warp <warp>: remover warp <warp>
+        remover comando <destino>: remover comando <destino>
+        ir <portal>: ir <portal>
     ajuda:
       descricao: Lista os comandos do módulo Warps
       uso: '[?]'
@@ -693,6 +683,14 @@ comandos:
     tiraritem:
       descricao: Tira itens do inventário de um jogador
       uso: <jogador> <item> [quantidade]
+    reparar:
+      descricao: Repara o item da mão (ou todos)
+      uso: '[todos]'
+      partes:
+      - uso: ''
+        descricao: Repara o item da sua mão
+      - uso: todos
+        descricao: Repara todos os itens do inventário
   playtime:
     playtime:
       descricao: Mostra o tempo de jogo
@@ -917,7 +915,7 @@ comandos:
 #   (em configuracoes:, com o mesmo caminho), vale o dele.
 # ════════════════════════════════════════════════════════════════════
 opcoes:
-  entrada-saida:
+  eventos:
     entrada:
       # Mensagem para todos quando alguém entra. Variáveis: {jogador} {online} {max}
       mensagem: "<suave>[<sucesso>+</sucesso>]</suave> <normal>{jogador}"
@@ -939,6 +937,86 @@ opcoes:
       # Título na tela de quem entrou
       titulo: "<primaria><bold>Bem-vindo!"
       subtitulo: "<normal>{jogador}"
+    mortes:
+      mensagens:
+        # Mensagens de morte por causa. Cada causa é uma lista: uma linha é sorteada a cada morte.
+        # Variáveis: {jogador} {assassino} {mob} {arma} {mundo} {x} {y} {z} {sequencia}. "" = não anunciar essa causa.
+        # Morto por outro jogador segurando um item ({arma} mostra o item ao passar o mouse)
+        jogador:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi derrotado por</normal> <erro>{assassino}</erro> <normal>usando</normal> {arma}"
+          - "<suave>☠</suave> <erro>{assassino}</erro> <normal>acabou com</normal> <destaque>{jogador}</destaque> <normal>com</normal> {arma}"
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>não resistiu a</normal> <erro>{assassino}</erro> <suave>({arma}<suave>)</suave>"
+        # Morto por outro jogador de mão vazia
+        jogador-sem-arma:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>levou uma surra de</normal> <erro>{assassino}</erro> <normal>na mão</normal>"
+          - "<suave>☠</suave> <erro>{assassino}</erro> <normal>derrubou</normal> <destaque>{jogador}</destaque> <normal>só no soco</normal>"
+        # Morto por um mob (quando o mob não tem mensagem própria em "mobs")
+        mob:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi morto por</normal> <erro>{mob}</erro>"
+          - "<suave>☠</suave> <erro>{mob}</erro> <normal>pegou</normal> <destaque>{jogador}</destaque> <normal>de jeito</normal>"
+        # Mensagens próprias de alguns mobs (nome do mob no Minecraft: zombie, skeleton, creeper, warden...)
+        mobs:
+          creeper:
+            - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>ganhou um abraço explosivo de um</normal> <sucesso>creeper</sucesso> <normal>💥</normal>"
+          skeleton:
+            - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>virou alvo de treino de um</normal> <erro>{mob}</erro> <normal>🏹</normal>"
+          warden:
+            - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>fez barulho demais perto do</normal> <erro>{mob}</erro>"
+          ender_dragon:
+            - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>enfrentou o</normal> <erro>{mob}</erro> <normal>e perdeu</normal>"
+        queda:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>esqueceu que não sabe voar</normal>"
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>caiu de um lugar alto demais</normal>"
+        esmagado:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi esmagado por algo que caiu do céu</normal>"
+        lava:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>tentou nadar na lava</normal> <erro>🔥</erro>"
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>virou churrasco na lava</normal>"
+        fogo:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>pegou fogo e não apagou a tempo</normal>"
+        magma:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>descobriu que o chão era quente demais</normal>"
+        afogamento:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>esqueceu de subir para respirar</normal>"
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>se afogou</normal>"
+        explosao:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi pelos ares</normal> <erro>💥</erro>"
+        void:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>caiu no vazio</normal>"
+        borda:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>passou da borda do mundo</normal>"
+        fome:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>morreu de fome</normal>"
+        sufocamento:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>ficou sem ar entre os blocos</normal>"
+        raio:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi atingido por um raio</normal> <secundaria>⚡</secundaria>"
+        magia:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>foi morto por magia</normal>"
+        wither:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>definhou até o fim</normal>"
+        espinhos:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>se espetou até morrer</normal>"
+        congelamento:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>congelou</normal> <info>❄</info>"
+        elytra:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>voou direto numa parede</normal>"
+        # /kill
+        comando:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>saiu do jogo de um jeito misterioso</normal>"
+        # Qualquer outra causa (e quando uma causa ficar sem mensagem)
+        generica:
+          - "<suave>☠</suave> <destaque>{jogador}</destaque> <normal>morreu</normal>"
+        # Sequência de abates em PvP ({sequencia} = quantos abates seguidos)
+        sequencia:
+          - "<primaria>🔥</primaria> <erro>{assassino}</erro> <normal>está numa sequência de</normal> <destaque>{sequencia}</destaque> <normal>abates!</normal>"
+        # Quando alguém derruba um jogador que estava numa sequência
+        sequencia-encerrada:
+          - "<primaria>⚔</primaria> <erro>{assassino}</erro> <normal>encerrou a sequência de</normal> <destaque>{sequencia}</destaque> <normal>abates de</normal> <destaque>{jogador}</destaque><normal>!</normal>"
+        # Só para quem morreu: onde foi. {voltar} = botão de /voltar (só aparece se a pessoa puder usar)
+        local: "<suave>☠ Você morreu em</suave> <destaque>{x} {y} {z}</destaque> <suave>({mundo})</suave> {voltar}"
+        # O botão {voltar} da mensagem acima. {comando} = o comando /voltar com o nome configurado
+        botao-voltar: "<click:run_command:'{comando}'><hover:show_text:'<normal>Clique para voltar ao local da morte'><secundaria>[voltar]</secundaria></hover></click>"
 
   warps:
     menu:
@@ -958,7 +1036,7 @@ opcoes:
         proxima: "<secundaria>Próxima página »"
     portal:
       item:
-        # O item "Criador de Portal" (/portalwarp). Variáveis: {warp} {nome} {tipo}
+        # O item "Criador de Portal" (/portal criar). Variáveis: {warp} {nome} {tipo}
         nome: "<light_purple><bold>Criador de Portal"
         lore:
           - "<normal>Destino: {warp}"
@@ -1224,19 +1302,19 @@ interface:
     curou-outro: "{prefixo}<sucesso>Você curou <destaque>{jogador}</destaque>."
     cura-alvo-morto: "{prefixo}<erro><destaque>{jogador}</destaque> está morto e não pode ser curado."
     alimentou-outro: "{prefixo}<sucesso>Você alimentou <destaque>{jogador}</destaque>."
-  reparar:
-    reparar-mao-vazia: "{prefixo}<erro>Segure um item na mão."
-    reparar-nao-precisa: "{prefixo}<erro>Este item não precisa (ou não pode) ser reparado."
-    reparar-nada: "{prefixo}<erro>Nenhum item do seu inventário precisa de reparo."
-    reparar-bloqueado: "{prefixo}<erro>O item <destaque>{item}</destaque> não pode ser reparado por comando."
-  entrada-saida:
+  eventos:
     es-ver-linha: " <secundaria>{tipo}</secundaria> {estado} <suave>»</suave> <normal>{texto}"
     es-ligado: "<sucesso>(ligado)</sucesso>"
     es-desligado: "<erro>(desligado)</erro>"
-    es-definido: "{prefixo}<sucesso>Mensagem de <destaque>{tipo}</destaque> atualizada. Use <destaque>/entradasaida testar</destaque> para ver."
+    es-definido: "{prefixo}<sucesso>Mensagem de <destaque>{tipo}</destaque> atualizada. Use <destaque>/msgeventos testar</destaque> para ver."
     es-ligou: "{prefixo}<sucesso>Mensagem de <destaque>{tipo}</destaque> ligada."
     es-desligou: "{prefixo}<erro>Mensagem de <destaque>{tipo}</destaque> desligada."
-    es-tipo-invalido: "{prefixo}<erro>Tipo inválido: <destaque>{tipo}</destaque>. Use entrada, saida ou primeira-entrada."
+    es-tipo-invalido: "{prefixo}<erro>Tipo inválido: <destaque>{tipo}</destaque>. Use entrada, saida, primeira-entrada ou mortes."
+    es-morte-sem-arma: "<suave>as próprias mãos</suave>"
+    es-mortes-resumo: "<normal>mensagens por causa de morte <suave>(veja todas com /msgeventos testar mortes)"
+    es-mortes-previa: "{prefixo}<primaria>Prévia das mensagens de morte <suave>(uma variação de cada causa, com você no lugar de quem morreu e de quem matou)"
+    es-mortes-previa-linha: "<suave>{causa} ({variacoes}) » </suave>"
+    es-mortes-previa-mobs: "<suave>Mobs com mensagem própria: <normal>{mobs}"
   warps:
     warp-enviou: "{prefixo}<normal><secundaria>{jogador}</secundaria> foi enviado para {warp}<normal>."
     warp-nao-existe: "{prefixo}<erro>A warp <destaque>{warp}</destaque> não existe."
@@ -1280,6 +1358,15 @@ interface:
     portal-comando-nao-existe: "{prefixo}<erro>O comando <destaque>/{comando}</destaque> não existe neste servidor. <normal>Confira o nome (o plugin dele está instalado?)."
     portal-comando-desativado: "{prefixo}<erro>Este portal está desativado no momento."
     portal-nenhum-do-comando: "{prefixo}<erro>Não há portais para {comando}<erro>."
+    portal-lista-cabecalho: "{prefixo}<primaria>Portais <suave>({quantidade}: {warps} de warps, {comandos} de comandos)"
+    portal-lista-secao-warps: "<secundaria>◆ Portais de warps <suave>({quantidade})"
+    portal-lista-secao-comandos: "<secundaria>◆ Portais de comandos <suave>({quantidade})"
+    portal-lista-secao-vazia: "  <suave>nenhum"
+    portal-lista-linha: "  <suave>▪</suave> {destino} <suave>· {tipo} · {largura}x{altura} · {mundo} {x} {y} {z}</suave> {ir}"
+    portal-lista-ir: "<click:run_command:'{comando}'><hover:show_text:'<normal>Clique para ir até este portal'><info>[ir]</info></hover></click>"
+    portal-lista-vazia: "{prefixo}<normal>Nenhum portal criado ainda. Use <destaque>/portal criar</destaque>."
+    portal-nao-encontrado: "{prefixo}<erro>Portal <destaque>{id}</destaque> não encontrado. Veja os portais com <destaque>/portal lista</destaque>."
+    portal-teleportado: "{prefixo}<normal>Você está na frente do portal de {destino}<normal>."
   punicoes:
     unban-nao-banido: "{prefixo}<erro><destaque>{jogador}</destaque> não está banido."
     unbanip-nao-banido: "{prefixo}<erro>O IP <destaque>{ip}</destaque> não está banido."
@@ -1467,6 +1554,10 @@ interface:
     info-encantabilidade: "encantabilidade"
     info-cor: "cor"
     info-cabeca: "cabeça de"
+    reparar-mao-vazia: "{prefixo}<erro>Segure um item na mão."
+    reparar-nao-precisa: "{prefixo}<erro>Este item não precisa (ou não pode) ser reparado."
+    reparar-nada: "{prefixo}<erro>Nenhum item do seu inventário precisa de reparo."
+    reparar-bloqueado: "{prefixo}<erro>O item <destaque>{item}</destaque> não pode ser reparado por comando."
   playtime:
     status-online: "<sucesso>●</sucesso>"
     status-offline: "<suave>●</suave>"

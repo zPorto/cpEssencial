@@ -5,10 +5,12 @@
 **Comandos essenciais em português para servidores Minecraft, feitos para o Paper 26.3.**
 
 Uma alternativa brasileira e modular ao EssentialsX: teleporte, TPA e casas, spawn, tempo e clima, cura,
-reparar, mensagens de entrada e saída, warps com menu e portais, punições, cadeia, inventários, tempo de
+reparar, mensagens de entrada, saída e morte, warps com menu e portais, punições, cadeia, inventários, tempo de
 jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens para admins e login para servidores offline-mode. Cada módulo tem o próprio arquivo de configuração, com comandos, opções e
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
+
+**Versão atual: 1.0-SNAPSHOT-b4 · 17 módulos · 83 comandos · 101 permissões · 2 idiomas (pt_BR e en_US)**
 
 > **Compatibilidade:** feito e compilado para **Paper 26.3** (build #257), com **Java 25**.
 > Não funciona em Spigot nem em Bukkit, e não foi feito para versões mais antigas do Paper.
@@ -72,8 +74,7 @@ plugins/cpEssencial/
 │  ├─ teleporte.yml      cada arquivo tem 2 partes:
 │  ├─ tempo.yml            comandos:      nomes/apelidos (lista vazia = comando desligado)
 │  ├─ cura.yml             configuracoes: opções do módulo
-│  ├─ reparar.yml
-│  ├─ entrada-saida.yml
+│  ├─ eventos.yml
 │  ├─ warps.yml
 │  ├─ punicoes.yml
 │  ├─ inventario.yml
@@ -161,14 +162,13 @@ Textos aceitam as cores da identidade, MiniMessage (`<green>`, `<gradient:red:go
 | Teleporte | `/tp <jogador> [alvo]`, `/tphere` (puxar, s), `/tpall`, `/tppos x y z [mundo]` (aceita `~`), `/tpa`, `/tpahere` (tpaqui), `/tpaceitar` (tpaccept), `/tpnegar` (tpdeny), `/tpacancelar`, `/tptoggle`, `/voltar` (back); casas: `/casa [nome\|cama]` (home), `/casas` (homes, abre o menu), `/sethome [nome]`, `/delhome <nome>` — limite de casas por permissão |
 | Tempo | `/dia`, `/noite`, `/tempo <período\|HH:MM\|ticks\|congelar\|descongelar> [mundo\|todos]`, `/sol`, `/chuva`, `/tempestade` `[duração] [mundo\|todos]`, `/clima <tipo> [duração] [mundo]` |
 | Cura | `/curar [jogador]` (heal), `/alimentar [jogador]` (comer, feed) |
-| Reparar | `/reparar` (mão), `/reparar todos` |
-| Entrada/Saída | `/entradasaida <ver\|definir\|testar\|ligar\|desligar>` |
-| Warps | `/warp [nome] [jogador]` (sem nome abre o menu), `/warps`, `/setwarp`, `/delwarp`, `/editwarp <warp> <nome\|icone\|descricao\|local\|privada\|renomear\|info>`, `/portalwarp <warp\|comando> <destino> [nether\|agua] [jogador]` (item que transforma uma moldura em portal para uma warp ou para um comando de teleporte liberado, ex.: `/rtp` de outro plugin), `/delportal [warp\|comando] [destino]` ||icone\|descricao\|local\|privada\|renomear\|info>`, `/portalwarp <warp> [nether\|agua] [jogador]` (item que transforma uma moldura em portal), `/delportal [warp]` |
+| Mensagens de Eventos | `/msgeventos <ver\|definir\|testar\|ligar\|desligar> [entrada\|saida\|primeira-entrada\|mortes]` — mensagens de entrada e saída por grupo, boas-vindas e título; **mensagens de morte** por causa (com variações sorteadas, mensagens por mob, a arma de quem matou ao passar o mouse, quem vê, tela de morte, local da morte com botão de `/voltar` e sequências de abates) ||definir\|testar\|ligar\|desligar>` |
+| Warps | `/warp [nome] [jogador]` (sem nome abre o menu), `/warps`, `/setwarp`, `/delwarp`, `/editwarp <warp> <nome\|icone\|descricao\|local\|privada\|renomear\|info>`; portais com `/portal`: `criar <warp\|comando> <destino> [nether\|agua] [jogador]` (item que transforma uma moldura em portal para uma warp ou para um comando de teleporte liberado, ex.: `/rtp` de outro plugin; miolo a partir de 1x2), `lista [warp\|comando]` (separados em portais de warps e de comandos, com botão [ir]), `remover [warp\|comando] [destino]` e `ir <portal>` |
 | Punições | `/kick`, `/ban`, `/tempban <jogador> <tempo>`, `/unban`, `/banip <jogador\|ip>`, `/unbanip`, `/verban` — `-s` = silencioso |
 | Cadeia | `/prender <jogador> [cela] [tempo] [motivo] [-s]` (jail), `/soltar` (unjail), `/presos [jogador]` (menu e histórico), `/celas` (menu), `/setcela`, `/delcela`, `/pena` — tempo que pode contar só online, restrições configuráveis, funciona com jogadores offline |
 | Spawn | `/spawn [jogador]`, `/setspawn [principal\|primeira-entrada\|pacote]`, `/delspawn`, `/spawns` (menu) — spawn de novatos e por pacote de permissões, ao entrar, ao renascer e resgate do void |
 | Nick | `/nick <apelido\|off> [jogador]` (apelido), `/nomereal <apelido>` (realname), `/nicks` (menu) — cores, formatação e gradiente por permissão, regras contra nomes falsos e proibidos |
-| Inventário | `/invsee`, `/endersee`, `/ec`, `/limpar [jogador]` (clear, ci); ferramentas de itens para admins: `/dar <jogador\|todos> <item> [qtd]` (give), `/item <item> [qtd]` (i) — aceitam a sintaxe com componentes do Minecraft —, `/encantar` (enchant), `/renomear` (rename), `/lore`, `/editaritem <propriedade> [valor]` (itemedit: todas as propriedades do item), `/tiraritem` |
+| Inventário | `/invsee`, `/endersee`, `/ec`, `/limpar [jogador]` (clear, ci), `/reparar [todos]` (repair, fix); ferramentas de itens para admins: `/dar <jogador\|todos> <item> [qtd]` (give), `/item <item> [qtd]` (i) — aceitam a sintaxe com componentes do Minecraft —, `/encantar` (enchant), `/renomear` (rename), `/lore`, `/editaritem <propriedade> [valor]` (itemedit: todas as propriedades do item), `/tiraritem` |
 | Playtime | `/playtime [jogador\|top]` (tempodejogo, pt) |
 | Aliases | `/aliases [lista\|criar\|remover\|forcar\|verificar\|info]` (atalhos) — atalhos para qualquer comando do servidor; já vem com `/gm` → `/gamemode` (aceita `0`-`3`, `s`, `c`, `a`, `sp`) |
 | Árvores | sem comandos — com um machado, quebre o tronco da base: a árvore inteira cai, a madeira vai para o jogador e a muda é replantada (mudas replantadas podem ser protegidas; Shift quebra normal) |
@@ -205,7 +205,7 @@ jogadores em grupos é o seu plugin de permissões. Você só entrega o pacote a
 
 Em `plugins/cpEssencial/pacotes.yml` (ou no Configurador) você escolhe o que cada pacote libera, quais outros
 pacotes ele inclui (`herda`), quem o recebe sem você dar (`padrao: todos | op | ninguem`), pode retirar permissões
-incluídas (`"-cpessencial.reparar.mao"`), renomear, apagar e criar pacotes, e dizer qual grupo do seu servidor recebe
+incluídas (`"-cpessencial.inventario.reparar"`), renomear, apagar e criar pacotes, e dizer qual grupo do seu servidor recebe
 cada um (`grupo-no-servidor`). Só são aceitas permissões do próprio cpEssencial. Depois de editar, use
 `/cpessencial recarregar`; `/cpessencial pacotes` mostra os pacotes, os avisos de erro no arquivo e o comando pronto do
 LuckPerms para cada um.
@@ -217,14 +217,14 @@ Os pacotes que vêm de padrão (cada um inclui o anterior):
 
 | Permissão | Para quem | Libera |
 |---|---|---|
-| `cpessencial.pacote.jogador` | todos (padrão) | tpa, tpahere, tpaceitar, tptoggle, voltar, casas (1), spawn, warps, playtime, /pena, /nomereal, /kit (kit inicial), /trocarsenha e /email |
-| `cpessencial.pacote.vip` | VIPs | + curar, alimentar, reparar (mão), /ec, voltar após morrer, 3 casas, /nick com cores |
-| `cpessencial.pacote.moderador` | moderadores | + tp/tphere/tppos, curar/alimentar outros, reparar todos, kick, tempban, verban, ver inventários, prender/soltar, 5 casas, sem cooldown/espera |
+| `cpessencial.pacote.jogador` | todos (padrão) | tpa, tpahere, tpaceitar, tptoggle, casas (1), spawn, warps, playtime, /pena, /nomereal, /kit (kit inicial), /trocarsenha e /email |
+| `cpessencial.pacote.vip` | VIPs | + curar, alimentar, reparar (mão), /ec, 3 casas, /nick com cores |
+| `cpessencial.pacote.moderador` | moderadores | + tp/tphere/tppos, /voltar (também após morrer), curar/alimentar outros, reparar todos, kick, tempban, verban, ver inventários, prender/soltar, 5 casas, sem cooldown/espera |
 | `cpessencial.pacote.admin` | OPs (padrão) | tudo (`cpessencial.*`) |
 
 Permissões especiais: `cpessencial.bypass.cooldown`, `cpessencial.bypass.espera`, `cpessencial.punicoes.imune`,
 `cpessencial.inventario.imune`, `cpessencial.warps.warp.<nome>` (warps privadas) e
-`cpessencial.entrada-saida.silencioso` (entra/sai sem aviso — não vem em nenhum pacote; cuidado ao dar `cpessencial.*` por
+`cpessencial.eventos.silencioso` (entra, sai e morre sem aviso — não vem em nenhum pacote; cuidado ao dar `cpessencial.*` por
 LuckPerms, que expande curingas). A lista completa está em `src/main/resources/plugin.yml`.
 
 ## Estrutura do código

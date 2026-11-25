@@ -195,10 +195,10 @@ public final class Configurador {
                         "sobrescrever", "Ligado = substitui um comando que já exista com esse nome.",
                         "trocar-primeiro-argumento", "Troca o 1º argumento digitado (ex.: 1 → creative)."));
 
-        l.add(new Colecao("modulos/entrada-saida.yml", "configuracoes.grupos", "Formatos especiais (por permissão)", "formato")
+        l.add(new Colecao("modulos/eventos.yml", "configuracoes.grupos", "Formatos especiais (por permissão)", "formato")
                 .explicacao("Mensagens de entrada/saída diferentes por grupo. O jogador usa o PRIMEIRO formato (de cima para baixo) cuja permissão ele tenha.")
                 .chave("[a-z0-9_-]{1,32}", "letras minúsculas, números, - e _", "vip")
-                .modelo(Colecao.mapa("permissao", "cpessencial.entrada-saida.grupo.{chave}",
+                .modelo(Colecao.mapa("permissao", "cpessencial.eventos.grupo.{chave}",
                         "entrada", "<dark_gray>[<green>+</green>]</dark_gray> <yellow>{jogador}</yellow> <gray>entrou!",
                         "saida", "<dark_gray>[<red>-</red>]</dark_gray> <yellow>{jogador}</yellow> <gray>saiu."))
                 .titulo("permissao")

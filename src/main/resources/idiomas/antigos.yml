@@ -2,7 +2,7 @@
 # idioma (opcoes:). Ao atualizar, quem ainda tem exatamente estes textos no disco passa a usar
 # os do idioma escolhido; textos personalizados continuam valendo. Não é um arquivo de configuração.
 opcoes:
-  entrada-saida:
+  eventos:
     entrada:
       mensagem: "<suave>[<sucesso>+</sucesso>]</suave> <normal>{jogador}"
     saida:
@@ -100,7 +100,7 @@ opcoes:
 
 # Outras versões antigas do mesmo texto
 variantes:
-  entrada-saida:
+  eventos:
     boas-vindas:
       linhas:
         - - ""

@@ -22,18 +22,19 @@ import java.util.UUID;
 
 /**
  * Ver/editar inventário e baú do fim de outros jogadores, abrir o próprio baú do fim e limpar inventário.
- * Também as ferramentas de itens para admins (/dar, /item, /encantar, /renomear, /lore, /editaritem,
- * /tiraritem), em {@link ItensComandos}.
+ * Também o /reparar ({@link ReparoComandos}) e as ferramentas de itens para admins (/dar, /item,
+ * /encantar, /renomear, /lore, /editaritem, /tiraritem), em {@link ItensComandos}.
  */
 public final class InventarioModulo extends Modulo {
 
     private final ItensComandos itens = new ItensComandos(this);
+    private final ReparoComandos reparo = new ReparoComandos(this);
 
     CpEssencial plugin() {
         return plugin;
     }
 
-    /** Para as partes do módulo (ItensComandos) registrarem os seus comandos. */
+    /** Para as partes do módulo (ReparoComandos, ItensComandos) registrarem os seus comandos. */
     br.com.cpessencial.core.Comando cmd(String id, String permissao, String uso, br.com.cpessencial.core.Comando.Executor executor, String... apelidos) {
         return comando(id, permissao, uso, executor, apelidos);
     }
@@ -79,6 +80,9 @@ public final class InventarioModulo extends Modulo {
                 .parte(null, "", "Limpa o seu inventário")
                 .parte(Permissoes.INV_LIMPAR_OUTROS, "<jogador>", "Limpa o inventário de outro jogador")
                 .sugestoes(c -> c.digitando() == 0 && c.tem(Permissoes.INV_LIMPAR_OUTROS) ? c.jogadores() : List.of());
+
+        // /reparar
+        reparo.registrarComandos();
 
         // ferramentas de itens para admins
         itens.registrarComandos();
