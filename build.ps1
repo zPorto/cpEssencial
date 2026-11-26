@@ -28,8 +28,17 @@
   Fluxo comum: $modoSnapshot = $true enquanto mexe -> ficou bom -> $false e compila o
   lançamento -> aumenta a $versao para a próxima e volta para $true.
 
-  A API do Paper é extraída automaticamente do jar na pasta "paper" (o mais recente).
-  Ao atualizar o Paper, basta trocar o jar dessa pasta e apagar a pasta .build\libs.
+  ─── VERSÕES DO PAPER ────────────────────────────────────────────────────────
+    O plugin é compilado contra a API da versão $paperBase (a mais antiga suportada) e com
+    Java $javaAlvo, para o mesmo .jar rodar de 1.21.1 até a versão mais nova.
+    A API de cada versão é extraída do jar paper-<versão>-<build>.jar da pasta "paper"
+    e fica em .build\libs\<versão>. Ao trocar um jar, apague a pasta da versão em .build\libs.
+      .\build.ps1 -Verificar     para TODAS as versões da pasta "paper" (sem gerar .jar): compila o
+                                 código contra cada uma e confere se o .jar "liga" com a API dela
+                                 (ferramentas\VerificarLigacoes.java: métodos/classes que sumiram ou
+                                 mudaram, erros que só apareceriam no jogo).
+    O código de src\moderno\java (telas de diálogo da autenticação) é compilado contra o Paper
+    $paperModerno e só é carregado nas versões que têm essas APIs.
 #>
 param(
     [string]$Servidor = "",
@@ -40,13 +49,18 @@ param(
     # Junto com o modo SNAPSHOT: recomeça a contagem desta versão (a build gerada vira b1).
     [switch]$ZerarContagem,
     # Só mostra em que build está a contagem de snapshots, sem compilar.
-    [switch]$VerContagem
+    [switch]$VerContagem,
+    # Só compila contra cada versão do Paper da pasta "paper" e mostra o resultado.
+    [switch]$Verificar
 )
 
 # ════════════════════════════════ CONFIGURAÇÃO ════════════════════════════════
 $versao       = '1.0'     # versão do plugin. Aumente ao começar a próxima (a contagem de snapshot recomeça).
 $modoSnapshot = $true     # $true = SNAPSHOT (testes, conta b1, b2...)   $false = LANÇAMENTO (versão final)
 $pastaServidor = ''       # opcional: ex. 'C:\meu-server' para copiar o .jar para plugins\ a cada build
+$paperBase    = '1.21.1'  # versão do Paper usada para compilar (a mais antiga suportada)
+$paperModerno = '1.21.8'  # versão usada para compilar src\moderno\java (telas de diálogo da autenticação)
+$javaAlvo     = 21        # versão do Java do .jar (o Paper 1.21.x roda com Java 21)
 # ══════════════════════════════════════════════════════════════════════════════
 
 if ($Snapshot -and $Release) { throw "Use -Snapshot ou -Release, não os dois." }
@@ -103,34 +117,121 @@ $javac = Find-JdkTool 'javac'
 $jar = Find-JdkTool 'jar'
 
 # ---------------------------------------------------------------- bibliotecas do Paper
-if (-not (Test-Path (Join-Path $libs 'paper-api-*.jar')) -or -not (Test-Path (Join-Path $libs 'brigadier-*.jar'))) {
-    $paper = Get-ChildItem (Join-Path $raiz 'paper\paper-*.jar') | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $paper) { throw "Nenhum jar do Paper encontrado na pasta 'paper'." }
+# Jars da pasta "paper", da versão mais antiga para a mais nova.
+function Get-JarsPaper {
+    Get-ChildItem (Join-Path $raiz 'paper\paper-*.jar') | ForEach-Object {
+        if ($_.Name -match '^paper-(.+)-(\d+)\.jar$') {
+            [pscustomobject]@{ Versao = $Matches[1]; Build = [int]$Matches[2]; Arquivo = $_ }
+        }
+    } | Sort-Object { [version]($_.Versao -replace '^(\d+\.\d+)$', '$1.0') }, Build
+}
+
+# Prepara (uma vez) as bibliotecas de uma versão e devolve a pasta delas.
+function Get-LibsPaper($jarPaper) {
+    $pasta = Join-Path $libs $jarPaper.Versao
+    $marca = Join-Path $pasta '.pronto'   # o nome do jar da API muda entre versões (paper-api / paper-mojangapi)
+    if (Test-Path $marca) { return $pasta }
     # O Paperclip (modo patchonly) prepara todas as bibliotecas sem iniciar o servidor.
     # Na primeira vez ele baixa o jar oficial da Mojang (precisa de internet).
-    Write-Host "Preparando bibliotecas a partir de $($paper.Name)..."
-    $pc = Join-Path $build 'paperclip'
-    New-Item -ItemType Directory -Force $pc, $libs | Out-Null
+    Write-Host "Preparando bibliotecas a partir de $($jarPaper.Arquivo.Name)..."
+    $pc = Join-Path $build "paperclip\$($jarPaper.Versao)"
+    New-Item -ItemType Directory -Force $pc, $pasta | Out-Null
     $java = Find-JdkTool 'java'
     Push-Location $pc
     try {
-        & $java '-Dpaperclip.patchonly=true' -jar $paper.FullName | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao preparar as bibliotecas do Paper." }
+        & $java '-Dpaperclip.patchonly=true' -jar $jarPaper.Arquivo.FullName | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Falha ao preparar as bibliotecas do Paper $($jarPaper.Versao)." }
     } finally { Pop-Location }
-    Get-ChildItem (Join-Path $pc 'libraries') -Recurse -Filter *.jar | Copy-Item -Destination $libs -Force
+    Get-ChildItem (Join-Path $pc 'libraries') -Recurse -Filter *.jar | Copy-Item -Destination $pasta -Force
+    Set-Content -Path $marca -Value $jarPaper.Arquivo.Name
+    return $pasta
+}
+
+function ConvertTo-Versao([string]$v) { [version]($v -replace '^(\d+\.\d+)$', '$1.0') }
+
+# Duas pastas de código:
+#   src\main\java     roda em todas as versões: compilado contra o Paper $paperBase
+#   src\moderno\java  usa APIs novas (telas de diálogo): compilado contra o Paper $paperModerno e
+#                     carregado por reflexão só quando o servidor tem essas APIs (ver core\Compat.java)
+New-Item -ItemType Directory -Force $build | Out-Null
+function Write-ListaFontes([string]$pasta, [string]$arquivo) {
+    $f = @(Get-ChildItem (Join-Path $raiz $pasta) -Recurse -Filter *.java -ErrorAction SilentlyContinue |
+        ForEach-Object { '"' + ($_.FullName -replace '\\', '/') + '"' })
+    [System.IO.File]::WriteAllLines($arquivo, [string[]]$f)
+    return $f.Count
+}
+$listaBase = Join-Path $build 'fontes-base.txt'
+$listaModerno = Join-Path $build 'fontes-moderno.txt'
+$qtdBase = Write-ListaFontes 'src\main\java' $listaBase
+$qtdModerno = Write-ListaFontes 'src\moderno\java' $listaModerno
+
+function Invoke-Javac([string]$classpath, [string]$destino, [string]$lista) {
+    # Os erros do javac saem no stderr; sem isto o PowerShell os trata como exceção e para no primeiro.
+    $ErrorActionPreference = 'Continue'
+    & $javac --release $javaAlvo -encoding UTF-8 -nowarn -Xlint:none -proc:none -Xmaxerrs 1000 -cp $classpath -d $destino "@$lista" 2>&1 |
+        ForEach-Object { "$_" } | Out-Host
+    return ($LASTEXITCODE -eq 0)
+}
+
+# Compila as duas pastas em $destino. $libsModerno = $null pula a pasta moderna (versões sem as APIs novas).
+function Invoke-Compilar([string]$libsBase, $libsModerno, [string]$destino) {
+    if (Test-Path $destino) { Remove-Item -Recurse -Force $destino }
+    New-Item -ItemType Directory -Force $destino | Out-Null
+    if (-not (Invoke-Javac "$libsBase\*" $destino $listaBase)) { return $false }
+    if ($null -eq $libsModerno -or $qtdModerno -eq 0) { return $true }
+    return (Invoke-Javac "$destino;$libsModerno\*" $destino $listaModerno)
+}
+
+# Classes que vêm de src\moderno\java (nomes internos), para o verificador não conferir nas versões antigas.
+function Get-ClassesModernas {
+    $raizModerno = Join-Path $raiz 'src\moderno\java'
+    Get-ChildItem $raizModerno -Recurse -Filter *.java -ErrorAction SilentlyContinue | ForEach-Object {
+        $_.FullName.Substring($raizModerno.Length + 1) -replace '\\', '/' -replace '\.java$', ''
+    }
+}
+
+$jarsPaper = @(Get-JarsPaper)
+if (-not $jarsPaper) { throw "Nenhum jar do Paper (paper-<versão>-<build>.jar) encontrado na pasta 'paper'." }
+$base = $jarsPaper | Where-Object Versao -eq $paperBase | Select-Object -Last 1
+if (-not $base) { throw "O jar do Paper $paperBase (versão base) não está na pasta 'paper'." }
+$moderno = $jarsPaper | Where-Object Versao -eq $paperModerno | Select-Object -Last 1
+if (-not $moderno -and $qtdModerno -gt 0) { throw "O jar do Paper $paperModerno (usado por src\moderno\java) não está na pasta 'paper'." }
+
+if ($Verificar) {
+    # 1) o código compila contra cada versão? (a pasta moderna só nas versões >= $paperModerno)
+    # 2) o .jar de verdade (base $paperBase + moderno $paperModerno) liga com a API de cada versão?
+    $final = Join-Path $build 'verificar\final'
+    if (-not (Invoke-Compilar (Get-LibsPaper $base) (Get-LibsPaper $moderno) $final)) { throw "Falha na compilação." }
+    $ignorar = Join-Path $build 'verificar\modernas.txt'
+    [System.IO.File]::WriteAllLines($ignorar, [string[]]@(Get-ClassesModernas))
+    $java = Find-JdkTool 'java'
+    $verificador = Join-Path $raiz 'ferramentas\VerificarLigacoes.java'
+    $resultado = foreach ($p in $jarsPaper) {
+        Write-Host "`n=== Paper $($p.Versao) ===" -ForegroundColor Cyan
+        $libsV = Get-LibsPaper $p
+        $temModerno = (ConvertTo-Versao $p.Versao) -ge (ConvertTo-Versao $paperModerno)
+        $ok = Invoke-Compilar $libsV $(if ($temModerno) { $libsV } else { $null }) (Join-Path $build "verificar\$($p.Versao)")
+        Write-Host "Ligações do .jar com a API $($p.Versao):"
+        $argsV = @("$verificador", "$libsV", "$final")
+        if (-not $temModerno) { $argsV += "$ignorar" }
+        $ErrorActionPreference = 'Continue'
+        & $java '-Dstdout.encoding=UTF-8' @argsV 2>&1 | ForEach-Object { "$_" } | Out-Host
+        $liga = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = 'Stop'
+        [pscustomobject]@{
+            Versao   = $p.Versao
+            Compila  = if ($ok) { 'sim' } else { 'NÃO' }
+            Ligacoes = if ($liga) { 'ok' } else { 'QUEBRADAS' }
+            Telas    = if ($temModerno) { 'sim' } else { 'não (só /login no chat)' }
+        }
+    }
+    $resultado | Format-Table -AutoSize | Out-Host
+    return
 }
 
 # ---------------------------------------------------------------- compilar
-if (Test-Path $classes) { Remove-Item -Recurse -Force $classes }
-New-Item -ItemType Directory -Force $classes | Out-Null
-
-$fontes = Get-ChildItem (Join-Path $raiz 'src\main\java') -Recurse -Filter *.java | ForEach-Object { '"' + ($_.FullName -replace '\\', '/') + '"' }
-$listaFontes = Join-Path $build 'fontes.txt'
-[System.IO.File]::WriteAllLines($listaFontes, $fontes)
-
-Write-Host "Compilando $($fontes.Count) arquivos..."
-& $javac --release 25 -encoding UTF-8 -nowarn -Xlint:none -proc:none -cp "$libs\*" -d $classes "@$listaFontes"
-if ($LASTEXITCODE -ne 0) { throw "Falha na compilação." }
+Write-Host "Compilando $qtdBase arquivos contra o Paper $paperBase e $qtdModerno contra o Paper $paperModerno (Java $javaAlvo)..."
+if (-not (Invoke-Compilar (Get-LibsPaper $base) (Get-LibsPaper $moderno) $classes)) { throw "Falha na compilação." }
 
 # ---------------------------------------------------------------- versão final (snapshot só conta se compilou)
 $versaoFinal = $versao
