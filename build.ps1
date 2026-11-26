@@ -108,8 +108,13 @@ if ($Snapshot) { Write-Host "Modo: SNAPSHOT (teste)" -ForegroundColor Yellow } e
 function Find-JdkTool([string]$nome) {
     $candidatos = @()
     if ($env:JAVA_HOME) { $candidatos += (Join-Path $env:JAVA_HOME "bin\$nome.exe") }
-    $candidatos += Get-ChildItem 'C:\Program Files\Java\jdk-*' -Directory -ErrorAction SilentlyContinue |
-        Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName "bin\$nome.exe" }
+    # JDKs instalados nas pastas comuns (Oracle, Eclipse Adoptium/Temurin, Microsoft, Zulu, Corretto),
+    # do mais novo para o mais antigo (pelo número: "jdk-25" vem antes de "jdk-8")
+    $pastas = 'C:\Program Files\Java', 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\Microsoft',
+              'C:\Program Files\Zulu', 'C:\Program Files\Amazon Corretto'
+    $candidatos += $pastas | ForEach-Object { Get-ChildItem (Join-Path $_ 'jdk*') -Directory -ErrorAction SilentlyContinue } |
+        Sort-Object { if ($_.Name -match 'jdk-?(\d+)') { [int]$Matches[1] } else { 0 } } -Descending |
+        ForEach-Object { Join-Path $_.FullName "bin\$nome.exe" }
     foreach ($c in $candidatos) { if (Test-Path $c) { return $c } }
     throw "Ferramenta '$nome' do JDK não encontrada. Instale um JDK 25+ ou defina JAVA_HOME."
 }
