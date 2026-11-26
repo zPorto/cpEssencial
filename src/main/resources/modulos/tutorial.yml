@@ -19,6 +19,9 @@
 #     /tutorial fim definir   -> ao terminar, o jogador vai para onde você está agora
 #     /tutorial fim voltar    -> ao terminar, o jogador volta para onde estava
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # A /ajuda do servidor (menu ou texto com as seções configuradas abaixo).
   # Não confundir com a lista de comandos de cada módulo, que é /<modulo> ? (ex.: /tutorial ?).

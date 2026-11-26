@@ -35,6 +35,9 @@ public abstract class Modulo implements Listener {
         this.id = id;
         this.nome = nome;
         this.arquivo = new ConfigArquivo(plugin, "modulos/" + id + ".yml");
+        // arquivo de uma versão antiga do plugin: ganha as opções novas e a versão atual (core/VersaoArquivos)
+        VersaoArquivos.atualizar(plugin, "modulos/" + id + ".yml");
+        arquivo.recarregar();
         textosDasOpcoes();
     }
 

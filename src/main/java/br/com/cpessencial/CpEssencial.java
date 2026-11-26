@@ -69,6 +69,8 @@ public final class CpEssencial extends JavaPlugin {
         new MigracaoEventos(this, configPrincipal).migrar();
         // até o 1.0-SNAPSHOT-b4: o módulo "Reparar" virou parte do Inventário
         new MigracaoReparar(this, configPrincipal).migrar();
+        // config.yml de uma versão antiga do plugin: ganha as opções novas e a versão atual
+        br.com.cpessencial.core.VersaoArquivos.atualizar(this, "config.yml");
         // versões antigas: mensagens espalhadas nos .yml -> idiomas/pt_BR.yml
         idioma.migrar();
         idioma.migrarOpcoes();

@@ -25,6 +25,9 @@
 #     Para remover: /portal remover olhando para ele, /portal remover warp loja (todos da warp),
 #     /portal remover comando rtp (todos do comando) ou quebre a moldura (precisa de cpessencial.warps.portal).
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /warps ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [warps]

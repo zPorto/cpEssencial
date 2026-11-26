@@ -14,6 +14,9 @@
 #     cpessencial.arvores.usar           -> derrubar árvores assim
 #     cpessencial.arvores.quebrar-mudas  -> quebrar as mudas replantadas pelo módulo
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 # Este módulo não tem comandos: tudo acontece ao quebrar a árvore com um machado.
 comandos: {}
 

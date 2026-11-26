@@ -2,6 +2,9 @@
 #   Módulo: TELEPORTE  (/tp, /tpa, /voltar ...)
 # ═══════════════════════════════════════════════════════════════════
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 # Nome e apelidos de cada comando. O primeiro é o nome principal.
 # Para desligar um comando, deixe a lista vazia: tpall: []
 # (alterações aqui precisam reiniciar o servidor)

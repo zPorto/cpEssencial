@@ -2,6 +2,9 @@
 #   Módulo: CURA E FOME  (/curar, /alimentar)
 # ═══════════════════════════════════════════════════════════════════
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /cura ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [cura]

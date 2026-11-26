@@ -19,6 +19,9 @@
 #   fica DESATIVADO e aparece um aviso no console, para não quebrar o comando do outro plugin.
 #   Para substituir mesmo assim, use "sobrescrever: true".
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /aliases ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [aliases]

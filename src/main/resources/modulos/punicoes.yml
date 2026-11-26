@@ -10,6 +10,9 @@
 #   Tempos: 30s, 10m, 2h, 7d, 2sem, 1mes — ou combinados: 1d12h
 #   Placeholders: {jogador} {motivo} {autor} {duracao} {expira} {ip} {quantidade}
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /punicoes ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [punicoes]

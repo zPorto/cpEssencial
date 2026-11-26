@@ -21,6 +21,9 @@
 #   (ligar/desligar módulos ou renomear comandos precisa reiniciar o servidor)
 # ═══════════════════════════════════════════════════════════════════
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 # Idioma das mensagens: o nome de um arquivo da pasta idiomas/ (sem o .yml).
 # Vêm prontos: pt_BR (Português) e en_US (English). Para criar outro, copie o pt_BR.yml com outro
 # nome (ex.: es_ES.yml), traduza e escolha aqui. O que faltar no arquivo usa o texto em português.

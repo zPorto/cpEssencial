@@ -12,6 +12,9 @@
 #     /chuva                  -> chuva (duração natural do Minecraft)
 #     /clima tempestade 10m   -> tempestade por 10 minutos
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /tempo ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [tempo]

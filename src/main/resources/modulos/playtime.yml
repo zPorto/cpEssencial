@@ -2,6 +2,9 @@
 #   Módulo: TEMPO DE JOGO  (/playtime, /playtime <jogador>, /playtime top)
 # ═══════════════════════════════════════════════════════════════════
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Ajuda do módulo: /playtime ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [playtime]

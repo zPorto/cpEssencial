@@ -13,6 +13,9 @@
 #   Qual spawn o jogador recebe: o do MAIOR pacote de permissões dele que tenha spawn próprio;
 #   se nenhum tiver, o principal; se nem o principal existir, o spawn do mundo.
 
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
 comandos:
   # Lista de comandos deste módulo no jogo: /spawn ? (ou qualquer comando deste módulo seguido de ?)
   ajuda: [spawn]

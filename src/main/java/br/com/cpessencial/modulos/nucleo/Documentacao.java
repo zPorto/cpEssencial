@@ -242,7 +242,7 @@ public final class Documentacao {
         r.put("guia", guia("geral"));
         r.put("comandos", comandos(nucleo, "geral"));
         List<Object> opcoes = new ArrayList<>();
-        opcoes(cfg, "", "", Set.of("mensagens"), opcoes);
+        opcoes(cfg, "", "", Set.of("mensagens", br.com.cpessencial.core.VersaoArquivos.CHAVE), opcoes);
         r.put("opcoes", opcoes);
         r.put("mensagens", mensagens("geral"));
         r.put("variaveis", variaveis("geral", null));
