@@ -1,3 +1,8 @@
+# Arquivos que o git ignora (não vão para o GitHub):
+
+# compilação (bibliotecas do Paper extraídas, classes e listas temporárias do build.ps1)
 .build/
+# os .jar gerados pelo build.ps1 (cada versão é publicada na aba Releases)
 target/
+# os jars do servidor Paper usados para compilar (baixe em papermc.io; não podem ser redistribuídos)
 paper/
