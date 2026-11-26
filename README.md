@@ -2,7 +2,7 @@
 
 # cpEssencial
 
-**Comandos essenciais em português para servidores Minecraft, feitos para o Paper 26.3.**
+**Comandos essenciais em português para servidores Minecraft, feitos para o Paper 1.21.1 até 26.3.**
 
 Uma alternativa brasileira e modular ao EssentialsX: teleporte, TPA e casas, spawn, tempo e clima, cura,
 reparar, mensagens de entrada, saída e morte, warps com menu e portais, punições, cadeia, inventários, tempo de
@@ -10,10 +10,15 @@ jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens 
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
 
-**Versão atual: 1.0-SNAPSHOT-b4 · 17 módulos · 83 comandos · 101 permissões · 2 idiomas (pt_BR e en_US)**
+**Versão atual: 1.0-SNAPSHOT-b5 · 17 módulos · 83 comandos · 101 permissões · 2 idiomas (pt_BR e en_US)**
 
-> **Compatibilidade:** feito e compilado para **Paper 26.3** (build #257), com **Java 25**.
-> Não funciona em Spigot nem em Bukkit, e não foi feito para versões mais antigas do Paper.
+> **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.3**, verificado nas versões 1.21.1, 1.21.4,
+> 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,
+> 25 para a 26.x). Não funciona em Spigot nem em Bukkit.
+>
+> Diferenças entre versões: as **telas de senha** da Autenticação só existem no Paper **1.21.8+** (nas versões
+> anteriores o login é feito com `/registrar` e `/login` no chat), e as propriedades `planar`, `encantabilidade` e
+> `modelo` do `/editaritem` precisam do Minecraft **1.21.2+**.
 
 ## Destaques
 
@@ -27,7 +32,7 @@ fazem falta.
 
 ## Instalar
 
-1. Use um servidor **Paper 26.3** com **Java 25** ou mais novo.
+1. Use um servidor **Paper 1.21.1 até 26.3** (Java 21 para a 1.21.x, Java 25 para a 26.x).
 2. Baixe o `cpEssencial-x.y.z.jar` na página de [Releases](../../releases).
 3. Coloque o arquivo na pasta `plugins` do servidor e reinicie.
 4. Os arquivos de configuração e o `DOCUMENTACAO.html` são criados em `plugins/cpEssencial/`.
@@ -59,10 +64,23 @@ número aparece no nome do `.jar` e no `/cpessencial` do jogo. A contagem fica e
 (uma linha por versão) e recomeça sozinha quando você muda a `$versao` no `build.ps1`. Na pasta `target`
 ficam só os 5 snapshots mais recentes. Quando estiver pronto, mude para `$modoSnapshot = $false` (ou use `-Release`) para o lançamento.
 
-Precisa só de um JDK 25+ (não usa Maven/Gradle). O jar do Paper **não vem no repositório**: coloque o
-`paper-26.3-xxx.jar` na pasta `paper/` (baixe em papermc.io/downloads/paper). Na primeira
-vez o script prepara a API a partir dele (baixa o jar oficial da Mojang uma vez). Ao atualizar o Paper,
-troque o jar dessa pasta e apague `.build/libs`.
+Precisa só de um JDK 25+ (não usa Maven/Gradle; o `.jar` sai em Java 21). Os jars do Paper **não vêm no
+repositório**: coloque na pasta `paper/` (baixe em papermc.io/downloads/paper) pelo menos o
+`paper-1.21.1-xxx.jar` (base da compilação) e o `paper-1.21.8-xxx.jar` (telas da autenticação). Na primeira
+vez o script prepara a API de cada versão (baixa o jar oficial da Mojang uma vez) em `.build/libs/<versão>`;
+ao trocar um jar, apague a pasta daquela versão.
+
+**Compatibilidade entre versões:**
+
+- `src/main/java` é compilado contra o Paper **1.21.1** (a versão mais antiga suportada). O que só existe em
+  versões novas passa por `core/Compat.java` (reflexão, com alternativa ou aviso quando não existe).
+- `src/moderno/java` (telas de diálogo da autenticação) é compilado contra o Paper **1.21.8** e só é carregado
+  nas versões que têm essas APIs.
+- `.\build.ps1 -Verificar` compila contra **todas** as versões da pasta `paper/` e roda o
+  `ferramentas/VerificarLigacoes.java`, que confere se cada classe, método e campo do Paper usado pelo `.jar`
+  existe (e com o mesmo tipo) em cada versão — os erros que só apareceriam no jogo.
+- `.\ferramentas\testar-servidores.ps1 -AceitarEula` sobe um servidor de cada versão com o plugin, roda comandos
+  pelo console e mostra os erros do plugin no log (`-AceitarEula` aceita a EULA do Minecraft nesses servidores).
 
 ## Arquivos de configuração
 
