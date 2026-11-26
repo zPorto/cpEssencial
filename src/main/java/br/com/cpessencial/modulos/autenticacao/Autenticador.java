@@ -2,13 +2,7 @@ package br.com.cpessencial.modulos.autenticacao;
 
 import br.com.cpessencial.CpEssencial;
 import br.com.cpessencial.core.Texto;
-import io.papermc.paper.connection.PlayerCommonConnection;
-import io.papermc.paper.connection.PlayerConfigurationConnection;
-import io.papermc.paper.connection.PlayerGameConnection;
-import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import io.papermc.paper.event.player.PlayerCustomClickEvent;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -46,7 +40,6 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -105,7 +98,6 @@ final class Autenticador implements Listener {
     private final AutenticacaoModulo mod;
     private final CpEssencial plugin;
     private final Contas contas;
-    private final Telas telas;
 
     /** Quem já entrou na conta (e está online). */
     private final Set<UUID> logados = ConcurrentHashMap.newKeySet();
@@ -115,17 +107,17 @@ final class Autenticador implements Listener {
     private final Map<UUID, Espera> esperando = new ConcurrentHashMap<>();
     private final Map<String, Codigo> codigos = new ConcurrentHashMap<>();
     private final Map<String, Long> ultimoEnvio = new ConcurrentHashMap<>();
-    private PreEntrada preEntrada;
+    /** Telas de senha; null nas versões do Paper sem diálogos (aí só /login e /registrar no chat). */
+    private Dialogos dialogos;
 
-    Autenticador(AutenticacaoModulo mod, CpEssencial plugin, Contas contas, Telas telas) {
+    Autenticador(AutenticacaoModulo mod, CpEssencial plugin, Contas contas) {
         this.mod = mod;
         this.plugin = plugin;
         this.contas = contas;
-        this.telas = telas;
     }
 
-    void ligarPreEntrada(PreEntrada p) {
-        this.preEntrada = p;
+    void ligarDialogos(Dialogos d) {
+        this.dialogos = d;
     }
 
     private ConfigurationSection conf() {
@@ -474,13 +466,15 @@ final class Autenticador implements Listener {
         }
     }
 
-    void mostrarTela(Player p, Espera esp, Component aviso) {
+    /** Mostra a tela de senha; sem tela (desligada ou versão sem diálogos), manda o aviso no chat. Diz se mostrou a tela. */
+    boolean mostrarTela(Player p, Espera esp, Component aviso) {
         ConfigurationSection nj = conf().getConfigurationSection("no-jogo");
-        if (nj != null && !nj.getBoolean("mostrar-tela", true)) {
+        if (dialogos == null || (nj != null && !nj.getBoolean("mostrar-tela", true))) {
             if (aviso != null) p.sendMessage(aviso);
-            return;
+            return false;
         }
-        p.showDialog(telas.criar(esp.tela, aviso, podeRecuperar(p.getName()), kvTela(p.getName(), (esp.fim - System.currentTimeMillis()) / 1000)));
+        dialogos.mostrar(p, esp.tela, aviso, podeRecuperar(p.getName()), kvTela(p.getName(), (esp.fim - System.currentTimeMillis()) / 1000));
+        return true;
     }
 
     Object[] kvTela(String nome, long segundos) {
@@ -509,7 +503,7 @@ final class Autenticador implements Listener {
         Espera esp = esperando.remove(p.getUniqueId());
         if (esp != null) {
             desfazerEspera(p, esp, false);
-            p.closeDialog();
+            if (dialogos != null) dialogos.fechar(p);
             p.clearTitle();
             p.sendActionBar(Component.empty());
             ConfigurationSection nj = conf().getConfigurationSection("no-jogo");
@@ -542,8 +536,8 @@ final class Autenticador implements Listener {
         }
         Object[] kv = juntar(r.kv(), "restantes", tentativasMaximas() - esp.tentativas);
         Component erro = Texto.componente(mod.bruto(r.erro()), kv);
-        p.sendMessage(erro);
-        mostrarTela(p, esp, erro);
+        if (mostrarTela(p, esp, erro)) p.sendMessage(erro); // sem tela, o erro já foi para o chat
+
     }
 
     static Object[] juntar(Object[] kv, Object... mais) {
@@ -559,31 +553,8 @@ final class Autenticador implements Listener {
 
     // ------------------------------------------------------------------ respostas das telas
 
-    @EventHandler
-    public void aoClicarNaTela(PlayerCustomClickEvent e) {
-        Key k = e.getIdentifier();
-        if (!Telas.NAMESPACE.equals(k.namespace()) || !k.value().startsWith(Telas.PREFIXO_ACAO)) return;
-        String acao = k.value().substring(Telas.PREFIXO_ACAO.length());
-        // lê os campos já (a resposta pode não valer depois do evento)
-        Map<String, String> campos = new HashMap<>();
-        DialogResponseView v = e.getDialogResponseView();
-        if (v != null) {
-            for (String c : List.of(Telas.CAMPO_SENHA, Telas.CAMPO_CONFIRMAR, Telas.CAMPO_EMAIL, Telas.CAMPO_CODIGO)) {
-                String t = v.getText(c);
-                if (t != null) campos.put(c, t);
-            }
-        }
-        PlayerCommonConnection con = e.getCommonConnection();
-        if (con instanceof PlayerConfigurationConnection cc) {
-            if (preEntrada != null) preEntrada.resposta(cc.getProfile().getId(), acao, campos);
-        } else if (con instanceof PlayerGameConnection gc) {
-            Player p = gc.getPlayer();
-            if (Bukkit.isPrimaryThread()) respostaNoJogo(p, acao, campos);
-            else Bukkit.getScheduler().runTask(plugin, () -> respostaNoJogo(p, acao, campos));
-        }
-    }
-
-    private void respostaNoJogo(Player p, String acao, Map<String, String> campos) {
+    /** Botão clicado na tela de quem já está no mundo (chamado pelo TelasDeDialogo, na thread principal). */
+    void respostaNoJogo(Player p, String acao, Map<String, String> campos) {
         Espera esp = esperando.get(p.getUniqueId());
         if (esp == null || !p.isOnline()) return;
         String nome = p.getName();

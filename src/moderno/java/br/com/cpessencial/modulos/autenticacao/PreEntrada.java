@@ -1,5 +1,6 @@
 package br.com.cpessencial.modulos.autenticacao;
 
+import br.com.cpessencial.core.Compat;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
@@ -30,10 +31,10 @@ final class PreEntrada implements Listener {
     private final AutenticacaoModulo mod;
     private final Autenticador aut;
     private final Contas contas;
-    private final Telas telas;
+    private final TelasDeDialogo telas;
     private final Map<UUID, BlockingQueue<Resposta>> filas = new ConcurrentHashMap<>();
 
-    PreEntrada(AutenticacaoModulo mod, Autenticador aut, Contas contas, Telas telas) {
+    PreEntrada(AutenticacaoModulo mod, Autenticador aut, Contas contas, TelasDeDialogo telas) {
         this.mod = mod;
         this.aut = aut;
         this.contas = contas;
@@ -89,12 +90,12 @@ final class PreEntrada implements Listener {
         Telas.Tipo tela = contas.existe(nome) ? Telas.Tipo.LOGIN : Telas.Tipo.REGISTRO;
         Component aviso = null;
         while (true) {
-            if (!c.isConnected()) return;
+            if (!conectado(c)) return;
             c.getAudience().showDialog(telas.criar(tela, aviso, aut.podeRecuperar(nome),
                     aut.kvTela(nome, (fim - System.currentTimeMillis()) / 1000)));
             Resposta r = null;
             while (r == null) {
-                if (!c.isConnected()) return;
+                if (!conectado(c)) return;
                 long resta = fim - System.currentTimeMillis();
                 if (resta <= 0) {
                     c.disconnect(aut.componente("kick-tempo-esgotado", "segundos", aut.tempoLimite()));
@@ -162,6 +163,20 @@ final class PreEntrada implements Listener {
                 }
             }
         }
+    }
+
+    /**
+     * A conexão continua aberta? isConnected() não existe no Paper 1.21.8 (existe na 1.21.10); sem ele a espera
+     * termina pelo tempo limite (ou quando a tela não consegue mais ser mostrada).
+     */
+    private static boolean conectado(PlayerConfigurationConnection c) {
+        return Compat.metodo(PlayerConfigurationConnection.class, "isConnected").map(m -> {
+            try {
+                return (Boolean) m.invoke(c);
+            } catch (ReflectiveOperationException e) {
+                return true;
+            }
+        }).orElse(true);
     }
 
     private void sucesso(UUID id, String chave, String nome, Autenticador.Resultado res) {

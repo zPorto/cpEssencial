@@ -2,6 +2,7 @@ package br.com.cpessencial.modulos.autenticacao;
 
 import br.com.cpessencial.CpEssencial;
 import br.com.cpessencial.core.Comando;
+import br.com.cpessencial.core.Compat;
 import br.com.cpessencial.core.Ctx;
 import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Locais;
@@ -37,7 +38,8 @@ public final class AutenticacaoModulo extends Modulo {
 
     private Contas contas;
     private Autenticador aut;
-    private PreEntrada pre;
+    /** Telas de senha (Paper 1.21.8+); null nas versões sem diálogos. */
+    private Dialogos dialogos;
 
     private Comando cLogin;
     private Comando cRegistrar;
@@ -57,12 +59,15 @@ public final class AutenticacaoModulo extends Modulo {
     protected void aoAtivar() {
         garantirComandos();
         contas = new Contas(plugin);
-        Telas telas = new Telas(this);
-        aut = new Autenticador(this, plugin, contas, telas);
-        pre = new PreEntrada(this, aut, contas, telas);
-        aut.ligarPreEntrada(pre);
+        aut = new Autenticador(this, plugin, contas);
+        dialogos = criarDialogos();
+        aut.ligarDialogos(dialogos);
         Bukkit.getPluginManager().registerEvents(aut, plugin);
-        Bukkit.getPluginManager().registerEvents(pre, plugin);
+        if (dialogos != null) dialogos.ligar(plugin);
+        else if (!"no-jogo".equalsIgnoreCase(conf().getString("modo", "antes-de-entrar").trim())) {
+            plugin.getLogger().warning("[autenticacao] O Minecraft " + Compat.versao() + " não tem as telas de senha (precisa do Paper 1.21.8 ou mais novo): "
+                    + "o modo \"antes-de-entrar\" vira \"no-jogo\" e os jogadores usam /registrar e /login no chat.");
+        }
         atualizarListas();
         aut.liberarOnline(); // ex.: ligado com gente online: ninguém fica travado
         if (Bukkit.getOnlineMode() && conf().getBoolean("desligar-em-modo-online", true)) {
@@ -71,11 +76,25 @@ public final class AutenticacaoModulo extends Modulo {
         }
     }
 
+    /** As telas ficam numa classe compilada à parte (src/moderno/java), carregada só quando o servidor tem diálogos. */
+    private Dialogos criarDialogos() {
+        if (!Compat.DIALOGOS) return null;
+        try {
+            return (Dialogos) Class.forName(getClass().getPackageName() + ".TelasDeDialogo")
+                    .getDeclaredConstructor(AutenticacaoModulo.class, Autenticador.class, Contas.class)
+                    .newInstance(this, aut, contas);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            plugin.getLogger().warning("[autenticacao] Não consegui carregar as telas de senha neste servidor (" + e
+                    + "): os jogadores usam /registrar e /login no chat.");
+            return null;
+        }
+    }
+
     @Override
     protected void aoDesativar() {
-        if (pre != null) {
-            pre.parar();
-            HandlerList.unregisterAll(pre);
+        if (dialogos != null) {
+            dialogos.desligar();
+            dialogos = null;
         }
         if (aut != null) {
             aut.parar();
@@ -125,8 +144,9 @@ public final class AutenticacaoModulo extends Modulo {
         return ativo() && !(Bukkit.getOnlineMode() && conf().getBoolean("desligar-em-modo-online", true));
     }
 
+    /** Tela antes de entrar no mundo: só com diálogos (Paper 1.21.8+); sem eles, vale o modo no-jogo. */
     boolean modoAntesDeEntrar() {
-        return !"no-jogo".equalsIgnoreCase(conf().getString("modo", "antes-de-entrar").trim());
+        return dialogos != null && !"no-jogo".equalsIgnoreCase(conf().getString("modo", "antes-de-entrar").trim());
     }
 
     Set<String> comandosLiberados() {

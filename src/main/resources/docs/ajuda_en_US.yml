@@ -849,6 +849,7 @@ modulos:
       - "# The two modes (`modo`)"
       - "- **antes-de-entrar** (default): after clicking the server, still on the \"Joining world\" screen, a **Minecraft screen with password fields** shows up. Whoever doesn't get it right never loads the world: they see nothing, nobody sees them and no other plugin is triggered."
       - "- **no-jogo**: the player joins the world and stays **frozen at the waiting spot** (blind, invisible to others and taking no damage) until they log in. The same screen shows up over the game, and `/register` and `/login` also work in the chat. After logging in, they go back to **where they were when they left** last time (even if the server crashes in between)."
+      - "**Versions:** the password screens only exist on **Paper 1.21.8 or newer**. On older versions (1.21.1 to 1.21.7) the module always works in **no-jogo** mode, with just `/register` and `/login` in the chat, and says so in the console when it starts."
       - "# The screen"
       - "The first time, the **sign-up** screen shows up (password, repeat password and an optional e-mail); afterwards, the **login** screen. The texts explain step by step what to do and can be customized (language file, `autenticacao` section). A wrong password shows the screen again with the error; after `tentativas` wrong attempts in a row, or after `tempo-limite-segundos`, the player is disconnected with a clear message. Note: the Minecraft screen **doesn't hide** what is typed (there is no **** field)."
       - "# Until they log in"
