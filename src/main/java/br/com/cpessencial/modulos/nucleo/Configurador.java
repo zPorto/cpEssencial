@@ -61,8 +61,6 @@ public final class Configurador {
             Map.entry("destino-dos-itens", List.of("inventario", "jogador", "arvore")),
             Map.entry("tipo-padrao", List.of("nether", "agua")),
             Map.entry("padrao", List.of("todos", "op", "ninguem")),
-            Map.entry("modo", List.of("gui", "texto")),
-            Map.entry("exibicao", List.of("indice", "tudo", "paginas")),
             Map.entry("ao-terminar", List.of("voltar", "local")),
             Map.entry("transicao", List.of("deslizar", "corte")),
             Map.entry("quem-pode-usar", List.of("todos", "permissao", "admins")),
@@ -71,6 +69,17 @@ public final class Configurador {
             Map.entry("ao-soltar", List.of("voltar", "spawn", "ficar")),
             Map.entry("chat", List.of("normal", "so-presos", "bloqueado")),
             Map.entry("ao-renascer", List.of("cama-ou-spawn", "spawn", "nada")));
+
+    /**
+     * Escolhas de opções cujo nome se repete em módulos diferentes, com valores diferentes (ex.: "modo" no tutorial
+     * e na autenticação; "exibicao" no tutorial é uma escolha, no kits é um texto). Chave = arquivo:caminho completo.
+     * Vale antes de {@link #ESCOLHAS}.
+     */
+    private static final Map<String, List<String>> ESCOLHAS_POR_CAMINHO = Map.ofEntries(
+            Map.entry("modulos/tutorial.yml:configuracoes.ajuda.modo", List.of("gui", "texto")),
+            Map.entry("modulos/tutorial.yml:configuracoes.ajuda.texto.exibicao", List.of("indice", "tudo", "paginas")),
+            Map.entry("modulos/autenticacao.yml:configuracoes.modo", List.of("antes-de-entrar", "no-jogo")),
+            Map.entry("modulos/autenticacao.yml:configuracoes.email.seguranca", List.of("starttls", "ssl", "nenhuma")));
 
     private final CpEssencial plugin;
     private Variaveis variaveis;
@@ -284,7 +293,7 @@ public final class Configurador {
         if (cfg.getDefaults() != null) foraDaIdentidade.addAll(cfg.getDefaults().getKeys(false));
         foraDaIdentidade.removeAll(Set.of("identidade-visual", "prefixo"));
         arquivos.add(arquivo("geral", "Geral", "config.yml", true, Documentacao.RESUMOS.get("geral"), List.of(
-                aba("opcoes", "Opções", new Achatador("config.yml", "", Set.of("mensagens", "modulos", "identidade-visual", "prefixo"), "texto", false).de(cfg)),
+                aba("opcoes", "Opções", new Achatador("config.yml", "", Set.of("mensagens", "modulos", "identidade-visual", "prefixo", br.com.cpessencial.core.VersaoArquivos.CHAVE), "texto", false).de(cfg)),
                 aba("identidade", "Identidade visual", new Achatador("config.yml", "", foraDaIdentidade, "texto", false).de(cfg)),
                 aba("modulos", "Ligar/desligar módulos", new Achatador("config.yml", "modulos.", Set.of(), "texto", true).de(secao(cfg, "modulos"))),
                 aba("mensagens", "Mensagens gerais", mensagensDoIdioma(lang, arqIdioma, "geral")))));
@@ -460,7 +469,8 @@ public final class Configurador {
         }
 
         private void valor(Map<String, Object> o, String k, Object v, boolean mensagem) {
-            List<String> escolhas = ESCOLHAS.get(k);
+            List<String> escolhas = ESCOLHAS_POR_CAMINHO.get(arquivo + ":" + o.get("caminho"));
+            if (escolhas == null) escolhas = ESCOLHAS.get(k);
             if (k.equals("idioma") && arquivo.equals("config.yml")) {
                 // só os idiomas completos da pasta idiomas/ (os incompletos aparecem na explicação)
                 escolhas = new ArrayList<>();
