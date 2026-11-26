@@ -89,16 +89,25 @@ final class PreEntrada implements Listener {
         int tentativas = 0;
         Telas.Tipo tela = contas.existe(nome) ? Telas.Tipo.LOGIN : Telas.Tipo.REGISTRO;
         Component aviso = null;
+        boolean primeira = true;
         while (true) {
             if (!conectado(c)) return;
-            c.getAudience().showDialog(telas.criar(tela, aviso, aut.podeRecuperar(nome),
-                    aut.kvTela(nome, (fim - System.currentTimeMillis()) / 1000)));
+            long restam = Math.max(0, (fim - System.currentTimeMillis()) / 1000);
+            // a tela não conta sozinha (atualizar uma tela aberta apaga o que o jogador digitou): quando ela aparece
+            // de novo com um aviso (senha errada, voltar...), mostra o tempo que resta agora
+            Component avisoTela = aviso;
+            if (!primeira) {
+                Component tempo = aut.componente("tela-tempo-restante", "segundos", restam);
+                avisoTela = aviso == null ? tempo : aviso.append(Component.newline()).append(tempo);
+            }
+            primeira = false;
+            c.getAudience().showDialog(telas.criar(tela, avisoTela, aut.podeRecuperar(nome), aut.kvTela(nome, restam)));
             Resposta r = null;
             while (r == null) {
                 if (!conectado(c)) return;
                 long resta = fim - System.currentTimeMillis();
                 if (resta <= 0) {
-                    c.disconnect(aut.componente("kick-tempo-esgotado", "segundos", aut.tempoLimite()));
+                    tempoEsgotado(c, nome, fila);
                     return;
                 }
                 r = fila.poll(Math.min(1000, resta), TimeUnit.MILLISECONDS);
@@ -112,7 +121,7 @@ final class PreEntrada implements Listener {
                     return; // módulo desligado: deixa entrar
                 }
                 case "sair" -> {
-                    c.disconnect(aut.componente("kick-saiu"));
+                    desconectar(c, aut.componente("kick-saiu"));
                     return;
                 }
                 case "voltar" -> {
@@ -140,7 +149,7 @@ final class PreEntrada implements Listener {
                     }
                     tentativas++;
                     if (tentativas >= aut.tentativasMaximas()) {
-                        c.disconnect(aut.componente("kick-tentativas", "tentativas", aut.tentativasMaximas()));
+                        desconectar(c, aut.componente("kick-tentativas", "tentativas", aut.tentativasMaximas()));
                         return;
                     }
                     aviso = aut.componente(res.erro(), Autenticador.juntar(res.kv(), "restantes", aut.tentativasMaximas() - tentativas));
@@ -163,6 +172,43 @@ final class PreEntrada implements Listener {
                 }
             }
         }
+    }
+
+    /** Segundos que o aviso de tempo esgotado fica na tela antes de desconectar (se o jogador não clicar em Sair). */
+    private static final int SEGUNDOS_NO_AVISO = 20;
+
+    /**
+     * O tempo para entrar acabou: troca a tela de senha pelo aviso de tempo esgotado (o jogador vê na hora, mesmo
+     * que tenha acabado de clicar em Entrar/Criar conta) e desconecta quando ele clicar em Sair ou depois de alguns
+     * segundos. Qualquer resposta que chegar agora (ex.: a senha enviada tarde demais) também só leva para fora.
+     */
+    private void tempoEsgotado(PlayerConfigurationConnection c, String nome, BlockingQueue<Resposta> fila) throws InterruptedException {
+        Component kick = aut.componente("kick-tempo-esgotado", "segundos", aut.tempoLimite());
+        try {
+            c.getAudience().showDialog(telas.tempoEsgotado(aut.kvTela(nome, 0)));
+        } catch (RuntimeException e) {
+            desconectar(c, kick);
+            return;
+        }
+        long ate = System.currentTimeMillis() + SEGUNDOS_NO_AVISO * 1000L;
+        while (conectado(c)) {
+            long resta = ate - System.currentTimeMillis();
+            if (resta <= 0 || fila.poll(Math.min(1000, resta), TimeUnit.MILLISECONDS) != null) break;
+        }
+        desconectar(c, kick);
+    }
+
+    /**
+     * Desconecta mostrando a mensagem. A tela de senha é fechada ANTES: com ela aberta, o jogo fica em
+     * "Aguardando o servidor..." e só mostra a mensagem de desconexão quando a tela é fechada.
+     */
+    private static void desconectar(PlayerConfigurationConnection c, Component msg) {
+        try {
+            c.getAudience().closeDialog();
+        } catch (RuntimeException ignorado) {
+            // a conexão já pode ter caído
+        }
+        c.disconnect(msg);
     }
 
     /**

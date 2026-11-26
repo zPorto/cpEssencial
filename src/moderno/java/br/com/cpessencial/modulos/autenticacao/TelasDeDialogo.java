@@ -114,9 +114,13 @@ final class TelasDeDialogo implements Dialogos, Listener {
             case LOGIN -> "tela-login";
             case RECUPERAR -> "tela-recuperar";
         };
+        // campo de e-mail (opcional) no registro: aparece quando o envio de e-mail está ligado e configurado
+        // (sem envio, o e-mail não serviria para recuperar a senha)
+        boolean pedirEmail = tipo == Telas.Tipo.REGISTRO && aut.emailLigado();
         List<DialogBody> corpo = new ArrayList<>();
         if (aviso != null) corpo.add(DialogBody.plainMessage(aviso, LARGURA_TEXTO));
         corpo.add(DialogBody.plainMessage(Texto.componente(mod.bruto(base + "-texto"), kv), LARGURA_TEXTO));
+        if (pedirEmail) corpo.add(DialogBody.plainMessage(Texto.componente(mod.bruto("tela-registro-email"), kv), LARGURA_TEXTO));
 
         List<DialogInput> campos = new ArrayList<>();
         List<ActionButton> botoes = new ArrayList<>();
@@ -125,7 +129,7 @@ final class TelasDeDialogo implements Dialogos, Listener {
             case REGISTRO -> {
                 campos.add(campo(Telas.CAMPO_SENHA, "campo-senha", maximo));
                 campos.add(campo(Telas.CAMPO_CONFIRMAR, "campo-confirmar", maximo));
-                if (mod.conf().getBoolean("registro.pedir-email", true)) campos.add(campo(Telas.CAMPO_EMAIL, "campo-email", 254));
+                if (pedirEmail) campos.add(campo(Telas.CAMPO_EMAIL, "campo-email", 254));
                 botoes.add(botao("botao-registrar", "registrar"));
             }
             case LOGIN -> {
@@ -145,12 +149,26 @@ final class TelasDeDialogo implements Dialogos, Listener {
         DialogBase b = DialogBase.builder(Texto.componente(mod.bruto(base + "-titulo"), kv))
                 .canCloseWithEscape(false)
                 .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE)
+                .afterAction(DialogBase.DialogAfterAction.CLOSE) // fecha ao clicar: sem "Aguardando o servidor...", que esconde a desconexão
                 .body(corpo)
                 .inputs(campos)
                 .build();
         DialogType t = DialogType.multiAction(botoes).exitAction(sair).columns(1).build();
         return Dialog.create(f -> f.empty().base(b).type(t));
+    }
+
+    /**
+     * Aviso de tempo esgotado (antes de entrar): mostrado no lugar da tela de senha quando o tempo-limite-segundos
+     * acaba, com um botão "Sair". Sem ele, a desconexão só apareceria quando a tela fosse fechada.
+     */
+    Dialog tempoEsgotado(Object... kv) {
+        DialogBase b = DialogBase.builder(Texto.componente(mod.bruto("tela-tempo-titulo"), kv))
+                .canCloseWithEscape(false)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.CLOSE) // fecha ao clicar: sem "Aguardando o servidor...", que esconde a desconexão
+                .body(List.of(DialogBody.plainMessage(Texto.componente(mod.bruto("tela-tempo-texto"), kv), LARGURA_TEXTO)))
+                .build();
+        return Dialog.create(f -> f.empty().base(b).type(DialogType.notice(botao("botao-sair", "sair"))));
     }
 
     private DialogInput campo(String chave, String rotulo, int maximo) {
