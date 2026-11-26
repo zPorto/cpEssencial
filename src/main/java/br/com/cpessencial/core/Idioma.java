@@ -52,7 +52,13 @@ public final class Idioma {
         }
         base = doJar(PADRAO);
         File[] existentes = new File(plugin.getDataFolder(), PASTA).listFiles((d, n) -> n.endsWith(".yml"));
-        if (existentes != null) for (File e : existentes) reorganizar(e, e.getName().substring(0, e.getName().length() - 4));
+        if (existentes != null) {
+            for (File e : existentes) {
+                String c = e.getName().substring(0, e.getName().length() - 4);
+                reorganizar(e, c);
+                atualizarTextosAntigos(e, c);
+            }
+        }
         codigo =escolhido == null || escolhido.isBlank() ? PADRAO : escolhido.trim();
         File f = arquivo(codigo);
         if (!f.isFile()) {
@@ -158,6 +164,33 @@ public final class Idioma {
         if (t == null) t = ler(yaml, INTERFACE + "." + modulo + "." + chave);
         if (t == null) t = ler(yaml, INTERFACE + ".geral." + chave);
         return t;
+    }
+
+    /**
+     * Mensagens cujo texto padrão mudou numa versão nova (idiomas/antigos.yml > mensagens.&lt;idioma&gt;): o arquivo
+     * do servidor ainda tem o texto antigo, copiado quando o plugin foi instalado. Se ele for EXATAMENTE o padrão
+     * antigo, sai do arquivo e passa a valer o novo; se o dono do servidor mudou o texto, fica o dele.
+     */
+    private void atualizarTextosAntigos(File f, String c) {
+        ConfigurationSection antigos = doJar("antigos").getConfigurationSection("mensagens." + c);
+        if (antigos == null || !f.isFile()) return;
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        int n = 0;
+        for (String k : antigos.getKeys(true)) {
+            if (antigos.isConfigurationSection(k) || !y.isSet(k)) continue;
+            if (mesmoTexto(y.get(k), antigos.get(k))) {
+                y.set(k, null);
+                n++;
+            }
+        }
+        if (n == 0) return;
+        try {
+            y.options().width(4096);
+            y.save(f);
+            plugin.getLogger().info(f.getName() + ": " + n + " texto(s) padrão atualizado(s) para a versão nova.");
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Não consegui atualizar os textos de " + f.getName(), e);
+        }
     }
 
     /** Seção dos textos que não aparecem no configurador nem na documentação (só tradução). */

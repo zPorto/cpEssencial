@@ -108,3 +108,39 @@ variantes:
           - "  <gray>Jogadores online: <white>{online}/{max}</white>"
           - "  <gray>Digite <yellow><click:suggest_command:/warps>/warps</click></yellow> para ver os destinos."
           - ""
+
+# Textos padrão antigos das MENSAGENS (idiomas/<idioma>.yml), por idioma. Ao atualizar, quem ainda tem
+# exatamente um destes textos no arquivo de idioma do servidor passa a usar o texto novo; personalizados ficam.
+mensagens:
+  pt_BR:
+    autenticacao:
+      tela-registro-texto:
+        - "<normal>Olá, <secundaria>{jogador}</secundaria>! Este nome ainda não tem conta aqui."
+        - ""
+        - "<destaque>Crie uma senha</destaque> <normal>para proteger o seu nome: sem ela, ninguém mais consegue entrar como você."
+        - ""
+        - "<suave>1.</suave> <normal>Digite a senha nos dois campos ({minimo} a {maximo} caracteres, sem espaços)."
+        - "<suave>2.</suave> <normal>Se quiser, informe um e-mail para recuperar a senha caso esqueça."
+        - "<suave>3.</suave> <normal>Clique em <sucesso>Criar conta</sucesso>."
+        - ""
+        - "<erro>Não use a mesma senha de outros sites.</erro> <suave>Guarde a senha: você vai precisar dela sempre que entrar."
+      tela-login-texto:
+        - "<normal>Olá, <secundaria>{jogador}</secundaria>! Digite a sua senha para entrar."
+        - ""
+        - "<suave>Esqueceu a senha? Use o botão <destaque>Esqueci a senha</destaque> (se tiver um e-mail vinculado) ou fale com a equipe."
+  en_US:
+    autenticacao:
+      tela-registro-texto:
+        - "<normal>Hi, <secundaria>{jogador}</secundaria>! This name has no account here yet."
+        - ""
+        - "<destaque>Create a password</destaque> <normal>to protect your name: without it, nobody else can join as you."
+        - ""
+        - "<suave>1.</suave> <normal>Type the password in both fields ({minimo} to {maximo} characters, no spaces)."
+        - "<suave>2.</suave> <normal>Optionally, add an e-mail to recover the password if you forget it."
+        - "<suave>3.</suave> <normal>Click <sucesso>Create account</sucesso>."
+        - ""
+        - "<erro>Don't reuse a password from other sites.</erro> <suave>Keep it safe: you'll need it every time you join."
+      tela-login-texto:
+        - "<normal>Hi, <secundaria>{jogador}</secundaria>! Type your password to join."
+        - ""
+        - "<suave>Forgot your password? Use the <destaque>Forgot password</destaque> button (if you linked an e-mail) or talk to the staff."
