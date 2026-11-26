@@ -10,7 +10,7 @@ jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens 
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
 
-**Versão atual: 1.0-SNAPSHOT-b5 · 17 módulos · 83 comandos · 101 permissões · 2 idiomas (pt_BR e en_US)**
+**Versão atual: 1.0-SNAPSHOT-b6 · 17 módulos · 83 comandos · 101 permissões · 2 idiomas (pt_BR e en_US)**
 
 > **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.3**, verificado nas versões 1.21.1, 1.21.4,
 > 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,
@@ -109,6 +109,19 @@ plugins/cpEssencial/
 └─ DOCUMENTACAO.html     documentação interativa (abra no navegador)
 ```
 
+**Versão dos arquivos** — o `config.yml` e cada `modulos/*.yml` têm `versao-do-arquivo: N` no topo. Ao instalar uma versão nova
+do plugin, cada arquivo mais antigo que o do `.jar` (ou sem a chave) é atualizado sozinho:
+
+- uma cópia do arquivo antigo é guardada em `backups/` (ex.: `backups/modulos_eventos.v0.yml`);
+- as opções novas são acrescentadas com os comentários, sem mexer no que você mudou;
+- itens que você apagou de listas que você mesmo cria (seções da /ajuda, cenas, aliases, formatos por grupo, períodos
+  do /tempo, destinos de portais) não voltam;
+- a versão nova é gravada no topo, e o console avisa o que mudou.
+
+Para quem desenvolve: ao mudar um arquivo de configuração, aumente o `versao-do-arquivo` dele no `.jar`; se uma opção
+mudou de nome ou de formato, registre uma migração com `VersaoArquivos.migracao(arquivo, versão, passo)`
+(`core/VersaoArquivos.java`).
+
 **Configurador (`CONFIGURADOR.html`)** — página para mudar opções, nomes de comandos, mensagens (com prévia
 das cores) e pacotes de permissões sem abrir os `.yml`, com explicação de cada opção. Abra no Edge ou Chrome **no
 mesmo PC do servidor**, clique em *Conectar à pasta* e escolha `plugins/cpEssencial`. As alterações são gravadas
@@ -193,7 +206,7 @@ Textos aceitam as cores da identidade, MiniMessage (`<green>`, `<gradient:red:go
 | Entidades | `/remover <tipo> [raio\|mundo\|todos]` (killall, eliminar) — remove mobs, hostis, passivos, domesticados, nomeados, itens no chão, xp, flechas, barcos, carrinhos, `tudo` ou um mob pelo nome (`zombie`); protege pets, mobs com nome, presos na corda e aldeões |
 | Tutorial e Ajuda | `/ajuda [secao\|pagina]` — menu (cada item uma seção: descrição no chat + título na tela) ou só texto (índice clicável, tudo ou páginas); `/tutorial` — passeio guiado com câmera pelas cenas configuradas (`/tutorial cena adicionar\|posicionar\|remover\|ir\|lista`, `/tutorial fim definir\|voltar`, `/tutorial iniciar <jogador>`); `/pulartutorial` (skiptutorial) |
 | Kits | `/kit [kit] [jogador]` (sem kit abre o menu), `/kits`, `/criarkit <nome>` e `/editarkit <kit> [campo] [valor]` (editor dentro do jogo: os itens colocados viram o kit), `/delkit` — permissão por kit (`cpessencial.kits.kit.<nome>`), tempo de espera, uso único e kit da primeira entrada |
-| Autenticação | `/registrar`, `/login`, `/trocarsenha`, `/email`, `/recuperarsenha`, `/logout`, `/contas` (admins) — vem **desligado**; tela de senha antes de entrar ou dentro do jogo, sessão por IP e recuperação por e-mail (SMTP) |
+| Autenticação | `/registrar`, `/login`, `/trocarsenha`, `/email`, `/recuperarsenha`, `/logout`, `/contas` (admins) — vem **desligado**; tela de senha antes de entrar (ou, no modo `no-jogo`, só comandos com o jogador travado), sessão por IP e recuperação por e-mail (SMTP) |
 | Admin | `/cpessencial` (cpe) mostra a versão, uma descrição e os argumentos que você pode usar: `comandos [modulo]`, e para admins `recarregar`, `modulos`, `pacotes` |
 
 **Lista de comandos:** `/cpessencial comandos` mostra só os comandos que o jogador tem permissão de usar. Por padrão
