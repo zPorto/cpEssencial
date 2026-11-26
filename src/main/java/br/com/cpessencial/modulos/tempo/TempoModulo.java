@@ -1,13 +1,13 @@
 package br.com.cpessencial.modulos.tempo;
 
 import br.com.cpessencial.CpEssencial;
+import br.com.cpessencial.core.Compat;
 import br.com.cpessencial.core.Ctx;
 import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Modulo;
 import br.com.cpessencial.core.Permissoes;
 import br.com.cpessencial.core.Tempo;
 import org.bukkit.Bukkit;
-import org.bukkit.GameRules;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -37,7 +37,7 @@ public final class TempoModulo extends Modulo {
                 c.permissao(Permissoes.TEMPO_CONGELAR);
                 boolean congelar = a.equals("congelar");
                 List<World> mundos = mundosAlvo(c, 1);
-                for (World w : mundos) w.setGameRule(GameRules.ADVANCE_TIME, !congelar);
+                for (World w : mundos) Compat.tempoPassa(w, !congelar);
                 c.msg(congelar ? "tempo-congelado" : "tempo-descongelado", "mundo", nomes(mundos));
                 return;
             }

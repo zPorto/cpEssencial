@@ -1,6 +1,7 @@
 package br.com.cpessencial.modulos.eventos;
 
 import br.com.cpessencial.core.Comando;
+import br.com.cpessencial.core.Compat;
 import br.com.cpessencial.core.Permissoes;
 import br.com.cpessencial.core.Texto;
 import br.com.cpessencial.modulos.teleporte.TeleporteModulo;
@@ -134,7 +135,7 @@ final class MensagensDeMorte {
 
         boolean silencioso = vitima.hasPermission(Permissoes.EVENTOS_SILENCIOSO);
         if (!silencioso) enviar(msg, vitima, assassino);
-        if (conf().getBoolean("mostrar-na-tela-de-morte", true)) e.deathScreenMessageOverride(msg);
+        if (conf().getBoolean("mostrar-na-tela-de-morte", true)) Compat.telaDeMorte(e, msg);
         localDaMorte(vitima);
 
         if (assassino != null && !silencioso) {

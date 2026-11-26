@@ -1,8 +1,8 @@
 name: cpEssencial
 version: '${versao}'
 main: br.com.cpessencial.CpEssencial
-api-version: '26.3'
-description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 26.3.
+api-version: '1.21'
+description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 1.21.1 até 26.3.
 authors: [zPorto]
 
 # Os comandos são registrados pelo próprio plugin (API do Paper), por isso não aparecem aqui.

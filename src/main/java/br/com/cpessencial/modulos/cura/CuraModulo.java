@@ -1,6 +1,7 @@
 package br.com.cpessencial.modulos.cura;
 
 import br.com.cpessencial.CpEssencial;
+import br.com.cpessencial.core.Compat;
 import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Modulo;
 import br.com.cpessencial.core.Permissoes;
@@ -56,7 +57,8 @@ public final class CuraModulo extends Modulo {
     }
 
     private void curar(Player p) {
-        AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
+        Attribute vida = Compat.vidaMaxima();
+        AttributeInstance max = vida == null ? null : p.getAttribute(vida);
         p.setHealth(max != null ? max.getValue() : 20.0);
         if (conf().getBoolean("curar.tambem-alimentar", true)) alimentar(p);
         if (conf().getBoolean("curar.apagar-fogo", true)) p.setFireTicks(0);
