@@ -1,64 +1,87 @@
-# cpEssencial 1.0-SNAPSHOT-b5
+# cpEssencial 1.0-SNAPSHOT-b6
 
 > ### Resumo desta versão
 > | | Nesta versão | Total |
 > |---|---|---|
-> | **Compatibilidade** | **Paper 1.21.1 até 26.3** com um único `.jar` (antes: só 26.3) | **8 versões verificadas** |
-> | Módulos | 0 novos · **5 atualizados** para funcionar em todas as versões (Autenticação, Inventário, Cura, Tempo e Clima, Mensagens de Eventos) | **17** |
+> | Módulos | 0 novos · **1 atualizado** (Autenticação) · correções no configurador | **17** |
 > | Comandos | 0 novos | **83** |
 > | Permissões | 0 novas | **101** |
-> | Mensagens | **+1** (aviso de propriedade do `/editaritem` indisponível na versão) | — |
-> | Java | O `.jar` agora roda com **Java 21** (antes exigia Java 25) | — |
-> | Idiomas | — | **2** (pt_BR e en_US) |
+> | Mensagens | **+10** (todas da Autenticação) | — |
+> | Opções de configuração | **−2** na Autenticação (`no-jogo.mostrar-tela` e `registro.pedir-email` saíram) | — |
+> | Arquivos de configuração | **Novo:** versão em cada arquivo (`versao-do-arquivo`), com atualização automática | **18 arquivos** |
+> | Compatibilidade | — | **Paper 1.21.1 até 26.3** |
 
-Mudanças desde o **1.0-SNAPSHOT-b4**.
+Mudanças desde o **1.0-SNAPSHOT-b5**.
 
-## Compatível com o Paper 1.21.1 até 26.3
+## Changelog
 
-O plugin deixou de ser exclusivo do Paper 26.3. O **mesmo `.jar`** agora funciona em qualquer Paper de **1.21.1 até 26.3**.
+**Autenticação**
+- Corrigido: a tela antes de entrar ficava em "Aguardando o servidor..." ao clicar em um botão, e a desconexão só aparecia depois de clicar em "Voltar".
+- Corrigido: quando o tempo para entrar acabava, a tela travava; agora aparece a tela **"Tempo esgotado"** na hora.
+- Corrigido: o `tempo-limite-segundos` era sempre pelo menos 15; agora vale o número da config (mínimo 5, com aviso no console).
+- Novo: as telas de registro e login mostram o tempo para entrar; ao reaparecer (senha errada, voltar), mostram quanto tempo resta.
+- Novo: a tela de login explica por que o botão "Esqueci a senha" aparece ou não (conta sem e-mail, ou envio de e-mail desligado).
+- Novo: o campo de e-mail do registro só aparece com o envio de e-mail ligado e configurado; o passo fixo sobre e-mail saiu do texto da tela.
+- Novo: no modo `no-jogo`, aviso único no chat sobre e-mail e recuperação de senha (com o envio de e-mail ligado).
+- Mudou: o modo `no-jogo` é só por comandos (`/registrar` e `/login`); a tela de senha ficou só no `antes-de-entrar`.
+- Removido: as opções `no-jogo.mostrar-tela` e `registro.pedir-email` (saem sozinhas dos arquivos dos servidores).
 
-| Versão do Paper | Compila | API confere | Telas de senha (Autenticação) |
-|---|---|---|---|
-| 1.21.1 | ✔ | ✔ | — (login pelo chat) |
-| 1.21.4 | ✔ | ✔ | — (login pelo chat) |
-| 1.21.8 | ✔ | ✔ | ✔ |
-| 1.21.10 | ✔ | ✔ | ✔ |
-| 1.21.11 | ✔ | ✔ | ✔ |
-| 26.1.2 | ✔ | ✔ | ✔ |
-| 26.2 | ✔ | ✔ | ✔ |
-| 26.3 | ✔ | ✔ | ✔ |
+**Configurador**
+- Corrigido: no configurador, o `modo` da Autenticação mostrava as escolhas do Tutorial (`gui`/`texto`); agora mostra `antes-de-entrar`/`no-jogo`.
+- Corrigido: no configurador, o `exibicao` dos Kits aparecia como lista de escolhas; agora é texto livre.
+- Novo: no configurador, o `email.seguranca` da Autenticação virou lista de escolhas (`starttls`, `ssl`, `nenhuma`).
 
-- **Java:** use o Java que a sua versão do Paper pede: **21** para a 1.21.x e **25** para a 26.x.
-- **"API confere":** cada classe, método e campo do Paper que o plugin usa foi conferido em cada versão, para pegar erros que só apareceriam dentro do jogo.
-- Não funciona em Spigot nem em Bukkit (continua assim).
+**Arquivos de configuração**
+- Novo: `versao-do-arquivo` no topo do `config.yml` e de cada `modulos/*.yml`.
+- Novo: atualização automática ao instalar uma versão nova, com cópia do arquivo antigo em `backups/`.
+- Novo: textos padrão antigos das mensagens são trocados pelos novos (os personalizados ficam).
 
-## O que muda entre as versões
+**Compilação**
+- Corrigido: o `build.ps1` só achava o JDK em `C:\Program Files\Java`; agora procura também em Eclipse Adoptium, Microsoft, Zulu e Corretto, usando a versão mais nova.
 
-- **Autenticação:**
-  - As **telas de senha** (registro, login e recuperação) usam uma API que só existe no **Paper 1.21.8 ou mais novo**.
-  - Nas versões **1.21.1 a 1.21.7**, o módulo funciona sempre no modo **no-jogo**: o jogador fica travado no local de espera e entra com `/registrar` e `/login` no chat. O console avisa isso ao ligar.
-  - O resto do módulo (bloqueios, sessões, e-mail, `/contas`) funciona igual em todas as versões.
-- **Inventário (`/editaritem`):**
-  - As propriedades `planar`, `encantabilidade` e `modelo` precisam do **Minecraft 1.21.2 ou mais novo**.
-  - Nas versões anteriores, o comando avisa que a propriedade não existe naquela versão, em vez de dar erro.
-  - O `/renomear` passou a usar o nome de exibição do item, que existe em todas as versões.
-- **Cura:** o `/curar` encontra a vida máxima do jogador em todas as versões. O nome do atributo mudou na 1.21.2.
-- **Tempo e Clima:** o `/tempo congelar` e o `/tempo descongelar` usam a regra certa de cada versão. A regra de passagem do tempo mudou de nome na 1.21.11.
-- **Mensagens de Eventos:** a mensagem de morte na tela "Você morreu!" só aparece nas versões que permitem trocar essa tela. Nas outras, fica a padrão do Minecraft. A mensagem no chat funciona em todas.
+## Autenticação: telas antes de entrar
 
-## Para quem compila o plugin
+- **Sem "Aguardando o servidor...":** os botões fecham a tela na hora. O servidor responde com a próxima tela (senha errada, recuperação) ou com a desconexão, que agora aparece direto.
+  - Entre uma tela e outra, pode aparecer rapidamente a tela de "conectando" do Minecraft.
+- **Tempo esgotado:** quando o `tempo-limite-segundos` acaba, a tela de senha é trocada pela tela **"Tempo esgotado"**.
+  - Ela mostra quanto tempo o jogador tinha e tem o botão "Sair do servidor".
+  - Se o jogador não clicar, a desconexão acontece em 20 segundos.
+- **Tempo nas telas:** "⏱ Você tem 90 segundos para entrar." Quando a tela aparece de novo, vem junto "Restam X segundos".
+  - A tela não conta sozinha: o Minecraft não deixa atualizar uma tela aberta sem apagar o que o jogador já digitou.
 
-- O código é compilado contra a API do **Paper 1.21.1** (a mais antiga suportada) e sai em **Java 21**.
-- O que só existe em versões mais novas passa por `core/Compat.java`, que procura o recurso na hora e usa uma alternativa ou avisa quando ele não existe.
-- As telas de diálogo da autenticação ficam em `src/moderno/java`. Elas são compiladas contra o Paper 1.21.8 e só são carregadas nas versões que as têm.
-- **Pasta `paper/`:** precisa ter pelo menos o `paper-1.21.1-xxx.jar` e o `paper-1.21.8-xxx.jar`.
-- **`.\build.ps1 -Verificar`:** compila contra **todas** as versões da pasta `paper/` e confere se o `.jar` combina com a API de cada uma, usando `ferramentas/VerificarLigacoes.java`.
-- **`ferramentas/testar-servidores.ps1`:** sobe um servidor de teste de cada versão com o plugin, roda comandos pelo console e mostra os erros do plugin no log.
+| Situação da conta | Linha na tela de login | Botão "Esqueci a senha" |
+|---|---|---|
+| Tem e-mail e o envio está ligado | Explica que o botão manda um código por e-mail | Aparece |
+| Não tem e-mail vinculado | Explica o motivo e como vincular com `/email vincular <email>` | Não aparece |
+| Envio de e-mail desligado no servidor | Explica que a recuperação não está ligada | Não aparece |
 
-## Atualizando do b4
+## Autenticação: modo no-jogo
 
-- Troque o .jar e reinicie. Nada precisa ser feito à mão: configurações, dados e idiomas não mudaram de formato.
-- Se o seu servidor é 1.21.1 a 1.21.7 e usa a Autenticação no modo `antes-de-entrar`, ela passa a funcionar como `no-jogo` (login pelo chat).
+- O jogador fica travado no local de espera e entra com `/registrar` ou `/login`. Não abre mais a tela de senha.
+- **Com o envio de e-mail ligado**, recebe um aviso no chat uma vez, junto do primeiro lembrete:
+  - Vai criar a conta: sugere vincular um e-mail depois com `/email vincular`.
+  - Conta com e-mail: indica o `/recuperarsenha`, mostrando o e-mail parcialmente escondido.
+  - Conta sem e-mail: explica que a recuperação não está disponível e como vincular um depois de entrar.
+
+## Versão dos arquivos de configuração
+
+Cada arquivo de configuração tem agora `versao-do-arquivo: N` no topo. Quando você instala uma versão nova do plugin, cada arquivo mais antigo que o do `.jar` é atualizado sozinho:
+
+- Uma cópia do arquivo antigo vai para `backups/`, por exemplo `backups/modulos_autenticacao.v1.yml`.
+- As **opções novas** entram com os comentários, sem mexer no que você mudou.
+- Itens que você apagou de listas que você mesmo cria (seções da `/ajuda`, cenas, aliases, formatos por grupo, períodos do `/tempo`, destinos de portais) não voltam.
+- Opções que **mudaram de nome ou saíram** são tratadas por migrações. Nesta versão, o `autenticacao.yml` vai até a versão 3 e perde o `no-jogo.mostrar-tela` e o `registro.pedir-email`.
+- O console lista o que foi acrescentado em cada arquivo.
+
+Os textos das telas de login e registro também se atualizam sozinhos, mas só se ainda forem exatamente o padrão antigo. Textos personalizados ficam como estão.
+
+## Atualizando do b5
+
+- Troque o .jar e reinicie.
+  - Na primeira vez, todos os arquivos de configuração passam da versão 0 para a atual, com cópia em `backups/`. O console mostra o que foi acrescentado.
+- **Se você usa a Autenticação:**
+  - O campo de e-mail do registro e o botão "Esqueci a senha" só aparecem com o `email.ligado: true` e o SMTP configurado.
+  - O modo `no-jogo` agora é só por comandos.
 
 ---
 
