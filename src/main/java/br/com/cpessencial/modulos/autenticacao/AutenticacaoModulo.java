@@ -24,7 +24,7 @@ import java.util.Set;
  * pessoa pode entrar com qualquer nome. Dois modos (configuracoes.modo):
  * <ul>
  *   <li>antes-de-entrar: a tela de senha aparece enquanto o jogo conecta, antes de carregar o mundo ({@link PreEntrada});</li>
- *   <li>no-jogo: o jogador entra, fica travado no local de espera e vê a tela (ou usa /login e /registrar) ({@link Autenticador}).</li>
+ *   <li>no-jogo: o jogador entra, fica travado no local de espera e usa /registrar ou /login (só comandos) ({@link Autenticador}).</li>
  * </ul>
  * Também: sessão por IP, recuperação de senha por e-mail ({@link Email}), troca de senha e o /contas para admins.
  */

@@ -216,17 +216,28 @@ autenticacao:
     - "<destaque>Create a password</destaque> <normal>to protect your name: without it, nobody else can join as you."
     - ""
     - "<suave>1.</suave> <normal>Type the password in both fields ({minimo} to {maximo} characters, no spaces)."
-    - "<suave>2.</suave> <normal>Optionally, add an e-mail to recover the password if you forget it."
-    - "<suave>3.</suave> <normal>Click <sucesso>Create account</sucesso>."
+    - "<suave>2.</suave> <normal>Click <sucesso>Create account</sucesso>."
     - ""
     - "<erro>Don't reuse a password from other sites.</erro> <suave>Keep it safe: you'll need it every time you join."
+    - ""
+    - "<suave>⏱ You have</suave> <destaque>{tempo-limite} seconds</destaque> <suave>to create the account. After that, the connection is closed."
+  # Sign-up screen (before joining): line about the e-mail field, which only shows with e-mail sending on and set up.
+  tela-registro-email: "<suave>E-mail (optional):</suave> <normal>add one so you can recover the password if you forget it."
   # Title of the login screen: shown to whoever already has an account, every time they join.
   tela-login-titulo: "<primaria><bold>Welcome back!"
-  # Instructions on the login screen (above the password field).
+  # Instructions on the login screen (above the password field). {recuperacao} = one of the 3 lines below, depending on the account.
   tela-login-texto:
     - "<normal>Hi, <secundaria>{jogador}</secundaria>! Type your password to join."
     - ""
-    - "<suave>Forgot your password? Use the <destaque>Forgot password</destaque> button (if you linked an e-mail) or talk to the staff."
+    - "{recuperacao}"
+    - ""
+    - "<suave>⏱ You have</suave> <destaque>{tempo-limite} seconds</destaque> <suave>to log in. After that, the connection is closed."
+  # Login screen, {recuperacao}: the account has an e-mail and sending e-mail is on (the "Forgot password" button shows).
+  tela-login-recuperacao-com-email: "<suave>Forgot your password? Click <destaque>Forgot password</destaque> to get a code by e-mail."
+  # Login screen, {recuperacao}: the account has no linked e-mail (the button doesn't show).
+  tela-login-recuperacao-sem-email: "<suave>This account has no linked e-mail, so the</suave> <destaque>Forgot password</destaque> <suave>button doesn't show. If you forget your password, talk to the staff. After logging in, link one with</suave> <destaque>/email vincular <email></destaque><suave>."
+  # Login screen, {recuperacao}: sending e-mail isn't set up on the server (the button doesn't show for anyone).
+  tela-login-recuperacao-desligada: "<suave>Password recovery by e-mail isn't turned on on this server. If you forget your password, talk to the staff."
   # Title of the recovery screen: shown after clicking "Forgot password".
   tela-recuperar-titulo: "<primaria><bold>Recover password"
   # Instructions on the recovery screen. {email} = the account's e-mail (partly hidden).
@@ -236,6 +247,17 @@ autenticacao:
     - "<suave>1.</suave> <normal>Open the e-mail (check the spam folder too)."
     - "<suave>2.</suave> <normal>Type the code and the new password twice."
     - "<suave>3.</suave> <normal>Click <sucesso>Change password</sucesso>."
+  # Title of the screen shown when the time to log in runs out (antes-de-entrar mode), before disconnecting.
+  tela-tempo-titulo: "<erro><bold>Time's up"
+  # Text of that screen. {tempo-limite} = tempo-limite-segundos in autenticacao.yml.
+  tela-tempo-texto:
+    - "<normal>The time to log in is over: you had</normal> <destaque>{tempo-limite} seconds</destaque><normal>."
+    - ""
+    - "<normal>Click</normal> <destaque>Leave the server</destaque> <normal>and connect to the server again to try once more.</normal>"
+  # Before joining: when the sign-up or login screen shows again (wrong password, back from recovery), this line
+  # comes with the notice, with the time left at that moment. The screen doesn't count down by itself: Minecraft
+  # doesn't allow updating an open screen without erasing what the player already typed.
+  tela-tempo-restante: "<suave>⏱</suave> <destaque>{segundos} seconds</destaque> <suave>left to log in."
   # no-jogo mode: on-screen title for whoever has no account yet (line 1 = title, line 2 = subtitle).
   titulo-espera-registro:
     - "<primaria>Create your account"
@@ -248,6 +270,12 @@ autenticacao:
   lembrete-registro: "{prefixo}<normal>Create your account: <destaque>/register <password> <password></destaque> <suave>({segundos}s)"
   # no-jogo mode: chat reminder for whoever has an account and hasn't logged in yet.
   lembrete-login: "{prefixo}<normal>Log in to your account: <destaque>/login <password></destaque> <suave>({segundos}s)"
+  # no-jogo mode (once, with e-mail sending set up): for whoever is about to create the account.
+  lembrete-email-registro: "{prefixo}<suave>After creating the account, link an e-mail with</suave> <destaque>/email vincular <email></destaque> <suave>so you can recover the password if you forget it."
+  # no-jogo mode (once, with e-mail sending set up): the account has an e-mail. {email} = the partly hidden e-mail.
+  lembrete-email-recuperar: "{prefixo}<suave>Forgot your password? Use</suave> <destaque>/recuperarsenha</destaque> <suave>to get a code at</suave> <destaque>{email}</destaque><suave>."
+  # no-jogo mode (once, with e-mail sending set up): the account has no linked e-mail.
+  lembrete-email-sem-email: "{prefixo}<suave>This account has no linked e-mail: if you forget the password, talk to the staff. After logging in, link one with</suave> <destaque>/email vincular <email></destaque><suave>."
   # After creating the account (screen or /register): shown to the player.
   registrado: "{prefixo}<sucesso>Account created! Welcome, <destaque>{jogador}</destaque>. Remember your password."
   # After logging in (screen or /login): shown to the player.

@@ -1418,6 +1418,20 @@ textos:
     para: "All inventory and repair commands and the item tools"
   - de: "Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem."
     para: "View/edit other players' inventories and ender chests, clear inventories, repair items (/reparar), and item tools for admins: /dar, /item (with the full Minecraft syntax), /encantar, /renomear, /lore, /editaritem (every item property) and /tiraritem."
+  - de: "Segundos para entrar na conta (mínimo 5). Passou disso, o jogador é desconectado. O tempo aparece nas telas\nde registro e login, e no modo antes-de-entrar uma tela de \"tempo esgotado\" avisa antes da desconexão."
+    para: "Seconds to log in (minimum 5). After that, the player is disconnected. The time shows on the sign-up\nand login screens, and in antes-de-entrar mode a \"time is up\" screen warns before disconnecting."
+  - de: "Segundos para entrar na conta (mínimo 5). Passou disso, o jogador é desconectado. O tempo aparece nas telas de registro e login, e no modo antes-de-entrar uma tela de \"tempo esgotado\" avisa antes da desconexão."
+    para: "Seconds to log in (minimum 5). After that, the player is disconnected. The time shows on the sign-up and login screens, and in antes-de-entrar mode a \"time is up\" screen warns before disconnecting."
+  - de: "Mostra o campo de e-mail (opcional) na tela de registro do modo antes-de-entrar. Só aparece se o envio\nde e-mail (seção email) estiver ligado e configurado: sem envio, o e-mail não serviria para recuperar a senha."
+    para: "Shows the (optional) e-mail field on the sign-up screen of antes-de-entrar mode. It only shows if e-mail\nsending (email section) is on and set up: without sending, the e-mail would be useless to recover the password."
+  - de: "Mostra o campo de e-mail (opcional) na tela de registro do modo antes-de-entrar. Só aparece se o envio de e-mail (seção email) estiver ligado e configurado: sem envio, o e-mail não serviria para recuperar a senha."
+    para: "Shows the (optional) e-mail field on the sign-up screen of antes-de-entrar mode. It only shows if e-mail sending (email section) is on and set up: without sending, the e-mail would be useless to recover the password."
+  - de: "Liga o envio de e-mail: recuperação de senha (/recuperarsenha e o botão da tela de login), confirmação do\ne-mail vinculado e o campo de e-mail (opcional) na tela de registro. Só funciona com o resto preenchido."
+    para: "Turns e-mail sending on: password recovery (/recuperarsenha and the login screen button), confirming the\nlinked e-mail and the (optional) e-mail field on the sign-up screen. It only works with the rest filled in."
+  - de: "Liga o envio de e-mail: recuperação de senha (/recuperarsenha e o botão da tela de login), confirmação do e-mail vinculado e o campo de e-mail (opcional) na tela de registro. Só funciona com o resto preenchido."
+    para: "Turns e-mail sending on: password recovery (/recuperarsenha and the login screen button), confirming the linked e-mail and the (optional) e-mail field on the sign-up screen. It only works with the rest filled in."
+  - de: "A cada quantos segundos repete as instruções no chat e no título da tela."
+    para: "Every how many seconds the instructions repeat in the chat and in the on-screen title."
 
 # Titles of the options in the configurator (the option keys in the .yml files stay the same).
 rotulos:

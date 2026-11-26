@@ -9,8 +9,8 @@
 #   Dois jeitos de pedir a senha (opção "modo"):
 #     antes-de-entrar -> uma tela com campos de senha aparece ENQUANTO o jogo conecta (depois de clicar
 #                        no servidor, antes de carregar o mundo). Só entra no mundo quem acertar a senha.
-#     no-jogo         -> o jogador entra no mundo, fica parado no local de espera (cego, invisível e sem
-#                        levar dano) e vê a mesma tela; também pode usar /registrar e /login no chat.
+#     no-jogo         -> o jogador entra no mundo e fica parado no local de espera (cego, invisível e sem
+#                        levar dano) até usar /registrar ou /login no chat (só comandos, sem tela).
 #                        Depois de entrar na conta, volta para onde estava quando saiu da última vez.
 #
 #   Até entrar na conta o jogador não fala nem lê o chat, não usa comandos (só os de login),
@@ -22,6 +22,9 @@
 #
 #   As senhas são guardadas embaralhadas (PBKDF2), nunca o texto da senha. Contas: dados/autenticacao.yml.
 #   Atenção: a tela do Minecraft não esconde o que é digitado (não existe campo de senha com ****).
+
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 3
 
 comandos:
   # Lista de comandos deste módulo no jogo: /autenticacao ?
@@ -43,7 +46,8 @@ configuracoes:
   # Se o servidor estiver em online-mode (contas originais), não pede senha e avisa no console.
   desligar-em-modo-online: true
 
-  # Segundos para entrar na conta. Passou disso, o jogador é desconectado.
+  # Segundos para entrar na conta (mínimo 5). Passou disso, o jogador é desconectado. O tempo aparece nas telas
+  # de registro e login, e no modo antes-de-entrar uma tela de "tempo esgotado" avisa antes da desconexão.
   tempo-limite-segundos: 90
 
   # Senhas erradas seguidas antes de desconectar.
@@ -76,10 +80,6 @@ configuracoes:
       - "password"
       - "minecraft"
 
-  registro:
-    # Mostra o campo de e-mail (opcional) na tela de registro.
-    pedir-email: true
-
   # Recusa quem tenta entrar com o nome de alguém que já está online e logado
   # (sem isso, em offline-mode, a pessoa derrubaria o dono da conta).
   bloquear-nome-em-uso: true
@@ -97,9 +97,7 @@ configuracoes:
     cegueira: true
     # Os outros jogadores não veem quem ainda não entrou na conta.
     esconder-dos-outros: true
-    # Abre a tela de registro/login. false = só os comandos /registrar e /login no chat.
-    mostrar-tela: true
-    # A cada quantos segundos repete as instruções no chat e na tela.
+    # A cada quantos segundos repete as instruções no chat e no título da tela.
     lembrete-segundos: 15
 
   # E-mail: para o jogador recuperar a senha sozinho. Sem isso, quem esquecer a senha precisa de um admin
@@ -108,6 +106,8 @@ configuracoes:
   # Senhas de app); use host smtp.gmail.com, porta 587, seguranca starttls, usuario = seu e-mail e
   # senha = a senha de app de 16 letras (não a senha normal).
   email:
+    # Liga o envio de e-mail: recuperação de senha (/recuperarsenha e o botão da tela de login), confirmação do
+    # e-mail vinculado e o campo de e-mail (opcional) na tela de registro. Só funciona com o resto preenchido.
     ligado: false
     host: "smtp.gmail.com"
     # 587 = starttls (mais comum) | 465 = ssl | 25 = nenhuma

@@ -848,7 +848,7 @@ modulos:
       - "Feito para servidores em **offline-mode** (pirata), onde qualquer pessoa pode entrar com qualquer nome. Cada jogador cria uma **senha** na primeira vez e precisa dela para entrar nas próximas. Em online-mode (contas originais) não é preciso: com `desligar-em-modo-online` o módulo não pede senha e avisa no console. O módulo vem **desligado** (`config.yml > modulos > autenticacao`)."
       - "# Os dois modos (`modo`)"
       - "- **antes-de-entrar** (padrão): depois de clicar no servidor, ainda na tela de \"Entrando no mundo\", aparece uma **tela do Minecraft com campos de senha**. Quem não acertar não chega a carregar o mundo: não vê nada, não aparece para ninguém e não dispara nada de outros plugins."
-      - "- **no-jogo**: o jogador entra no mundo e fica **parado no local de espera** (cego, invisível para os outros e sem levar dano) até entrar na conta. A mesma tela aparece por cima do jogo, e também dá para usar `/registrar` e `/login` no chat. Depois de entrar, ele volta para **onde estava quando saiu** da última vez (mesmo se o servidor cair no meio do caminho)."
+      - "- **no-jogo**: o jogador entra no mundo e fica **parado no local de espera** (cego, invisível para os outros e sem levar dano) até usar `/registrar` ou `/login` no chat. É só por comandos: a tela de senha é do modo antes-de-entrar. Depois de entrar, ele volta para **onde estava quando saiu** da última vez (mesmo se o servidor cair no meio do caminho)."
       - "**Versões:** as telas de senha só existem no **Paper 1.21.8 ou mais novo**. Nas versões anteriores (1.21.1 a 1.21.7) o módulo funciona sempre no modo **no-jogo**, só com `/registrar` e `/login` no chat, e avisa isso no console ao ligar."
       - "# A tela"
       - "Na primeira vez aparece a tela de **registro** (senha, repetir a senha e um e-mail opcional); nas outras, a de **login**. Os textos explicam passo a passo o que fazer e podem ser personalizados (idioma, seção `autenticacao`). Errar a senha mostra a tela de novo com o erro; depois de `tentativas` erros seguidos, ou passando `tempo-limite-segundos`, o jogador é desconectado com uma mensagem clara. Atenção: a tela do Minecraft **não esconde** o que é digitado (não existe campo com ****)."
@@ -1130,6 +1130,8 @@ variaveis-por-modulo:
     item: "Nome do item reparado."
   autenticacao:
     minimo: "Tamanho mínimo da senha (senha.minimo)."
+    tempo-limite: "Segundos para entrar na conta (tempo-limite-segundos); aparece nas telas de registro, login e tempo esgotado."
+    recuperacao: "Na tela de login: explica se o botão Esqueci a senha aparece, ou por que não (conta sem e-mail ou envio de e-mail desligado)."
     maximo: "Tamanho máximo da senha (senha.maximo)."
     restantes: "Quantas tentativas de senha ainda restam antes de desconectar."
     tentativas: "Quantas senhas erradas seguidas desconectam (tentativas)."

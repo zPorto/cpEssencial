@@ -215,17 +215,28 @@ autenticacao:
     - "<destaque>Crie uma senha</destaque> <normal>para proteger o seu nome: sem ela, ninguém mais consegue entrar como você."
     - ""
     - "<suave>1.</suave> <normal>Digite a senha nos dois campos ({minimo} a {maximo} caracteres, sem espaços)."
-    - "<suave>2.</suave> <normal>Se quiser, informe um e-mail para recuperar a senha caso esqueça."
-    - "<suave>3.</suave> <normal>Clique em <sucesso>Criar conta</sucesso>."
+    - "<suave>2.</suave> <normal>Clique em <sucesso>Criar conta</sucesso>."
     - ""
     - "<erro>Não use a mesma senha de outros sites.</erro> <suave>Guarde a senha: você vai precisar dela sempre que entrar."
+    - ""
+    - "<suave>⏱ Você tem</suave> <destaque>{tempo-limite} segundos</destaque> <suave>para criar a conta. Depois disso, a conexão é encerrada."
+  # Tela de registro (antes de entrar): linha sobre o campo de e-mail, que só aparece com o envio de e-mail ligado e configurado.
+  tela-registro-email: "<suave>E-mail (opcional):</suave> <normal>informe um para poder recuperar a senha se esquecer."
   # Título da tela de login: aparece para quem já tem conta, toda vez que entra no servidor.
   tela-login-titulo: "<primaria><bold>Bem-vindo(a) de volta!"
-  # Instruções da tela de login (acima do campo de senha).
+  # Instruções da tela de login (acima do campo de senha). {recuperacao} = uma das 3 linhas abaixo, conforme a conta.
   tela-login-texto:
     - "<normal>Olá, <secundaria>{jogador}</secundaria>! Digite a sua senha para entrar."
     - ""
-    - "<suave>Esqueceu a senha? Use o botão <destaque>Esqueci a senha</destaque> (se tiver um e-mail vinculado) ou fale com a equipe."
+    - "{recuperacao}"
+    - ""
+    - "<suave>⏱ Você tem</suave> <destaque>{tempo-limite} segundos</destaque> <suave>para entrar. Depois disso, a conexão é encerrada."
+  # Tela de login, {recuperacao}: a conta tem e-mail e o envio de e-mail está ligado (o botão "Esqueci a senha" aparece).
+  tela-login-recuperacao-com-email: "<suave>Esqueceu a senha? Clique em <destaque>Esqueci a senha</destaque> para receber um código no seu e-mail."
+  # Tela de login, {recuperacao}: a conta não tem e-mail vinculado (o botão não aparece).
+  tela-login-recuperacao-sem-email: "<suave>Esta conta não tem e-mail vinculado, por isso o botão</suave> <destaque>Esqueci a senha</destaque> <suave>não aparece. Se esquecer a senha, fale com a equipe. Depois de entrar, vincule um com</suave> <destaque>/email vincular <email></destaque><suave>."
+  # Tela de login, {recuperacao}: o envio de e-mail não está configurado no servidor (o botão não aparece para ninguém).
+  tela-login-recuperacao-desligada: "<suave>A recuperação de senha por e-mail não está ligada neste servidor. Se esquecer a senha, fale com a equipe."
   # Título da tela de recuperação: aparece depois de clicar em "Esqueci a senha".
   tela-recuperar-titulo: "<primaria><bold>Recuperar senha"
   # Instruções da tela de recuperação. {email} = o e-mail da conta (parcialmente escondido).
@@ -235,6 +246,17 @@ autenticacao:
     - "<suave>1.</suave> <normal>Abra o e-mail (veja também a caixa de spam)."
     - "<suave>2.</suave> <normal>Digite o código e a senha nova duas vezes."
     - "<suave>3.</suave> <normal>Clique em <sucesso>Trocar senha</sucesso>."
+  # Título da tela que aparece quando o tempo para entrar acaba (modo antes-de-entrar), antes da desconexão.
+  tela-tempo-titulo: "<erro><bold>Tempo esgotado"
+  # Texto dessa tela. {tempo-limite} = tempo-limite-segundos do autenticacao.yml.
+  tela-tempo-texto:
+    - "<normal>O tempo para entrar na conta acabou: eram</normal> <destaque>{tempo-limite} segundos</destaque><normal>."
+    - ""
+    - "<normal>Clique em</normal> <destaque>Sair do servidor</destaque> <normal>e conecte de novo ao servidor para tentar outra vez.</normal>"
+  # Antes de entrar: quando a tela de registro ou login aparece de novo (senha errada, voltar da recuperação), esta linha
+  # vem junto do aviso, com o tempo que resta naquele momento. A tela não conta sozinha: o Minecraft não deixa
+  # atualizar uma tela aberta sem apagar o que o jogador já digitou.
+  tela-tempo-restante: "<suave>⏱ Restam</suave> <destaque>{segundos} segundos</destaque> <suave>para entrar."
   # Modo no-jogo: título na tela de quem ainda não tem conta (linha 1 = título, linha 2 = subtítulo).
   titulo-espera-registro:
     - "<primaria>Crie a sua conta"
@@ -247,6 +269,12 @@ autenticacao:
   lembrete-registro: "{prefixo}<normal>Crie a sua conta: <destaque>/registrar <senha> <senha></destaque> <suave>({segundos}s)"
   # Modo no-jogo: lembrete no chat para quem já tem conta e ainda não entrou.
   lembrete-login: "{prefixo}<normal>Entre na sua conta: <destaque>/login <senha></destaque> <suave>({segundos}s)"
+  # Modo no-jogo (uma vez, com o envio de e-mail configurado): para quem ainda vai criar a conta.
+  lembrete-email-registro: "{prefixo}<suave>Depois de criar a conta, vincule um e-mail com</suave> <destaque>/email vincular <email></destaque> <suave>para poder recuperar a senha se esquecer."
+  # Modo no-jogo (uma vez, com o envio de e-mail configurado): a conta tem e-mail. {email} = o e-mail parcialmente escondido.
+  lembrete-email-recuperar: "{prefixo}<suave>Esqueceu a senha? Use</suave> <destaque>/recuperarsenha</destaque> <suave>para receber um código em</suave> <destaque>{email}</destaque><suave>."
+  # Modo no-jogo (uma vez, com o envio de e-mail configurado): a conta não tem e-mail vinculado.
+  lembrete-email-sem-email: "{prefixo}<suave>Esta conta não tem e-mail vinculado: se esquecer a senha, fale com a equipe. Depois de entrar, vincule um com</suave> <destaque>/email vincular <email></destaque><suave>."
   # Depois de criar a conta (pela tela ou /registrar): aparece para o jogador.
   registrado: "{prefixo}<sucesso>Conta criada! Bem-vindo(a), <destaque>{jogador}</destaque>. Lembre-se da sua senha."
   # Depois de entrar na conta (pela tela ou /login): aparece para o jogador.

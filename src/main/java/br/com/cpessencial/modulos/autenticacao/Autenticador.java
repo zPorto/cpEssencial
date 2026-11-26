@@ -92,6 +92,8 @@ final class Autenticador implements Listener {
         boolean cegou;
         boolean escondido;
         boolean travou;
+        /** Já recebeu o aviso sobre e-mail/recuperação de senha (só uma vez por espera). */
+        boolean avisouEmail;
         BukkitTask tarefa;
     }
 
@@ -171,8 +173,18 @@ final class Autenticador implements Listener {
         return Math.max(1, conf().getInt("tentativas", 5));
     }
 
+    /** Menor tempo aceito em tempo-limite-segundos (menos que isso não dá tempo de digitar a senha). */
+    static final int TEMPO_MINIMO = 5;
+    private int tempoAvisado = -1;
+
+    /** Segundos para entrar na conta: o tempo-limite-segundos do autenticacao.yml (no mínimo {@link #TEMPO_MINIMO}). */
     int tempoLimite() {
-        return Math.max(15, conf().getInt("tempo-limite-segundos", 90));
+        int v = conf().getInt("tempo-limite-segundos", 90);
+        if (v < TEMPO_MINIMO && v != tempoAvisado) {
+            tempoAvisado = v;
+            plugin.getLogger().warning("[autenticacao] tempo-limite-segundos: " + v + " é pouco; usando " + TEMPO_MINIMO + " segundos (o mínimo).");
+        }
+        return Math.max(TEMPO_MINIMO, v);
     }
 
     // ------------------------------------------------------------------ regras (qualquer thread)
@@ -458,6 +470,7 @@ final class Autenticador implements Listener {
         esp.proximoLembrete = System.currentTimeMillis() + segundos * 1000L;
         boolean registro = esp.tela == Telas.Tipo.REGISTRO;
         mod.msg(p, registro ? "lembrete-registro" : "lembrete-login", "jogador", p.getName(), "segundos", (esp.fim - System.currentTimeMillis()) / 1000);
+        avisarEmail(p, esp, registro);
         List<String> t = mod.linhas(registro ? "titulo-espera-registro" : "titulo-espera-login");
         if (!t.isEmpty()) {
             p.showTitle(Title.title(Texto.componente(t.getFirst(), "jogador", p.getName()),
@@ -466,21 +479,48 @@ final class Autenticador implements Listener {
         }
     }
 
-    /** Mostra a tela de senha; sem tela (desligada ou versão sem diálogos), manda o aviso no chat. Diz se mostrou a tela. */
-    boolean mostrarTela(Player p, Espera esp, Component aviso) {
-        ConfigurationSection nj = conf().getConfigurationSection("no-jogo");
-        if (dialogos == null || (nj != null && !nj.getBoolean("mostrar-tela", true))) {
-            if (aviso != null) p.sendMessage(aviso);
-            return false;
+    /**
+     * Modo no-jogo, uma vez por espera e só com o envio de e-mail configurado: diz como recuperar a senha
+     * (/recuperarsenha), que a conta não tem e-mail vinculado, ou, para quem vai criar a conta, como vincular um.
+     */
+    private void avisarEmail(Player p, Espera esp, boolean registro) {
+        if (esp.avisouEmail || !emailLigado()) return;
+        esp.avisouEmail = true;
+        if (registro) {
+            mod.msg(p, "lembrete-email-registro", "jogador", p.getName());
+            return;
         }
-        dialogos.mostrar(p, esp.tela, aviso, podeRecuperar(p.getName()), kvTela(p.getName(), (esp.fim - System.currentTimeMillis()) / 1000));
-        return true;
+        Contas.Conta c = contas.conta(p.getName());
+        if (c != null && c.email != null) mod.msg(p, "lembrete-email-recuperar", "jogador", p.getName(), "email", Email.mascarar(c.email));
+        else mod.msg(p, "lembrete-email-sem-email", "jogador", p.getName());
     }
 
+    /**
+     * Modo no-jogo: é só por comandos (/registrar e /login), com o jogador travado no local de espera. A tela de
+     * senha é do modo antes-de-entrar; aqui o aviso vai para o chat. Retorna false (nenhuma tela foi mostrada).
+     */
+    boolean mostrarTela(Player p, Espera esp, Component aviso) {
+        if (aviso != null) p.sendMessage(aviso);
+        return false;
+    }
+
+    /**
+     * Variáveis das telas: {jogador} {segundos} (quanto falta) {tempo-limite} (tempo-limite-segundos) {minimo} {maximo}
+     * {email} e {recuperacao} (por que o botão "Esqueci a senha" aparece ou não).
+     */
     Object[] kvTela(String nome, long segundos) {
         Contas.Conta c = contas.conta(nome);
-        return new Object[]{"jogador", nome, "segundos", Math.max(0, segundos), "minimo", Math.max(1, conf().getInt("senha.minimo", 6)),
-                "maximo", conf().getInt("senha.maximo", 32), "email", c == null ? "-" : Email.mascarar(c.email)};
+        return new Object[]{"jogador", nome, "segundos", Math.max(0, segundos), "tempo-limite", tempoLimite(),
+                "minimo", Math.max(1, conf().getInt("senha.minimo", 6)),
+                "maximo", conf().getInt("senha.maximo", 32), "email", c == null || c.email == null ? "-" : Email.mascarar(c.email),
+                "recuperacao", br.com.cpessencial.core.Texto.fmt(mod.bruto(chaveRecuperacao(c)))};
+    }
+
+    /** Explica o botão "Esqueci a senha": aparece (tem e-mail e o envio está ligado), sem e-mail na conta, ou envio desligado. */
+    private String chaveRecuperacao(Contas.Conta c) {
+        if (!emailLigado()) return "tela-login-recuperacao-desligada";
+        if (c == null || c.email == null) return "tela-login-recuperacao-sem-email";
+        return "tela-login-recuperacao-com-email";
     }
 
     /** Tira os efeitos da espera. voltar = levar de volta para a última posição. */
