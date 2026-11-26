@@ -66,7 +66,7 @@ final class LeitorItem {
     /** Nome do item para mensagens: o nome personalizado (com cores) ou o nome traduzido do Minecraft. */
     static Texto.Formatado nome(ItemStack it) {
         var meta = it.getItemMeta();
-        if (meta != null && meta.hasCustomName()) return Texto.fmt(MiniMessage.miniMessage().serialize(Objects.requireNonNull(meta.customName())));
+        if (meta != null && meta.hasDisplayName()) return Texto.fmt(MiniMessage.miniMessage().serialize(Objects.requireNonNull(meta.displayName())));
         return Texto.fmt("<lang:" + it.translationKey() + ">");
     }
 

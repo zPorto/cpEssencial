@@ -1,5 +1,6 @@
 package br.com.cpessencial.modulos.inventario;
 
+import br.com.cpessencial.core.Compat;
 import br.com.cpessencial.core.Ctx;
 import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Texto;
@@ -96,7 +97,7 @@ final class EditorItem {
             }
             case "planar" -> {
                 boolean b = simNao(c, prop, v);
-                meta.setGlider(b);
+                novo(prop, meta, "setGlider", new Class<?>[]{boolean.class}, b);
                 yield sim(b);
             }
             case "resistente-fogo" -> {
@@ -153,12 +154,12 @@ final class EditorItem {
             case "encantabilidade" -> {
                 if (v == null) throw Falha.uso("encantabilidade <numero|padrao>");
                 if (v.equalsIgnoreCase("padrao")) {
-                    meta.setEnchantable(null);
+                    novo(prop, meta, "setEnchantable", new Class<?>[]{Integer.class}, (Object) null);
                     yield mod.bruto("texto-padrao");
                 }
                 int n = c.inteiro(1);
                 if (n < 1) throw Falha.msg("valor-invalido", "propriedade", prop, "valor", v);
-                meta.setEnchantable(n);
+                novo(prop, meta, "setEnchantable", new Class<?>[]{Integer.class}, n);
                 yield n;
             }
             case "raridade" -> {
@@ -175,12 +176,12 @@ final class EditorItem {
             case "modelo" -> {
                 if (v == null) throw Falha.uso("modelo <namespace:id|padrao>");
                 if (v.equalsIgnoreCase("padrao")) {
-                    meta.setItemModel(null);
+                    novo(prop, meta, "setItemModel", new Class<?>[]{NamespacedKey.class}, (Object) null);
                     yield mod.bruto("texto-padrao");
                 }
                 NamespacedKey k = NamespacedKey.fromString(v.toLowerCase(Locale.ROOT));
                 if (k == null) throw Falha.msg("valor-invalido", "propriedade", prop, "valor", v);
-                meta.setItemModel(k);
+                novo(prop, meta, "setItemModel", new Class<?>[]{NamespacedKey.class}, k);
                 yield k.toString();
             }
             case "flags" -> flags(c, meta);
@@ -210,6 +211,26 @@ final class EditorItem {
         Boolean b = LeitorItem.simNao(v);
         if (b == null) throw Falha.uso(prop + " <sim|nao>");
         return b;
+    }
+
+    /** Propriedade que só existe em versões mais novas do Minecraft (1.21.2+): avisa se o servidor não tem. */
+    private static Object novo(String prop, ItemMeta meta, String metodo, Class<?>[] tipos, Object... args) {
+        try {
+            return Compat.chamar(meta, ItemMeta.class, metodo, tipos, args);
+        } catch (Compat.Indisponivel e) {
+            throw Falha.msg("indisponivel-na-versao", "propriedade", prop, "versao", Compat.versao());
+        }
+    }
+
+    /** Lê uma propriedade nova; nas versões que não têm, o item também não tem. */
+    private static Object ler(ItemMeta meta, String metodo) {
+        return Compat.metodo(ItemMeta.class, metodo).map(m -> {
+            try {
+                return m.invoke(meta);
+            } catch (ReflectiveOperationException e) {
+                return null;
+            }
+        }).orElse(null);
     }
 
     private String sim(boolean b) {
@@ -314,7 +335,7 @@ final class EditorItem {
     private void info(Ctx c, ItemStack it) {
         ItemMeta m = it.getItemMeta();
         String nenhum = mod.bruto("texto-nenhum");
-        String nome = m.hasCustomName() && m.customName() != null ? MiniMessage.miniMessage().serialize(m.customName()) : nenhum;
+        String nome = m.hasDisplayName() && m.displayName() != null ? MiniMessage.miniMessage().serialize(m.displayName()) : nenhum;
         List<String> lore = new ArrayList<>();
         if (m.hasLore() && m.lore() != null) for (Component l : m.lore()) lore.add(MiniMessage.miniMessage().serialize(l));
         List<String> enc = new ArrayList<>();
@@ -327,12 +348,12 @@ final class EditorItem {
         List<String> extras = new ArrayList<>();
         if (m.hasRarity()) extras.add(mod.bruto("info-raridade") + " " + LeitorItem.apelidoDe(LeitorItem.RARIDADES, m.getRarity()));
         if (m.hasMaxStackSize()) extras.add(mod.bruto("info-monte") + " " + m.getMaxStackSize());
-        if (m.hasItemModel()) extras.add(mod.bruto("info-modelo") + " " + m.getItemModel());
+        if (Boolean.TRUE.equals(ler(m, "hasItemModel"))) extras.add(mod.bruto("info-modelo") + " " + ler(m, "getItemModel"));
         if (m.hasEnchantmentGlintOverride()) extras.add(mod.bruto("info-brilho") + " " + sim(Boolean.TRUE.equals(m.getEnchantmentGlintOverride())));
-        if (m.isGlider()) extras.add(mod.bruto("info-planar"));
+        if (Boolean.TRUE.equals(ler(m, "isGlider"))) extras.add(mod.bruto("info-planar"));
         if (m.isFireResistant()) extras.add(mod.bruto("info-resistente-fogo"));
         if (m.isHideTooltip()) extras.add(mod.bruto("info-esconder-descricao"));
-        if (m.hasEnchantable()) extras.add(mod.bruto("info-encantabilidade") + " " + m.getEnchantable());
+        if (Boolean.TRUE.equals(ler(m, "hasEnchantable"))) extras.add(mod.bruto("info-encantabilidade") + " " + ler(m, "getEnchantable"));
         if (m instanceof PotionMeta pm) {
             for (PotionEffect e : pm.getCustomEffects()) extras.add(LeitorItem.chave(e.getType()) + " " + (e.getAmplifier() + 1) + " (" + e.getDuration() / 20 + "s)");
             if (pm.hasColor() && pm.getColor() != null) extras.add(mod.bruto("info-cor") + " " + LeitorItem.hex(pm.getColor()));

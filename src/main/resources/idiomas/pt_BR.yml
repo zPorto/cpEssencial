@@ -1525,6 +1525,7 @@ interface:
     editado: "{prefixo}<sucesso><destaque>{propriedade}</destaque> do item: <destaque>{valor}</destaque>"
     propriedade-invalida: "{prefixo}<erro>Propriedade <destaque>{propriedade}</destaque> não existe. <normal>Use: {lista}"
     nao-suporta: "{prefixo}<erro>Este item não tem <destaque>{propriedade}</destaque>."
+    indisponivel-na-versao: "{prefixo}<erro>A propriedade <destaque>{propriedade}</destaque> não existe no Minecraft {versao} (precisa da 1.21.2 ou mais nova)."
     valor-invalido: "{prefixo}<erro>Valor inválido para <destaque>{propriedade}</destaque>: <destaque>{valor}</destaque>."
     atributo-invalido: "{prefixo}<erro>O atributo <destaque>{atributo}</destaque> não existe."
     atributo-nao-tem: "{prefixo}<erro>O item não tem o atributo <destaque>{atributo}</destaque>."

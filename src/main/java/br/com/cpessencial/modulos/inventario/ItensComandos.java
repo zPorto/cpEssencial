@@ -121,12 +121,12 @@ final class ItensComandos {
             String nome = c.resto(0);
             if (nome.isBlank()) throw Falha.uso();
             if (nome.equalsIgnoreCase("limpar")) {
-                it.editMeta(m -> m.customName(null));
+                it.editMeta(m -> m.displayName(null));
                 guardar(p, it);
                 c.msg("nome-removido");
                 return;
             }
-            it.editMeta(m -> m.customName(Texto.item(nome)));
+            it.editMeta(m -> m.displayName(Texto.item(nome)));
             guardar(p, it);
             c.msg("renomeado", "nome", Texto.fmt(nome));
         }, "renomear", "rename").descricao("Muda o nome do item da mão (aceita cores)")
