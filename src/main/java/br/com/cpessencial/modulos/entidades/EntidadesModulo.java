@@ -19,6 +19,10 @@ import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.server.ServerCommandEvent;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,7 +46,7 @@ public final class EntidadesModulo extends Modulo {
         return a.categoria() ? br.com.cpessencial.core.Texto.limpo(bruto("entidades-tipo-" + a.nome())) : a.nome();
     }
 
-    /** Categorias (com os nomes em inglês do Essentials como apelido). */
+    /** Categorias (com os nomes em inglês como apelido). */
     private static final Map<String, String> APELIDOS = Map.ofEntries(
             Map.entry("all", "mobs"), Map.entry("hostile", "hostis"), Map.entry("monsters", "hostis"),
             Map.entry("monstros", "hostis"), Map.entry("animals", "passivos"), Map.entry("passive", "passivos"),
@@ -58,9 +62,37 @@ public final class EntidadesModulo extends Modulo {
         super(plugin, "entidades", "Entidades");
     }
 
+    /** O comando /remover (para saber se o /killall é um nome dele). */
+    private br.com.cpessencial.core.Comando cmdRemover;
+
+    /**
+     * /killall sem nada = /killall mobs (só pelo nome killall: o /remover continua pedindo o tipo). Só compara o
+     * texto do comando digitado, sem custo para os outros comandos.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void aoDigitarComando(PlayerCommandPreprocessEvent e) {
+        String r = killallSemTipo(e.getMessage());
+        if (r != null) e.setMessage(r);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void aoDigitarNoConsole(ServerCommandEvent e) {
+        String r = killallSemTipo(e.getCommand());
+        if (r != null) e.setCommand(r);
+    }
+
+    private String killallSemTipo(String linha) {
+        if (linha.length() > 24) return null;
+        String t = linha.strip();
+        String nome = (t.startsWith("/") ? t.substring(1) : t).toLowerCase(Locale.ROOT);
+        if (nome.startsWith("cpessencial:")) nome = nome.substring("cpessencial:".length());
+        if (!nome.equals("killall") || cmdRemover == null || !apelidos(cmdRemover).contains("killall")) return null;
+        return t + " mobs";
+    }
+
     @Override
     protected void registrarComandos() {
-        comando("remover", Permissoes.ENTIDADES_REMOVER, "<tipo> [raio|mundo|todos]", this::remover, "remover", "killall", "eliminar")
+        cmdRemover = comando("remover", Permissoes.ENTIDADES_REMOVER, "<tipo> [raio|mundo|todos]", this::remover, "remover", "eliminar", "killall")
                 .descricao("Remove todas as entidades de um tipo (mobs, itens no chão, xp...) no mundo")
                 .sugestoes(c -> switch (c.digitando()) {
                     case 0 -> {
@@ -104,20 +136,64 @@ public final class EntidadesModulo extends Modulo {
             mundos = List.of(c.mundo(1));
         }
 
+        Protecao prot = protecao();
+        double raio2 = raio * raio;
+        if (br.com.cpessencial.core.Agenda.FOLIA) {
+            removerNoFolia(c, alvo, prot, mundos, centro, raio, raio2);
+            return;
+        }
         Map<String, Integer> porTipo = new LinkedHashMap<>();
         int total = 0;
-        double raio2 = raio * raio;
         for (World w : mundos) {
             for (Entity e : w.getEntities()) {
                 if (e instanceof Player || !e.isValid()) continue;
                 if (centro != null && e.getLocation().distanceSquared(centro) > raio2) continue;
-                if (!alvo.filtro().test(e) || protegido(e, alvo)) continue;
+                if (!alvo.filtro().test(e) || protegido(e, alvo, prot)) continue;
                 e.remove();
                 total++;
                 porTipo.merge(e.getType().getKey().getKey(), 1, Integer::sum);
             }
         }
 
+        relatar(c, alvo, mundos, centro, raio, total, porTipo);
+    }
+
+    /**
+     * Folia: cada entidade só pode ser lida e removida na thread da região dela. Cada uma é conferida na sua thread, e o
+     * resultado sai quando todas responderem.
+     */
+    private void removerNoFolia(Ctx c, Alvo alvo, Protecao prot, List<World> mundos, Location centro, double raio, double raio2) {
+        java.util.concurrent.atomic.AtomicInteger total = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger faltam = new java.util.concurrent.atomic.AtomicInteger(1);
+        Map<String, Integer> porTipo = new java.util.concurrent.ConcurrentHashMap<>();
+        Runnable umaMenos = () -> {
+            if (faltam.decrementAndGet() == 0) {
+                br.com.cpessencial.core.Agenda.tarefa(plugin, () -> relatar(c, alvo, mundos, centro, raio, total.get(), new LinkedHashMap<>(porTipo)));
+            }
+        };
+        for (World w : mundos) {
+            for (Entity e : w.getEntities()) {
+                if (e instanceof Player) continue;
+                faltam.incrementAndGet();
+                var t = e.getScheduler().run(plugin, x -> {
+                    try {
+                        if (!e.isValid()) return;
+                        if (centro != null && (e.getWorld() != centro.getWorld() || e.getLocation().distanceSquared(centro) > raio2)) return;
+                        if (!alvo.filtro().test(e) || protegido(e, alvo, prot)) return;
+                        e.remove();
+                        total.incrementAndGet();
+                        porTipo.merge(e.getType().getKey().getKey(), 1, Integer::sum);
+                    } finally {
+                        umaMenos.run();
+                    }
+                }, umaMenos);
+                if (t == null) umaMenos.run();
+            }
+        }
+        umaMenos.run();
+    }
+
+    private void relatar(Ctx c, Alvo alvo, List<World> mundos, Location centro, double raio, int total, Map<String, Integer> porTipo) {
         String lugar = br.com.cpessencial.core.Texto.limpo(centro != null
                 ? bruto("entidades-lugar-raio").replace("{raio}", formatar(raio))
                 : mundos.size() == 1 ? bruto("entidades-lugar-mundo").replace("{mundo}", mundos.getFirst().getName())
@@ -170,22 +246,29 @@ public final class EntidadesModulo extends Modulo {
      * Proteções do arquivo entidades.yml. Pedir a própria categoria (domesticados, nomeados) ignora a
      * proteção dela; os tipos de "tipos-protegidos" só saem quando pedidos pelo nome (ex.: /remover villager).
      */
-    private boolean protegido(Entity e, Alvo alvo) {
+    /** As proteções do entidades.yml, lidas uma vez por comando (e não uma vez por entidade). */
+    private record Protecao(boolean domesticados, boolean comNome, boolean corda, boolean montado, java.util.Set<EntityType> tipos) {}
+
+    private Protecao protecao() {
+        java.util.Set<EntityType> tipos = java.util.EnumSet.noneOf(EntityType.class);
+        for (String s : conf().getStringList("tipos-protegidos")) {
+            EntityType t = tipo(s.trim());
+            if (t != null) tipos.add(t);
+        }
+        return new Protecao(conf().getBoolean("proteger.domesticados", true), conf().getBoolean("proteger.com-nome", true),
+                conf().getBoolean("proteger.presos-na-corda", true), conf().getBoolean("proteger.com-alguem-montado", true), tipos);
+    }
+
+    private boolean protegido(Entity e, Alvo alvo, Protecao p) {
         boolean pediuDomesticados = alvo.nome().equals("domesticados");
         boolean pediuNomeados = alvo.nome().equals("nomeados");
-        if (!pediuDomesticados && conf().getBoolean("proteger.domesticados", true) && e instanceof Tameable t && t.isTamed()) return true;
-        if (!pediuNomeados && conf().getBoolean("proteger.com-nome", true) && e instanceof Mob && e.customName() != null) return true;
-        if (conf().getBoolean("proteger.presos-na-corda", true) && e instanceof Mob m && m.isLeashed()) return true;
-        if (conf().getBoolean("proteger.com-alguem-montado", true)) {
-            for (Entity p : e.getPassengers()) if (p instanceof Player) return true;
+        if (!pediuDomesticados && p.domesticados() && e instanceof Tameable t && t.isTamed()) return true;
+        if (!pediuNomeados && p.comNome() && e instanceof Mob && e.customName() != null) return true;
+        if (p.corda() && e instanceof Mob m && m.isLeashed()) return true;
+        if (p.montado()) {
+            for (Entity q : e.getPassengers()) if (q instanceof Player) return true;
         }
-        if (alvo.categoria()) {
-            String id = e.getType().getKey().getKey();
-            for (String s : conf().getStringList("tipos-protegidos")) {
-                if (s.trim().replace("minecraft:", "").equalsIgnoreCase(id)) return true;
-            }
-        }
-        return false;
+        return alvo.categoria() && p.tipos().contains(e.getType());
     }
 
     private static String detalhes(Map<String, Integer> porTipo) {

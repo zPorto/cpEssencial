@@ -14,8 +14,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /punicoes ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [punicoes]
   kick: [kick, expulsar]
   ban: [ban, banir]
   tempban: [tempban, banirtemp]
@@ -30,7 +28,10 @@ configuracoes:
   # para cá com o mesmo nome (ex.: motivo-padrao: "...") e ele passa a valer no lugar do idioma.
   formato-data: "dd/MM/yyyy HH:mm"
 
-  # Quem vê o anúncio da punição: todos | staff (cpessencial.punicoes.notificar) | ninguem
+  # Quem vê o anúncio da punição:
+  #   todos   = todo o servidor
+  #   staff   = só a equipe (quem tem cpessencial.punicoes.notificar)
+  #   ninguem = ninguém (fica só no console)
   anunciar: todos
 
 # As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "punicoes:"

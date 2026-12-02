@@ -21,8 +21,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /kits ?
-  ajuda: [kits]
   kit: [kit]
   kits: [kits]
   criarkit: [criarkit, createkit]

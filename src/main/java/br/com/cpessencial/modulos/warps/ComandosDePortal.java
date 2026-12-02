@@ -107,7 +107,7 @@ final class ComandosDePortal {
         if (segundos > 0) pendentes.put(p.getUniqueId(), new Object[]{System.currentTimeMillis() + segundos * 1000L, cmd});
         p.performCommand(cmd);
         if (segundos > 0) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            br.com.cpessencial.core.Agenda.depois(plugin, () -> {
                 Object[] pend = pendentes.get(p.getUniqueId());
                 if (pend == null || pend[1] != cmd) return;
                 pendentes.remove(p.getUniqueId());

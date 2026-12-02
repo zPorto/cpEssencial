@@ -1,88 +1,144 @@
-# cpEssencial 1.0-SNAPSHOT-b6
+# cpEssencial 1.0-SNAPSHOT-b7
 
 > ### Resumo desta versão
 > | | Nesta versão | Total |
 > |---|---|---|
-> | Módulos | 0 novos · **1 atualizado** (Autenticação) · correções no configurador | **17** |
-> | Comandos | 0 novos | **83** |
-> | Permissões | 0 novas | **101** |
-> | Mensagens | **+10** (todas da Autenticação) | — |
-> | Opções de configuração | **−2** na Autenticação (`no-jogo.mostrar-tela` e `registro.pedir-email` saíram) | — |
-> | Arquivos de configuração | **Novo:** versão em cada arquivo (`versao-do-arquivo`), com atualização automática | **18 arquivos** |
-> | Compatibilidade | — | **Paper 1.21.1 até 26.3** |
+> | Módulos | **5 novos** (Gestão, Chat, Vitrine, Discord e Cluster, que substitui o Árvores) · **atualizados:** Aliases, Nick, Inventário, Entidades, Mensagens de Eventos e Geral | **21** |
+> | Comandos | **+36** | **119** |
+> | Permissões | **+62** | **163** |
+> | Banco de dados | **Novo:** SQLite, H2, MySQL, MariaDB, PostgreSQL ou MongoDB (vem desligado) | — |
+> | Integrações | **Novas:** LuckPerms, PlaceholderAPI e TAB (todas opcionais) | — |
+> | Arquivos de configuração | **+5** (`gestao`, `chat`, `vitrine`, `discord`, `cluster`) · **−1** (`arvores`, levado para o `cluster`) | **22 arquivos** |
+> | Compatibilidade | **Novo:** Purpur e Folia, no mesmo `.jar` | **Paper e Purpur 1.21.1 até 26.3 · Folia 1.21.4 até 26.3** |
 
-Mudanças desde o **1.0-SNAPSHOT-b5**.
+Mudanças desde o **1.0-SNAPSHOT-b6**.
 
 ## Changelog
 
-**Autenticação**
-- Corrigido: a tela antes de entrar ficava em "Aguardando o servidor..." ao clicar em um botão, e a desconexão só aparecia depois de clicar em "Voltar".
-- Corrigido: quando o tempo para entrar acabava, a tela travava; agora aparece a tela **"Tempo esgotado"** na hora.
-- Corrigido: o `tempo-limite-segundos` era sempre pelo menos 15; agora vale o número da config (mínimo 5, com aviso no console).
-- Novo: as telas de registro e login mostram o tempo para entrar; ao reaparecer (senha errada, voltar), mostram quanto tempo resta.
-- Novo: a tela de login explica por que o botão "Esqueci a senha" aparece ou não (conta sem e-mail, ou envio de e-mail desligado).
-- Novo: o campo de e-mail do registro só aparece com o envio de e-mail ligado e configurado; o passo fixo sobre e-mail saiu do texto da tela.
-- Novo: no modo `no-jogo`, aviso único no chat sobre e-mail e recuperação de senha (com o envio de e-mail ligado).
-- Mudou: o modo `no-jogo` é só por comandos (`/registrar` e `/login`); a tela de senha ficou só no `antes-de-entrar`.
-- Removido: as opções `no-jogo.mostrar-tela` e `registro.pedir-email` (saem sozinhas dos arquivos dos servidores).
+**Gestão** <sub>(novo)</sub>
+- Novo: `/vanish`, `/deus`, `/voar`, `/velocidade` e `/modojogo`, para você ou para outro jogador.
+- Novo: `/silenciar` (com tempo e motivo) e `/dessilenciar`.
+- Novo: `/visto`, `/info`, `/perto` e `/posicao` para acompanhar os jogadores.
+- Novo: `/sudo`, `/anunciar`, `/expulsartodos`, `/apagarfogo`, `/queimar` e `/relampago`.
+- Novo: quem está invisível não aparece na lista, entra e sai sem aviso e não conta no `{equipe}`.
+
+**Chat** <sub>(novo)</sub>
+- Novo: `/limparchat` (o seu chat ou o de todos), `/travarchat`, `/chatlento`, `/espiarcomandos` e `/historicochat`.
+- Novo: bloqueio de mensagem repetida (vem desligado).
+- Não muda o formato das mensagens: funciona junto com qualquer plugin de chat.
+
+**Vitrine** <sub>(novo)</sub>
+- Novo: vários MOTDs (sorteados ou em ordem), centralizados sozinhos, com ícone próprio e para quem já entrou ou para visitantes.
+- Novo: contagem de jogadores personalizada e popup ao passar o mouse na contagem (texto livre ou lista de jogadores com apelidos, tags e ordem por grupo).
+- Novo: contagem regressiva para uma data (`{contagem-regressiva}`).
+- Novo: modo manutenção com `/manutencao`, com lista de quem pode entrar.
+- Novo: `/vitrine` abre um menu com a prévia de tudo; no Configurador, a prévia é igual à lista de servidores do Minecraft.
+
+**Discord** <sub>(novo, vem desligado)</sub>
+- Novo: chat do jogo e do Discord nos dois sentidos, com a cabeça do jogador.
+- Novo: entradas, saídas, mortes e conquistas no Discord, e o status do bot.
+- Novo: comandos no Discord (`/lista`, `/vincular`, `/executar`) e uma cópia do console.
+- Novo: vínculo de contas com `/vincular` e `/desvincular`, com cargos do Discord e grupos do Minecraft.
+- O token do bot nunca aparece no console nem nas páginas.
+
+**Cluster** <sub>(substitui o Árvores)</sub>
+- Novo: quebra um veio de minério inteiro de uma vez, além da árvore inteira.
+- Novo: grupos de blocos configuráveis, cada um com suas ferramentas, limite e permissão.
+- Novo: `/cluster` abre um menu em que cada jogador liga/desliga, escolhe os grupos e como ativa (em pé, agachado ou sempre).
+- Mudou: o módulo Árvores virou o Cluster. As opções, as mudas protegidas e as permissões antigas passam sozinhas para o nome novo.
+
+**Aliases**
+- Novo: `/aliases editar` muda um atalho no jogo (comando, descrição, permissão e abreviações).
+- Novo: abreviações, palavras curtas que o jogador digita no lugar de uma maior. Ex.: com `c -> creative`, `/gmo c` funciona como `/gmo creative`.
+- Novo: o `/gm` vem com o plugin como exemplo e não pode ser alterado nem removido.
+- Novo: todo atalho fica com todos os campos no arquivo e no Configurador, mesmo os vazios, incluindo os criados no jogo.
+- Mudou: a lista `trocar-primeiro-argumento` passou a se chamar `abreviacoes` (o arquivo é atualizado sozinho).
+
+**Nick**
+- Mudou: `/nick <jogador> <apelido>` para mudar o apelido de outro jogador (antes era `/nick <apelido> <jogador>`).
+- Novo: o apelido aparece em qualquer plugin de chat e na lista do plugin TAB, sem configurar nada neles.
+- Novo: placeholders `%cpessencial_nick%`, `%cpessencial_nick_sem_cor%`, `%cpessencial_nome_real%` e outros (com o PlaceholderAPI).
+- Novo: tag do LuckPerms junto do apelido (opcional).
+- Novo: os comandos que pedem um jogador também o acham pelo apelido (ex.: `/tp Pedrinho`).
+- Novo: permissões por cor e por formatação, cores hex, letras embaralhadas, `so-cores` (só as cores do próprio nome) e `sem-prefixo`.
+- Novo: palavras proibidas aceitam expressões regulares (`regex:`), e dá para escolher se as cores contam no tamanho.
+- Novo: quem está invisível aparece com o nome real (o apelido não denuncia quem está escondido).
+- Novo: `/nomereal` aceita só um pedaço do apelido.
+
+**Inventário**
+- Novo: `/bancada`, `/bigorna`, `/encantamento`, `/rebolo`, `/cortador`, `/tear`, `/cartografia` e `/ferraria` abrem a mesa em qualquer lugar, para você ou para outro jogador.
+
+**Entidades**
+- Novo: `/killall` sem nada remove os mobs.
+
+**Mensagens de Eventos**
+- Novo: quem está invisível entra e sai sem aviso.
+- Novo: as mensagens de morte também vão para o Discord.
+
+**Geral** (`/cpessencial`)
+- Novo: `/cpe <modulo>` mostra os comandos de um módulo; em `/cpe modulos`, clicar num módulo faz o mesmo.
+- Novo: `/cpe banco` mostra se o banco de dados está conectado.
+- Novo: `/cpe paginas`, `/cpe configurador` e `/cpe documentacao` mostram links para abrir as páginas no navegador ou copiar o endereço.
+- Novo: o menu do `/cpe comandos` mostra uma linha por categoria, com os módulos dela.
+- Mudou: a lista de comandos de cada módulo (`/<modulo> ?`) tem nome fixo; a opção `ajuda` saiu dos arquivos dos módulos.
+
+**Banco de dados** <sub>(novo)</sub>
+- Novo: os dados do plugin (warps, casas, kits, contas, tempo de jogo...) podem ir para SQLite, H2, MySQL, MariaDB, PostgreSQL ou MongoDB.
+- Novo: seção `banco-de-dados` no `config.yml` e aba **Banco de dados** no Configurador.
 
 **Configurador**
-- Corrigido: no configurador, o `modo` da Autenticação mostrava as escolhas do Tutorial (`gui`/`texto`); agora mostra `antes-de-entrar`/`no-jogo`.
-- Corrigido: no configurador, o `exibicao` dos Kits aparecia como lista de escolhas; agora é texto livre.
-- Novo: no configurador, o `email.seguranca` da Autenticação virou lista de escolhas (`starttls`, `ssl`, `nenhuma`).
+- Novo: menu lateral novo, que se adapta ao celular, tem grupos que abrem e fecham, largura ajustável e modo compacto.
+- Novo: botão **⟳ Atualizar dados** traz o que mudou por comandos no jogo (ex.: um atalho criado com `/aliases criar`). O plugin também atualiza as páginas sozinho alguns segundos depois desses comandos.
+- Novo: as listas (atalhos, warps, cenas, formatos por grupo, grupos do Cluster) mostram todos os campos possíveis, mesmo os vazios.
+- Novo: senhas e tokens podem ser trocados pelo Configurador, mas nunca aparecem.
+- Novo: a Vitrine fica em Identidade visual, com a prévia da lista de servidores.
+- Corrigido: com o banco de dados ligado, as mudanças em warps feitas pelo Configurador se perdiam ao recarregar.
+
+**Documentação**
+- Novo: o mesmo menu lateral novo do Configurador, com o botão **⟳ Atualizar dados** e a data dos dados.
+- Novo: páginas dos módulos novos e das opções novas, em português e inglês.
+
+**Compatibilidade**
+- Novo: Purpur (1.21.1 até 26.3) e Folia (1.21.4 até 26.3), com o mesmo `.jar` do Paper.
+- Novo: integração opcional com LuckPerms, PlaceholderAPI e TAB.
 
 **Arquivos de configuração**
-- Novo: `versao-do-arquivo` no topo do `config.yml` e de cada `modulos/*.yml`.
-- Novo: atualização automática ao instalar uma versão nova, com cópia do arquivo antigo em `backups/`.
-- Novo: textos padrão antigos das mensagens são trocados pelos novos (os personalizados ficam).
+- `config.yml` na versão 4, `aliases.yml` na 3, `nick.yml` na 3 e `vitrine.yml` na 2, todos atualizados sozinhos.
+- Os comentários das opções de escolha explicam cada valor (ex.: `todos`, `staff` e `ninguem`).
 
-**Compilação**
-- Corrigido: o `build.ps1` só achava o JDK em `C:\Program Files\Java`; agora procura também em Eclipse Adoptium, Microsoft, Zulu e Corretto, usando a versão mais nova.
+**Desempenho e estabilidade**
+- Correção de bugs e melhoria de performance.
+- Melhorias de estabilidade.
+- Menos trabalho na thread principal do servidor ao ligar, recarregar, salvar e gerar as páginas.
 
-## Autenticação: telas antes de entrar
+## Banco de dados
 
-- **Sem "Aguardando o servidor...":** os botões fecham a tela na hora. O servidor responde com a próxima tela (senha errada, recuperação) ou com a desconexão, que agora aparece direto.
-  - Entre uma tela e outra, pode aparecer rapidamente a tela de "conectando" do Minecraft.
-- **Tempo esgotado:** quando o `tempo-limite-segundos` acaba, a tela de senha é trocada pela tela **"Tempo esgotado"**.
-  - Ela mostra quanto tempo o jogador tinha e tem o botão "Sair do servidor".
-  - Se o jogador não clicar, a desconexão acontece em 20 segundos.
-- **Tempo nas telas:** "⏱ Você tem 90 segundos para entrar." Quando a tela aparece de novo, vem junto "Restam X segundos".
-  - A tela não conta sozinha: o Minecraft não deixa atualizar uma tela aberta sem apagar o que o jogador já digitou.
+Vem **desligado**: os dados continuam nos arquivos da pasta `dados/`, o suficiente para a maioria dos servidores. Para ligar, use a aba **Banco de dados** do Configurador ou a seção `banco-de-dados` do `config.yml` e reinicie o servidor.
 
-| Situação da conta | Linha na tela de login | Botão "Esqueci a senha" |
-|---|---|---|
-| Tem e-mail e o envio está ligado | Explica que o botão manda um código por e-mail | Aparece |
-| Não tem e-mail vinculado | Explica o motivo e como vincular com `/email vincular <email>` | Não aparece |
-| Envio de e-mail desligado no servidor | Explica que a recuperação não está ligada | Não aparece |
+| Tipo | O que precisa |
+|---|---|
+| `sqlite` ou `h2` | Nada: o banco é um arquivo na pasta do plugin. |
+| `mysql`, `mariadb`, `postgresql` ou `mongodb` | Endereço, porta, nome do banco, usuário e senha (ou um endereço completo em `uri`). |
 
-## Autenticação: modo no-jogo
+- Na primeira vez, o que já está em `dados/` vai sozinho para o banco.
+- O plugin grava no banco fora do tick, e a cópia em `dados/` continua sendo gravada. Se o banco cair, nada se perde.
+- Vários servidores no mesmo banco: use um `prefixo-das-tabelas` para cada um (ex.: `lobby_` e `survival_`).
+- Os drivers que não vêm no Paper são baixados do Maven Central na primeira vez, conferidos pelo SHA-256.
+- `/cpe banco` mostra se está conectado.
 
-- O jogador fica travado no local de espera e entra com `/registrar` ou `/login`. Não abre mais a tela de senha.
-- **Com o envio de e-mail ligado**, recebe um aviso no chat uma vez, junto do primeiro lembrete:
-  - Vai criar a conta: sugere vincular um e-mail depois com `/email vincular`.
-  - Conta com e-mail: indica o `/recuperarsenha`, mostrando o e-mail parcialmente escondido.
-  - Conta sem e-mail: explica que a recuperação não está disponível e como vincular um depois de entrar.
+## Abrir as páginas pelo jogo
 
-## Versão dos arquivos de configuração
+`/cpe configurador` e `/cpe documentacao` mostram um link com dois botões:
 
-Cada arquivo de configuração tem agora `versao-do-arquivo: N` no topo. Quando você instala uma versão nova do plugin, cada arquivo mais antigo que o do `.jar` é atualizado sozinho:
+- **[Abrir no navegador]:** o servidor abre a página no navegador do computador onde ele roda. Funciona quando você joga no mesmo computador do servidor.
+- **[Copiar endereço]:** copia o endereço da página para colar no navegador.
 
-- Uma cópia do arquivo antigo vai para `backups/`, por exemplo `backups/modulos_autenticacao.v1.yml`.
-- As **opções novas** entram com os comentários, sem mexer no que você mudou.
-- Itens que você apagou de listas que você mesmo cria (seções da `/ajuda`, cenas, aliases, formatos por grupo, períodos do `/tempo`, destinos de portais) não voltam.
-- Opções que **mudaram de nome ou saíram** são tratadas por migrações. Nesta versão, o `autenticacao.yml` vai até a versão 3 e perde o `no-jogo.mostrar-tela` e o `registro.pedir-email`.
-- O console lista o que foi acrescentado em cada arquivo.
+O Minecraft não abre arquivos do computador direto pelo chat, só endereços da internet. Por isso o botão Abrir pede ao servidor para abrir o navegador.
 
-Os textos das telas de login e registro também se atualizam sozinhos, mas só se ainda forem exatamente o padrão antigo. Textos personalizados ficam como estão.
+## Atualizando do b6
 
-## Atualizando do b5
-
-- Troque o .jar e reinicie.
-  - Na primeira vez, todos os arquivos de configuração passam da versão 0 para a atual, com cópia em `backups/`. O console mostra o que foi acrescentado.
-- **Se você usa a Autenticação:**
-  - O campo de e-mail do registro e o botão "Esqueci a senha" só aparecem com o `email.ligado: true` e o SMTP configurado.
-  - O modo `no-jogo` agora é só por comandos.
-
----
-
-cpEssencial — feito por **zPorto**. © 2026 zPorto. Todos os direitos reservados.
+- Troque o `.jar` e reinicie. Os arquivos de configuração se atualizam sozinhos, com cópia dos antigos em `backups/`.
+- **Módulos novos:** Gestão, Chat e Cluster vêm ligados. A Vitrine vem desligada em servidores que já existiam, para não trocar o seu MOTD sem você pedir. O Discord vem desligado (precisa de um bot). Ligue ou desligue em `config.yml > modulos` ou no Configurador.
+- **Árvores → Cluster:** as suas opções, as mudas protegidas, o liga/desliga e os pacotes de permissões passam sozinhos para o Cluster. As permissões `cpessencial.arvores.*` continuam valendo.
+- **`/nick` de outro jogador:** agora é `/nick <jogador> <apelido>`.
+- **Aliases:** `trocar-primeiro-argumento` vira `abreviacoes`. No jogo, use `/aliases editar <atalho> abreviacao <curta> <completa>`; o `trocar` antigo continua aceito.

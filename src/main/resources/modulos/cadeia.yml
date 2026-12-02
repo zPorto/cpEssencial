@@ -21,8 +21,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /cadeia ?
-  ajuda: [cadeia]
   prender: [prender, jail]
   soltar: [soltar, unjail]
   presos: [presos, jails]
@@ -84,7 +82,10 @@ configuracoes:
     pegar-itens: false
     soltar-itens: false
 
-  # Quem vê o aviso de prisão: todos | staff (cpessencial.cadeia.notificar) | ninguem
+  # Quem vê o aviso de prisão:
+  #   todos   = todo o servidor
+  #   staff   = só a equipe (quem tem cpessencial.cadeia.notificar)
+  #   ninguem = ninguém (fica só no console)
   anunciar: todos
   # O motivo padrão, o prefixo silencioso e o nome do console ficam em idiomas/<idioma>.yml >
   # opcoes.cadeia (copie para cá com o mesmo nome para mudar só neste servidor).

@@ -9,7 +9,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
 import java.util.List;
@@ -35,7 +34,7 @@ final class SessaoTutorial {
     private Entity camera;
     private boolean planoB;
     private int tentativasPrender;
-    private BukkitTask tarefa;
+    private br.com.cpessencial.core.Agenda.Tarefa tarefa;
 
     private int indice = -1;
     private boolean emTransicao;
@@ -72,10 +71,10 @@ final class SessaoTutorial {
     void iniciar() {
         Location primeira = cenas.getFirst().ponto();
         p.setGameMode(GameMode.SPECTATOR);
-        p.teleport(pesPara(primeira), PlayerTeleportEvent.TeleportCause.PLUGIN); // olhos já no ponto da câmera
+        br.com.cpessencial.core.Agenda.teleportar(p, pesPara(primeira), PlayerTeleportEvent.TeleportCause.PLUGIN); // olhos já no ponto da câmera
         criarCamera(primeira);
         atual = primeira.clone();
-        tarefa = Bukkit.getScheduler().runTaskTimer(mod.plugin(), this::passo, 1L, 1L);
+        tarefa = br.com.cpessencial.core.Agenda.noJogadorRepetir(mod.plugin(), p, this::passo, 1L, 1L); // na thread do jogador (Folia)
         comecarCena(0);
     }
 
@@ -159,14 +158,14 @@ final class SessaoTutorial {
         if (atual != null && atual.getWorld() != l.getWorld()) {
             // mudou de mundo: corte seco, recria a câmera no outro mundo
             p.setSpectatorTarget(null);
-            p.teleport(pesPara(l), PlayerTeleportEvent.TeleportCause.PLUGIN);
+            br.com.cpessencial.core.Agenda.teleportar(p, pesPara(l), PlayerTeleportEvent.TeleportCause.PLUGIN);
             if (!planoB) criarCamera(l);
             atual = l.clone();
             return;
         }
         atual = l.clone();
-        if (planoB) p.teleport(pesPara(l), PlayerTeleportEvent.TeleportCause.PLUGIN);
-        else if (camera != null && camera.isValid()) camera.teleport(l);
+        if (planoB) br.com.cpessencial.core.Agenda.teleportar(p, pesPara(l), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        else if (camera != null && camera.isValid()) br.com.cpessencial.core.Agenda.teleportar(camera, l);
     }
 
     /** No plano B quem se move é o jogador: os pés vão abaixo do ponto para os OLHOS ficarem no ponto da câmera. */
@@ -187,7 +186,7 @@ final class SessaoTutorial {
         camera.remove();
         camera = null;
         mod.plugin().getLogger().info("Tutorial: câmera presa não funcionou para " + p.getName() + "; usando o modo de teleporte.");
-        p.teleport(pesPara(atual), PlayerTeleportEvent.TeleportCause.PLUGIN);
+        br.com.cpessencial.core.Agenda.teleportar(p, pesPara(atual), PlayerTeleportEvent.TeleportCause.PLUGIN);
     }
 
     private static Location interpolar(Location a, Location b, double f) {
@@ -217,7 +216,7 @@ final class SessaoTutorial {
         if (camera != null) camera.remove();
         camera = null;
         p.setGameMode(modoOriginal);
-        p.teleport(destino, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        br.com.cpessencial.core.Agenda.teleportar(p, destino, PlayerTeleportEvent.TeleportCause.PLUGIN);
         p.setAllowFlight(podiaVoar);
         if (podiaVoar) p.setFlying(voava);
     }

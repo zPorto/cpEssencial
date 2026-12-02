@@ -1,0 +1,186 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: CLUSTER  (veio de minério e árvore inteira de uma vez)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Quebre UM bloco de um grupo (um minério, um tronco...) com a ferramenta certa: todos os blocos
+#   iguais encostados nele quebram juntos, um atrás do outro. Cada bloco é quebrado como se o
+#   jogador quebrasse sozinho: plugins de proteção de terreno valem, a ferramenta gasta (com
+#   Inquebrável), Fortuna e Toque Suave valem para todos e a experiência sai normalmente.
+#
+#   Árvores (grupo "arvores"): derruba a árvore inteira, replanta a muda e protege a muda
+#   replantada. Só funciona em árvores NATURAIS (sobre a terra e com folhas naturais): casas e
+#   construções de madeira ficam a salvo. Regras na seção "arvores", no fim das opções.
+#
+#   /cluster          menu: cada jogador liga/desliga o Cluster, escolhe os grupos e como ativa
+#   /cluster ligar    /cluster desligar   (atalhos)
+#
+#   Permissões:
+#     cpessencial.cluster.usar           -> usar o Cluster e o /cluster
+#     cpessencial.cluster.quebrar-mudas  -> quebrar as mudas replantadas pelo módulo
+#   (as antigas cpessencial.arvores.usar e cpessencial.arvores.quebrar-mudas continuam valendo)
+
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
+comandos:
+  cluster: [cluster]
+
+configuracoes:
+  # Como o Cluster liga ao quebrar um bloco:
+  #   em-pe    = em pé quebra o grupo todo; agachado (Shift) quebra só um bloco, como no Minecraft
+  #   agachado = só agachado (Shift) quebra o grupo todo; em pé quebra só um bloco
+  #   sempre   = sempre quebra o grupo todo
+  # Cada jogador pode trocar o dele no /cluster (se jogador-escolhe estiver ligado).
+  ativacao: em-pe
+
+  # Deixa cada jogador, no /cluster, ligar/desligar o Cluster, escolher a ativação e os grupos.
+  # false = todos usam o que está aqui (o menu só mostra como funciona).
+  jogador-escolhe: true
+
+  # Funciona também no modo criativo?
+  funcionar-no-criativo: false
+
+  # Só funciona com a ferramenta que o bloco pede para soltar itens (ex.: diamante precisa de
+  # picareta de ferro ou melhor). Assim ninguém quebra um veio sem ganhar nada.
+  exigir-ferramenta-certa: true
+
+  # Máximo de blocos quebrados de uma vez (cada grupo pode ter o seu, em grupos.<grupo>.limite).
+  # Limites altos pesam mais no servidor (cada bloco é quebrado como se o jogador quebrasse).
+  limite-de-blocos: 64
+
+  # Distância para achar os blocos do veio: 1 = só os encostados (inclusive na diagonal);
+  # 2 ou 3 = pula espaços de 1 ou 2 blocos entre eles (procura muito mais blocos: use só se precisar).
+  raio-de-busca: 1
+
+  # Quantos blocos quebram por tick (20 ticks = 1 segundo). O padrão (8) é leve até em servidores fracos:
+  # um veio de 64 blocos termina em menos de meio segundo, "correndo" pelo veio. Números altos (ou 0 =
+  # todos no mesmo tick) deixam a quebra instantânea, mas pesam mais em veios e árvores grandes.
+  blocos-por-tick: 8
+
+  # Tempo de espera entre um Cluster e outro, em segundos (0 = sem espera). Durante a espera,
+  # o jogador quebra só um bloco. O padrão (1) evita vários Clusters ao mesmo tempo sem atrapalhar
+  # quem está minerando. Quem tem cpessencial.bypass.cooldown não espera.
+  cooldown-segundos: 1
+
+  # A ferramenta gasta durabilidade por bloco quebrado (com Inquebrável)? false = só pelo primeiro.
+  gastar-durabilidade: true
+
+  # Para o Cluster quando a ferramenta está a 1 uso de quebrar (ela não quebra no meio do veio).
+  proteger-ferramenta: true
+
+  # Para onde vão os itens dos blocos quebrados:
+  #   inventario = direto para o jogador (o que não couber cai no pé dele)
+  #   jogador    = caem no pé do jogador
+  #   origem     = todos juntos no bloco que o jogador quebrou
+  #   bloco      = cada um onde o bloco estava, como no Minecraft
+  destino-dos-itens: inventario
+
+  # Para onde vai a experiência (dos minérios):
+  #   jogador = direto para o jogador (e conserta itens com Remendo, como as bolinhas)
+  #   bloco   = as bolinhas de experiência caem em cada bloco, como no Minecraft
+  destino-da-experiencia: jogador
+
+  # Fome extra por bloco quebrado, além da do Minecraft (que já é 0.005 por bloco). 0 = nenhuma.
+  fome-extra-por-bloco: 0.0
+
+  # Os grupos: cada um tem os blocos que quebram juntos e as ferramentas que servem.
+  # Blocos e ferramentas aceitam nomes do Minecraft (DIAMOND_ORE, IRON_PICKAXE) e tags com # na frente
+  # (#logs, #iron_ores, #pickaxes, #axes, #shovels, #hoes). Ferramentas vazias ou [*] = qualquer uma.
+  # Também valem os atalhos QUALQUER_PICARETA, QUALQUER_MACHADO, QUALQUER_PA e QUALQUER_ENXADA.
+  # Opções de cada grupo:
+  #   ativado      liga/desliga o grupo para todos
+  #   nome         nome no menu do /cluster (sem ele, vale o do idioma)
+  #   icone        item mostrado no menu
+  #   blocos       os blocos do grupo
+  #   ferramentas  as ferramentas que servem
+  #   mesmo-tipo   true = só junta blocos do mesmo tipo (ferro com ferro; o de ardósia conta como o mesmo)
+  #   limite       máximo de blocos deste grupo de uma vez (sem ele, vale o limite-de-blocos)
+  #   ativacao     em-pe, agachado ou sempre: fixa a ativação deste grupo para todos ("" = a do jogador)
+  #   permissao    permissão extra para usar este grupo ("" = só a cpessencial.cluster.usar)
+  #   arvore       true = regras de árvore natural, replantio e mudas protegidas (seção arvores)
+  grupos:
+    minerios:
+      ativado: true
+      icone: DIAMOND_ORE
+      blocos:
+        - "#coal_ores"
+        - "#iron_ores"
+        - "#copper_ores"
+        - "#gold_ores"
+        - "#redstone_ores"
+        - "#lapis_ores"
+        - "#diamond_ores"
+        - "#emerald_ores"
+        - NETHER_QUARTZ_ORE
+        - NETHER_GOLD_ORE
+        - ANCIENT_DEBRIS
+      ferramentas: ["#pickaxes"]
+      mesmo-tipo: true
+      limite: 64
+      ativacao: ""
+      permissao: ""
+    arvores:
+      ativado: true
+      icone: OAK_LOG
+      blocos: ["#logs"]
+      ferramentas: ["#axes"]
+      mesmo-tipo: true
+      limite: 200
+      ativacao: ""
+      permissao: ""
+      arvore: true
+    areia-e-cascalho:
+      ativado: false
+      icone: GRAVEL
+      blocos: [SAND, RED_SAND, GRAVEL, CLAY, SOUL_SAND, SOUL_SOIL]
+      ferramentas: ["#shovels"]
+      mesmo-tipo: true
+      limite: 32
+      ativacao: ""
+      permissao: ""
+    cogumelos-gigantes:
+      ativado: false
+      icone: RED_MUSHROOM_BLOCK
+      blocos: [MUSHROOM_STEM, RED_MUSHROOM_BLOCK, BROWN_MUSHROOM_BLOCK]
+      ferramentas: ["#axes"]
+      mesmo-tipo: false
+      limite: 64
+      ativacao: ""
+      permissao: ""
+
+  # Regras dos grupos de árvore (arvore: true).
+  arvores:
+    # true = só derruba quebrando o tronco de baixo (apoiado no solo). false = qualquer tronco.
+    apenas-pela-base: true
+
+    # Quantas folhas naturais a árvore precisa ter para ser considerada árvore (protege construções).
+    folhas-minimas: 4
+
+    # Replantar a muda da mesma espécie onde a árvore estava.
+    replantar:
+      ativado: true
+      atraso-segundos: 1
+
+    # Mudas replantadas PELO MÓDULO não podem ser quebradas (nem o bloco embaixo delas) por quem
+    # não tem cpessencial.cluster.quebrar-mudas. Quando a muda vira árvore, a proteção acaba.
+    # Mudas plantadas por jogadores nunca são protegidas.
+    mudas-protegidas: true
+
+    # Blocos que contam como "solo" da base da árvore (e onde a muda pode ser replantada).
+    solos:
+      - GRASS_BLOCK
+      - DIRT
+      - COARSE_DIRT
+      - PODZOL
+      - ROOTED_DIRT
+      - MYCELIUM
+      - MOSS_BLOCK
+      - PALE_MOSS_BLOCK
+      - MUD
+      - MUDDY_MANGROVE_ROOTS
+      - MANGROVE_ROOTS
+      - CRIMSON_NYLIUM
+      - WARPED_NYLIUM
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "cluster:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

@@ -214,7 +214,7 @@ final class Casas {
         int linhas = Menu.linhasPara(nomes.size());
         Menu m = new Menu(linhas, mod.bruto(minhas ? "menu-casas-titulo" : "menu-casas-titulo-outro"),
                 "n", nomes.size(), "lim", textoLimite(lim), "dono", nomeDono);
-        List<Integer> slots = Menu.internos(linhas);
+        List<Integer> slots = Menu.posicoes(nomes.size(), linhas);
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yyyy");
         ConfigurationSection todas = casasDe(dono, false);
         for (int i = 0; i < nomes.size() && i < slots.size(); i++) {

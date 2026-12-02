@@ -166,13 +166,6 @@ playtime:
   playtime-outro: "{prefixo}<normal>Playtime of <secundaria>{jogador}</secundaria> {status}<normal>: <secundaria>{tempo}"
 
 # ────────────────────────────────────────────────────────────────────
-#   TREES
-# ────────────────────────────────────────────────────────────────────
-arvores:
-  # When the player fells a whole tree with an axe.
-  arvore-derrubada: ""
-
-# ────────────────────────────────────────────────────────────────────
 #   SPAWN
 # ────────────────────────────────────────────────────────────────────
 spawn:
@@ -328,9 +321,194 @@ kits:
   # /kit <kit>: when the kit is one-time only and the player already took it.
   kit-ja-usado: "{prefixo}<erro>You already took the kit {kit}<erro>. It can only be taken once."
 
+# ────────────────────────────────────────────────────────────────────
+#   CLUSTER (whole ore veins and whole trees at once)
+# ────────────────────────────────────────────────────────────────────
+cluster:
+  # After breaking a whole group at once. {quantidade} = blocks broken, {grupo} = group name. "" = nothing.
+  cluster-quebrados: ""
+  # /cluster ligar
+  cluster-ligado: "{prefixo}<sucesso>Cluster on! <normal>Break one block of a group and the matching blocks touching it break too."
+  # /cluster desligar
+  cluster-desligado: "{prefixo}<normal>Cluster off. <suave>Use /cluster ligar to turn it back on."
+  # /cluster ligar/desligar when the server doesn't let each player choose (jogador-escolhe: false).
+  cluster-escolha-fixa: "{prefixo}<erro>On this server, Cluster works the same for everyone."
+  # When Cluster stops because the tool was about to break (proteger-ferramenta).
+  cluster-ferramenta-protegida: "{prefixo}<erro>Cluster stopped so your tool doesn't break."
+
+# ────────────────────────────────────────────────────────────────────
+#   SHOWCASE (server list: the texts live in modulos/vitrine.yml)
+# ────────────────────────────────────────────────────────────────────
+vitrine:
+  # /manutencao ligar. {expulsos} = how many players were removed from the server.
+  manutencao-ligada: "{prefixo}<sucesso>Maintenance on. <normal>Only staff can join. <suave>({expulsos} player(s) left)"
+  # /manutencao desligar
+  manutencao-desligada: "{prefixo}<sucesso>Maintenance off. <normal>Everyone can join again."
+  # /manutencao (no argument) while maintenance is on.
+  manutencao-estado-ligada: "{prefixo}<normal>Maintenance is <erro>on</erro>. <suave>Use /manutencao desligar."
+  # /manutencao (no argument) while maintenance is off.
+  manutencao-estado-desligada: "{prefixo}<normal>Maintenance is <sucesso>off</sucesso>. <suave>Use /manutencao ligar."
+
+# ────────────────────────────────────────────────────────────────────
+#   MANAGEMENT (/vanish, /deus, /voar, /silenciar, /visto, /info, /sudo...)
+# ────────────────────────────────────────────────────────────────────
+gestao:
+  # /vanish: whoever became invisible / visible again.
+  vanish-ligado: "{prefixo}<sucesso>You are invisible. <suave>Only staff can see you."
+  vanish-desligado: "{prefixo}<normal>You are visible again."
+  # /vanish <player>: to whoever used the command.
+  vanish-outro-ligado: "{prefixo}<secundaria>{jogador}</secundaria> <normal>is invisible."
+  vanish-outro-desligado: "{prefixo}<secundaria>{jogador}</secundaria> <normal>is visible again."
+  # On-screen notice (above the hotbar) while the player is invisible. "" = none.
+  vanish-lembrete: "<suave>You are <secundaria>invisible</secundaria>"
+  # /deus
+  deus-ligado: "{prefixo}<sucesso>God mode on: <normal>you take no damage and feel no hunger."
+  deus-desligado: "{prefixo}<normal>God mode off."
+  deus-outro-ligado: "{prefixo}<normal>God mode on for <secundaria>{jogador}</secundaria>."
+  deus-outro-desligado: "{prefixo}<normal>God mode off for <secundaria>{jogador}</secundaria>."
+  # /voar
+  voar-ligado: "{prefixo}<sucesso>Flight on. <suave>Press space twice to fly."
+  voar-desligado: "{prefixo}<normal>Flight off."
+  voar-outro-ligado: "{prefixo}<normal>Flight on for <secundaria>{jogador}</secundaria>."
+  voar-outro-desligado: "{prefixo}<normal>Flight off for <secundaria>{jogador}</secundaria>."
+  # /velocidade. {tipo} = flying or walking, {valor} = the number
+  velocidade-definida: "{prefixo}<normal>{tipo} speed of <secundaria>{jogador}</secundaria>: <destaque>{valor}</destaque>."
+  velocidade-invalida: "{prefixo}<erro>Use a number from <destaque>1</destaque> to <destaque>{maximo}</destaque> (or <destaque>padrao</destaque>)."
+  # /modojogo
+  modojogo-definido: "{prefixo}<normal>Game mode of <secundaria>{jogador}</secundaria>: <destaque>{modo}</destaque>."
+  modojogo-seu: "{prefixo}<normal>Your game mode is now <destaque>{modo}</destaque>."
+  modojogo-invalido: "{prefixo}<erro>Unknown mode. Use <destaque>criativo</destaque>, <destaque>sobrevivencia</destaque>, <destaque>aventura</destaque> or <destaque>espectador</destaque>."
+  # /silenciar and /dessilenciar. {duracao} = "for 30m" or "forever"
+  silenciar-feito: "{prefixo}<sucesso><destaque>{jogador}</destaque> was muted {duracao}. <suave>Reason: {motivo}"
+  silenciado: "{prefixo}<erro>You were muted {duracao}. <suave>Reason: {motivo}"
+  silenciado-tentou: "{prefixo}<erro>You are muted ({duracao}). <suave>Reason: {motivo}"
+  silenciar-imune: "{prefixo}<erro><destaque>{jogador}</destaque> can't be muted."
+  dessilenciar-feito: "{prefixo}<sucesso><destaque>{jogador}</destaque> can talk in chat again."
+  dessilenciado: "{prefixo}<sucesso>You can talk in chat again."
+  nao-silenciado: "{prefixo}<erro><destaque>{jogador}</destaque> is not muted."
+  # /visto
+  visto-online: "{prefixo}<destaque>{jogador}</destaque> <sucesso>is online now</sucesso> <suave>(joined {tempo} ago)."
+  visto-offline: "{prefixo}<destaque>{jogador}</destaque> <normal>was last seen <secundaria>{tempo}</secundaria> ago <suave>({data})."
+  jogador-nunca-entrou: "{prefixo}<erro><destaque>{jogador}</destaque> has never joined this server."
+  # /info (one line per item)
+  info:
+    - "<suave><strikethrough>                                                            </strikethrough>"
+    - "{prefixo}<primaria><bold>{jogador}</bold></primaria>"
+    - "  <normal>UUID: <destaque>{uuid}</destaque>"
+    - "  <normal>IP: <destaque>{ip}</destaque>   <normal>Ping: <destaque>{ping}ms"
+    - "  <normal>Mode: <destaque>{modo}</destaque>   <normal>Health: <destaque>{vida}</destaque>   <normal>Food: <destaque>{fome}</destaque>   <normal>Level: <destaque>{nivel}"
+    - "  <normal>Position: <destaque>{x}, {y}, {z}</destaque> in <destaque>{mundo}"
+    - "  <normal>Flight: <destaque>{voo}</destaque>   <normal>God: <destaque>{deus}</destaque>   <normal>Invisible: <destaque>{vanish}</destaque>   <normal>Muted: <destaque>{silenciado}"
+    - "  <normal>First time on the server: <destaque>{primeira}"
+    - "<suave><strikethrough>                                                            </strikethrough>"
+  # /sudo
+  sudo-comando: "{prefixo}<normal>Making <secundaria>{jogador}</secundaria> use <destaque>/{comando}</destaque>."
+  sudo-chat: "{prefixo}<normal>Making <secundaria>{jogador}</secundaria> say: <destaque>{mensagem}</destaque>"
+  sudo-imune: "{prefixo}<erro>You can't use /sudo on <destaque>{jogador}</destaque>."
+  # /anunciar: the announcement everyone gets. {mensagem} {autor}
+  anuncio:
+    - ""
+    - "  <primaria><bold>ANNOUNCEMENT</bold></primaria> <suave>»</suave> <normal>{mensagem}"
+    - ""
+  # /expulsartodos
+  expulsartodos-feito: "{prefixo}<sucesso><destaque>{quantidade}</destaque> player(s) were removed from the server."
+  # Screen of whoever is removed by /expulsartodos. {motivo} {autor}
+  expulsartodos-tela: "<erro><bold>You left the server</bold><newline><newline><normal>Reason: <destaque>{motivo}"
+  # /perto
+  perto-cabecalho: "{prefixo}<normal>Players within <destaque>{raio}</destaque> blocks <suave>({quantidade}):"
+  perto-linha: "  <suave>•</suave> <secundaria>{jogador}</secundaria> <suave>{distancia} blocks away"
+  perto-ninguem: "{prefixo}<normal>Nobody within <destaque>{raio}</destaque> blocks."
+  perto-raio-grande: "{prefixo}<erro>The maximum radius is <destaque>{maximo}</destaque> blocks."
+  # /posicao
+  posicao: "{prefixo}<normal>Position of <secundaria>{jogador}</secundaria>: <destaque>{x}, {y}, {z}</destaque> in <destaque>{mundo}</destaque> <suave>(facing {yaw}°/{pitch}°)"
+  # /apagarfogo, /queimar, /relampago
+  apagarfogo-feito: "{prefixo}<sucesso>Fire on <secundaria>{jogador}</secundaria> put out."
+  queimar-feito: "{prefixo}<normal><secundaria>{jogador}</secundaria> will burn for <destaque>{segundos}s</destaque>."
+  relampago-feito: "{prefixo}<normal>Lightning struck <secundaria>{jogador}</secundaria>."
+  relampago-feito-bloco: "{prefixo}<normal>Lightning struck where you were looking."
+  relampago-longe: "{prefixo}<erro>Look at a closer block."
+  # Texts used in the messages above
+  motivo-padrao: "No reason given"
+  duracao-para-sempre: "forever"
+  duracao-por: "for {tempo}"
+  tipo-voo: "Flying"
+  tipo-andar: "Walking"
+  modo-creative: "creative"
+  modo-survival: "survival"
+  modo-adventure: "adventure"
+  modo-spectator: "spectator"
+  sim: "yes"
+  nao: "no"
+  escondido: "hidden"
+
 # ════════════════════════════════════════════════════════════════════
 #   MODULE AND CATEGORY NAMES (command lists, menus and help)
 # ════════════════════════════════════════════════════════════════════
+discord:
+  # /discord: the Discord link ({link} = invite from discord.yml)
+  convite: "{prefixo}<normal>Join our Discord: <click:open_url:'{link}'><hover:show_text:'<normal>Click to open'><info><underlined>{link}</underlined></info></hover></click>"
+  sem-convite: "{prefixo}<erro>The Discord link hasn't been set up yet."
+  desligado: "{prefixo}<erro>Discord linking is not turned on on this server."
+  # /vincular: the code to use on Discord ({codigo} {minutos} {comando} = the command on Discord)
+  codigo:
+    - "{prefixo}<normal>To link your account, use on Discord: <destaque>/{comando} {codigo}</destaque>"
+    - "<suave>The code is valid for {minutos} minutes. <click:copy_to_clipboard:'{codigo}'><hover:show_text:'<normal>Click to copy'><info>[copy code]</info></hover></click>"
+  ja-vinculado: "{prefixo}<normal>Your account is already linked to <destaque>{conta}</destaque> on Discord. Use <destaque>/{comando}</destaque> to undo it."
+  # When the person uses the code on Discord and is online ({conta} = Discord name)
+  vinculado: "{prefixo}<sucesso>Done! Your account was linked to <destaque>{conta}</destaque> on Discord."
+  desvinculado: "{prefixo}<normal>Your account was unlinked from Discord."
+  desvinculado-outro: "{prefixo}<normal><destaque>{jogador}</destaque> was unlinked from Discord."
+  nao-vinculado: "{prefixo}<erro>Your account is not linked to Discord."
+  nao-vinculado-outro: "{prefixo}<erro><destaque>{jogador}</destaque> has no account linked to Discord."
+  # Screen for whoever can't join without linking (vinculo.exigir-para-entrar). {codigo} {minutos} {comando} {convite}
+  exigir-vinculo:
+    - "<primaria><bold>Link your Discord account"
+    - ""
+    - "<normal>To join, use this command on our Discord:"
+    - "<destaque>/{comando} {codigo}"
+    - ""
+    - "<suave>The code is valid for {minutos} minutes. {convite}"
+  # Next to a message from Discord when it has an image or file (clickable)
+  anexo: "<info>[attachment]"
+  # ---- Replies on Discord (Discord text: **bold**, *italic*)
+  # /lista ({online} {max} {jogadores})
+  dc-lista: "**Online ({online}/{max}):** {jogadores}"
+  dc-lista-vazia: "Nobody is online right now."
+  # /vincular ({jogador} = Minecraft name)
+  dc-vinculado: "✅ Your account was linked to **{jogador}** on Minecraft!"
+  dc-codigo-invalido: "❌ Invalid or expired code. Use **/{comando}** in game to get a new one."
+  dc-bloqueado: "⏳ Too many wrong attempts. Wait a few minutes and try again."
+  dc-ja-vinculado: "Your Discord account is already linked to **{jogador}**. Use **/{comando}** to undo it."
+  dc-desvinculado: "The link with **{jogador}** was undone."
+  dc-nao-vinculado: "Your Discord account is not linked to any Minecraft account."
+  dc-desligado: "Account linking is turned off on this server."
+  # /executar and the console channel
+  dc-sem-permissao: "⛔ You don't have permission to use this command."
+  dc-comando-bloqueado: "⛔ This command can't be used from Discord."
+  dc-executado: "Command run: `{comando}`"
+  dc-sem-resposta: "(the command didn't reply anything)"
+
+# ────────────────────────────────────────────────────────────────────
+#   CHAT
+# ────────────────────────────────────────────────────────────────────
+chat:
+  # /limparchat: for whoever cleared their own chat.
+  chat-limpo: "{prefixo}<suave>Your chat was cleared."
+  # /limparchat todos: for everyone, after clearing ({autor} = who cleared it).
+  chat-limpo-todos: "{prefixo}<normal>The chat was cleared by <destaque>{autor}</destaque>."
+  # /travarchat: for everyone ({autor} = who locked it, {motivo} = the reason or "-").
+  chat-travado-anuncio: "{prefixo}<secundaria>The chat was locked by <destaque>{autor}</destaque>. <suave>Reason: {motivo}"
+  chat-destravado-anuncio: "{prefixo}<sucesso>The chat was unlocked by <destaque>{autor}</destaque>."
+  # For whoever tries to talk while the chat is locked.
+  chat-travado-aviso: "{prefixo}<erro>The chat is locked right now. Wait for the staff to unlock it."
+  # /chatlento: for everyone ({tempo} = the time between messages).
+  chat-lento-ligado: "{prefixo}<secundaria>Slow chat turned on by <destaque>{autor}</destaque>: one message every <destaque>{tempo}</destaque>."
+  chat-lento-desligado: "{prefixo}<sucesso>Slow chat turned off by <destaque>{autor}</destaque>."
+  # For whoever talks too soon with slow chat on ({segundos} = how long is left).
+  chat-lento-aviso: "{prefixo}<erro>Slow chat: wait <destaque>{segundos}s</destaque> to send another message."
+  # For whoever repeats the same message (chat.yml > bloquear-repeticao).
+  chat-repetido-aviso: "{prefixo}<erro>Don't repeat the same message."
+
 modulos:
   nucleo: "General"
   teleporte: "Teleport"
@@ -340,16 +518,20 @@ modulos:
   warps: "Warps"
   punicoes: "Punishments"
   cadeia: "Jail"
+  gestao: "Management"
   inventario: "Inventory"
   playtime: "Playtime"
   aliases: "Aliases"
-  arvores: "Trees"
+  cluster: "Cluster"
   entidades: "Entities"
   spawn: "Spawn"
   nick: "Nick"
   tutorial: "Tutorial and Help"
   autenticacao: "Authentication"
   kits: "Kits"
+  vitrine: "Showcase"
+  discord: "Discord"
+  chat: "Chat"
 
 categorias:
   jogador:
@@ -357,13 +539,16 @@ categorias:
     descricao: "Commands for yourself: teleport and homes, kits, heal, repair, inventory and items, playtime and nickname."
   mundo:
     nome: "World"
-    descricao: "They change the world: time and weather, warps, trees and entities."
+    descricao: "They change the world: time and weather, warps, Cluster (veins and whole trees) and entities."
   moderacao:
     nome: "Moderation"
     descricao: "Staff tools to punish, jail and keep order."
   servidor:
     nome: "Server"
-    descricao: "Login, spawn, help, tutorial, join, quit and death messages, shortcuts and the plugin itself."
+    descricao: "Login, spawn, help, tutorial, join, quit and death messages, shortcuts, Discord and the plugin itself."
+  identidade:
+    nome: "Visual identity"
+    descricao: "How the server looks in Minecraft's server list: MOTD, icon, player count and the player count popup."
 
 # ════════════════════════════════════════════════════════════════════
 #   NATIVE VIEW (/cpessencial comandos menu and fixed lines of /cpessencial)
@@ -426,6 +611,12 @@ comandos:
         descricao: Reloads the plugin configuration
       - uso: <modulos|pacotes>
         descricao: Shows the modules or the permission packages
+      - uso: <module> [page]
+        descricao: Lists the commands of a module
+      - uso: banco
+        descricao: Shows whether the database is connected
+      - uso: paginas [configurador|documentacao]
+        descricao: Links to open the configurator and the documentation in the browser
   teleporte:
     tp:
       descricao: Teleports to a player (or a player to another)
@@ -721,6 +912,70 @@ comandos:
         descricao: Repairs the item in your hand
       - uso: todos
         descricao: Repairs all items in your inventory
+    bancada:
+      descricao: Opens a crafting table
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a crafting table
+      - uso: <player>
+        descricao: Opens it for another player
+    bigorna:
+      descricao: Opens an anvil
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens an anvil
+      - uso: <player>
+        descricao: Opens it for another player
+    encantamento:
+      descricao: Opens an enchanting table (without bookshelves nearby, the levels are the lowest)
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens an enchanting table (without bookshelves nearby, the levels are the lowest)
+      - uso: <player>
+        descricao: Opens it for another player
+    rebolo:
+      descricao: Opens a grindstone (removes enchantments and repairs)
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a grindstone (removes enchantments and repairs)
+      - uso: <player>
+        descricao: Opens it for another player
+    cortador:
+      descricao: Opens a stonecutter
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a stonecutter
+      - uso: <player>
+        descricao: Opens it for another player
+    tear:
+      descricao: Opens a loom (banners)
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a loom (banners)
+      - uso: <player>
+        descricao: Opens it for another player
+    cartografia:
+      descricao: Opens a cartography table
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a cartography table
+      - uso: <player>
+        descricao: Opens it for another player
+    ferraria:
+      descricao: Opens a smithing table (upgrades and trims)
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Opens a smithing table (upgrades and trims)
+      - uso: <player>
+        descricao: Opens it for another player
   playtime:
     playtime:
       descricao: Shows the playtime
@@ -738,9 +993,12 @@ comandos:
   aliases:
     aliases:
       descricao: Creates and manages shortcuts for any server command
-      uso: '[lista|criar|remover|forcar|verificar|info] [name] [command]'
+      uso: '[lista|criar|editar|remover|forcar|verificar|info] [name] [command]'
       usos:
         criar <nome> <comando>: criar <name> <command>
+        editar <nome> <info|comando|descricao|permissao|abreviacao> [valor]: editar <name> <info|comando|descricao|permissao|abreviacao> [value]
+        editar <nome> abreviacao <curta> <completa>: editar <name> abreviacao <short> <full>
+        editar <nome> abreviacao remover <curta>: editar <name> abreviacao remover <short>
         remover <nome>: remover <name>
         forcar <nome> [sim|nao]: forcar <name> [sim|nao]
         verificar <nome>: verificar <name>
@@ -748,9 +1006,40 @@ comandos:
     ajuda:
       descricao: Lists the commands of the Aliases module
       uso: '[?]'
-  arvores:
+  cluster:
+    cluster:
+      descricao: 'Cluster menu: turn it on/off, choose the groups and how it activates'
+      uso: '[ligar|desligar]'
     ajuda:
-      descricao: Lists the commands of the Trees module
+      descricao: Lists the commands of the Cluster module
+      uso: '[?]'
+  vitrine:
+    vitrine:
+      descricao: Opens a menu with the preview of the MOTDs, the player count popup, the player count and maintenance
+      uso: ''
+    manutencao:
+      descricao: Turns maintenance mode on or off (only staff can join; maintenance MOTD)
+      uso: '[ligar|desligar]'
+    ajuda:
+      descricao: Lists the commands of the Showcase module
+      uso: '[?]'
+  discord:
+    discord:
+      descricao: Shows the server's Discord link
+      uso: ''
+    vincular:
+      descricao: Shows the code to link your account to Discord
+      uso: ''
+    desvincular:
+      descricao: Unlinks your account from Discord
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Unlinks your account from Discord
+      - uso: <player>
+        descricao: Unlinks another player's account
+    ajuda:
+      descricao: Lists the commands of the Discord module
       uso: '[?]'
   entidades:
     remover:
@@ -805,14 +1094,100 @@ comandos:
     ajuda:
       descricao: Lists the commands of the Jail module
       uso: '[?]'
+  chat:
+    limparchat:
+      descricao: Clears your chat
+      uso: '[todos]'
+      partes:
+      - uso: ''
+        descricao: Clears your chat
+      - uso: todos
+        descricao: Clears the chat of every player
+    travarchat:
+      descricao: Locks or unlocks the chat (only staff can talk while it is locked)
+      uso: '[reason]'
+    chatlento:
+      descricao: Turns on a minimum time between each player's messages
+      uso: <time|desligar>
+    espiarcomandos:
+      descricao: Shows (or stops showing) the commands other players type
+      uso: ''
+    historicochat:
+      descricao: Shows a player's latest chat messages
+      uso: <player> [amount]
+    ajuda:
+      descricao: Lists the commands of the Chat module
+      uso: '[?]'
+  gestao:
+    vanish:
+      descricao: Become invisible to players (staff can still see you)
+      uso: '[player]'
+      partes:
+      - uso: ''
+        descricao: Turns your invisible mode on/off
+      - uso: <player>
+        descricao: Turns another player's invisible mode on/off
+    deus:
+      descricao: 'God mode: no damage and no hunger'
+      uso: '[player]'
+    voar:
+      descricao: Turns flight on/off (in survival mode)
+      uso: '[player]'
+    velocidade:
+      descricao: Changes the flying or walking speed
+      uso: <1-10|padrao> [voo|andar] [player]
+    modojogo:
+      descricao: Changes the game mode (also accepts 0-3, c, s, a and sp)
+      uso: <criativo|sobrevivencia|aventura|espectador> [player]
+    silenciar:
+      descricao: Stops the player from talking in chat (for a while or forever)
+      uso: <player> [time] [reason]
+    dessilenciar:
+      descricao: Lets the player talk in chat again
+      uso: <player>
+    visto:
+      descricao: Shows when the player was last seen
+      uso: <player>
+    info:
+      descricao: 'Shows everything about an online player: health, position, mode, flight, invisible, muted...'
+      uso: <player>
+    sudo:
+      descricao: 'Makes the player use a command (or talk in chat, with c: in front)'
+      uso: <player> <command|c:message>
+    anunciar:
+      descricao: Sends an announcement to the whole server (accepts colors)
+      uso: <message>
+    expulsartodos:
+      descricao: Removes every player from the server (except you and staff with permission)
+      uso: '[reason]'
+    perto:
+      descricao: Lists the players near you, with the distance
+      uso: '[radius]'
+    posicao:
+      descricao: Shows a player's coordinates
+      uso: '[player]'
+    apagarfogo:
+      descricao: Puts out a player's fire
+      uso: '[player]'
+    queimar:
+      descricao: Sets a player on fire for a few seconds
+      uso: <player> [seconds]
+    relampago:
+      descricao: Strikes lightning on a player (or where you are looking)
+      uso: '[player]'
+    ajuda:
+      descricao: Lists the commands of the Management module
+      uso: '[?]'
   nick:
     nick:
       descricao: Changes your name in chat and in the TAB list
-      uso: <nickname|off> [player]
+      uso: '[player] <nickname|off>'
       partes:
       - uso: <nickname|off>
         descricao: Changes your name in chat and in the TAB list (off = back to normal)
-      - uso: <nickname|off> <player>
+      - uso: <your name with colors>
+        descricao: Changes only the colors of your own name
+      - uso: <player> <nickname|off>
         descricao: Changes another player's nickname
     nomereal:
       descricao: Shows the real name of whoever uses a nickname
@@ -1151,8 +1526,12 @@ opcoes:
 # ════════════════════════════════════════════════════════════════════
 interface:
   geral:
+    # Line that separates multi-line replies (lists, info, previews) from the rest of the chat. "" = no line
+    separador: "<suave><strikethrough>                                                            </strikethrough>"
     # ---- Text pieces used inside other messages
     texto-todos: "everyone"
+    texto-sim: "yes"
+    texto-nao: "no"
     texto-nenhum: "none"
     texto-sem-permissao: "none (open to everyone)"
     texto-nenhum-pacote: "none (give it individually)"
@@ -1170,6 +1549,10 @@ interface:
     sobre-arg-recarregar: "Reloads the configuration (config.yml, modules and permission packages)"
     sobre-arg-modulos: "Shows which modules are enabled or disabled"
     sobre-arg-pacotes: "Shows the permission packages and the ready-made LuckPerms command"
+    sobre-arg-banco: "Shows whether the database is on and connected"
+    sobre-arg-paginas: "Links to open the configurator and the documentation in the browser"
+    sobre-uso-modulo: "<module> [page]"
+    sobre-arg-modulo: "Lists the commands of a module (same as /<module> ?)"
     apenas-jogadores: "{prefixo}<erro>This command can only be used in-game."
     jogador-nunca-entrou: "{prefixo}<erro>Player <destaque>{jogador}</destaque> has never joined the server."
     mundo-nao-encontrado: "{prefixo}<erro>World <destaque>{mundo}</destaque> not found."
@@ -1236,12 +1619,38 @@ interface:
       - "<primaria>Usage:"
     # Each argument: {comando} {argumento} {uso} {descricao}. Clicking types the command.
     sobre-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} {argumento} '><hover:show_text:'<secundaria>Click to type'><primaria>/{comando} {argumento}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    # The <module> argument of /cpessencial: {comando} {uso} {descricao}. Clicking types the command.
+    sobre-linha-modulo: "  <suave>▪</suave> <click:suggest_command:'/{comando} '><hover:show_text:'<secundaria>Click to type'><primaria>/{comando}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
     sobre-rodape: "<suave><strikethrough>                                                            </strikethrough>"
     # /cpessencial (admin)
     recarregado: "{prefixo}<sucesso>Configuration reloaded!"
+    # /cpessencial banco ({tipo} = sqlite, mysql..., {quantidade} = data files in the database)
+    banco-conectado: "{prefixo}<sucesso>Database <destaque>{tipo}</destaque> connected: <destaque>{quantidade}</destaque> data file(s)."
+    banco-desligado: "{prefixo}<normal>Database off: the data stays in the files of the dados/ folder (config.yml > banco-de-dados)."
+    banco-falhou: "{prefixo}<erro>The database is on, but it did not connect at startup: the data is in the local files. See the error in the console and restart."
+    # /cpessencial paginas: links to the configurator and the documentation ({pagina} = the name, {descricao}, {endereco} = the page's file:///)
+    paginas-cabecalho: "{prefixo}<normal>cpEssencial pages <suave>(in the plugins/cpEssencial folder)"
+    paginas-nome-configurador: "Configurator"
+    paginas-nome-documentacao: "Documentation"
+    paginas-descricao-configurador: "changes the options without editing the .yml files"
+    paginas-descricao-documentacao: "commands, permissions and guides"
+    paginas-linha: " <suave>▪</suave> <destaque>{pagina}</destaque> <suave>— {descricao}</suave>"
+    paginas-botao-abrir: "<sucesso>[Open in browser]"
+    paginas-dica-abrir: "<normal>Opens the <destaque>{pagina}</destaque> page in the browser.<newline><suave>It opens on the computer the server runs on: it works<newline><suave>when you play on that same computer."
+    paginas-botao-copiar: "<info>[Copy address]"
+    paginas-dica-copiar: "<normal>Copies the page address: paste it in the browser's<newline><normal>address bar (Edge or Chrome).<newline><suave>{endereco}"
+    paginas-rodape: "<suave>Minecraft does not open computer files straight from chat: that is why the Open button asks the server to open the browser."
+    paginas-desligada: "{prefixo}<normal>The {pagina} page is off: <destaque>{opcao}: false</destaque> in config.yml."
+    paginas-nao-existe: "{prefixo}<erro>{arquivo} has not been generated yet. Wait a few seconds or use <destaque>/cpe recarregar</destaque>."
+    paginas-abrindo: "{prefixo}<sucesso>Opening the <destaque>{pagina}</destaque> page in this computer's browser..."
+    paginas-outro-computador: "{prefixo}<erro>The browser can only open on the computer the server runs on, and you are playing from another one. Use <destaque>[Copy address]</destaque> if you have access to the files, or download <destaque>{arquivo}</destaque> from the hosting panel."
+    paginas-falhou: "{prefixo}<erro>Could not open the browser on this computer ({motivo}). Open the file <destaque>{arquivo}</destaque> in the plugins/cpEssencial folder."
     modulos-cabecalho: "{prefixo}<normal>Modules:"
     modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} commands)"
     modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — disabled"
+    # When hovering an enabled module in /cpessencial modulos (clicking shows its commands). {modulo} {comando}
+    modulo-clique: "<secundaria>Click to see the commands of <destaque>{modulo}</destaque>
+<suave>{comando}"
     # /cpessencial pacotes  (the permission packages from pacotes.yml)
     # Line: {id} {nome} {permissao} {descricao} {total} {herda} {padrao} {servidor} {lp}
     pacotes-cabecalho:
@@ -1501,7 +1910,20 @@ interface:
     cadeia-info-livre: "{prefixo}<secundaria>{jogador}</secundaria> <sucesso>is not jailed.</sucesso>"
     cadeia-historico-cabecalho: "<primaria>History of {jogador}</primaria> <suave>(jailed {quantidade} time(s))"
     cadeia-historico-linha: "<suave> • <normal>{data}</normal> <destaque>{evento}</destaque> <suave>·</suave> <normal>{duracao} · {motivo} · by {autor}"
+  chat:
+    # /espiarcomandos
+    espiar-ligado: "{prefixo}<sucesso>You are seeing the commands of other players. <suave>(/espiarcomandos again to stop)"
+    espiar-desligado: "{prefixo}<normal>You stopped seeing the commands of other players."
+    espiar-linha: "<suave>[spy]</suave> <destaque>{jogador}</destaque><suave>:</suave> <normal>{comando}"
+    # /chatlento with a value that doesn't work
+    chat-lento-invalido: "{prefixo}<erro>Invalid time: <destaque>{valor}</destaque>. Use seconds (e.g. 5) or a time like 30s or 1m."
+    # /historicochat
+    historico-vazio: "{prefixo}<erro>No messages saved from <destaque>{jogador}</destaque>."
+    historico-cabecalho: "{prefixo}<primaria>Latest messages from <destaque>{jogador}</destaque> <suave>({quantidade})"
+    historico-linha: "  <suave>{hora}</suave> <normal>{mensagem}"
   inventario:
+    # /bigorna Steve (and the other virtual containers): for whoever opened it for another player
+    container-aberto-outro: "{prefixo}<sucesso>Opened <destaque>/{container}</destaque> for <destaque>{jogador}</destaque>."
     inv-abrindo-edicao: "{prefixo}<normal>Opening the inventory of <secundaria>{jogador}</secundaria> <sucesso>(editing)</sucesso>."
     inv-abrindo-leitura: "{prefixo}<normal>Opening the inventory of <secundaria>{jogador}</secundaria> <info>(read-only)</info>."
     ender-abrindo-edicao: "{prefixo}<normal>Opening the ender chest of <secundaria>{jogador}</secundaria> <sucesso>(editing)</sucesso>."
@@ -1621,6 +2043,28 @@ interface:
     alias-circular: "{prefixo}<erro>An alias cannot call itself."
     alias-forcado: "{prefixo}<primaria>/{nome} now overrides any command with the same name."
     alias-nao-forcado: "{prefixo}<sucesso>/{nome} no longer overrides other commands (it is disabled if there is a conflict)."
+    # The /gm that comes with the plugin (native): description in the list and warning when someone tries to change or remove it
+    alias-gm-descricao: "Shortcut for /gamemode (accepts 0-3, s, c, a, sp). Native: cannot be changed"
+    alias-nativo: "{prefixo}<erro>The alias <destaque>/{nome}</destaque> is native to cpEssencial: it is an example and cannot be changed or removed. Create your own with <destaque>/aliases criar</destaque>."
+    # /aliases editar ({campo} = what changed, {valor} = the new value)
+    alias-editado: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> updated ({campo}): <destaque>{valor}</destaque>"
+    alias-permissao-invalida: "{prefixo}<erro>Invalid permission: <destaque>{valor}</destaque>. Use letters, numbers, . - _ and *."
+    # /aliases editar <name> abreviacao: short words typed right after the alias instead of a longer one
+    # ({de} = the short word(s), {para} = the full word, {exemplo} = the first short word)
+    alias-troca-adicionada: "{prefixo}<sucesso>Abbreviation created: <destaque>{de}</destaque> now counts as <destaque>{para}</destaque> <normal>(e.g. <destaque>/{nome} {exemplo}</destaque> = <destaque>/{nome} {para}</destaque>)."
+    alias-troca-removida: "{prefixo}<sucesso>/{nome}: the abbreviation <destaque>{de}</destaque> was removed."
+    alias-trocas-limpas: "{prefixo}<sucesso>/{nome} has no abbreviations anymore."
+    alias-troca-nao-existe: "{prefixo}<erro>/{nome} has no abbreviation <destaque>{de}</destaque>. See its abbreviations with <destaque>/aliases editar {nome}</destaque>."
+    texto-sem-trocas: "none"
+    # /aliases editar <name> (with nothing else): the alias details
+    alias-detalhes:
+      - "{prefixo}<primaria><bold>/{nome}</bold></primaria> {estado}"
+      - "  <normal>Runs: <destaque>{comandos}</destaque>"
+      - "  <normal>Description: <destaque>{descricao}</destaque>"
+      - "  <normal>Permission: <destaque>{permissao}</destaque>"
+      - "  <normal>Abbreviations: <destaque>{trocas}</destaque>"
+      - "  <suave>Change it with /aliases editar {nome} \\<comando|descricao|permissao> \\<value>"
+      - "  <suave>New abbreviation: /aliases editar {nome} abreviacao \\<short> \\<full> <normal>(e.g. abreviacao c creative)"
     verificar-livre: "{prefixo}<sucesso>/{nome} is free: no plugin, nor Paper or Minecraft, uses that name."
     verificar-usado: "{prefixo}<secundaria>/{nome} already exists in <destaque>{donos}</destaque>{alias}."
     verificar-alias-de: " <normal>(it is a native alias of <destaque>/{principal}</destaque>)"
@@ -1630,9 +2074,153 @@ interface:
     info-nativos: "  <normal>Names that already exist: <destaque>{nomes}</destaque>"
     info-nossos: "  <normal>Your aliases for it: <destaque>{nomes}</destaque>"
     info-nao-existe: "{prefixo}<erro>No command <destaque>/{comando}</destaque> is registered on the server."
-  arvores:
+  cluster:
     muda-protegida: "{prefixo}<erro>This sapling was replanted by reforestation and cannot be broken."
     solo-da-muda-protegido: "{prefixo}<erro>You cannot break the block under a reforestation sapling."
+    # ---- /cluster menu
+    menu-titulo: "<suave>Cluster"
+    menu-ligado: "<sucesso><bold>Cluster on"
+    menu-ligado-lore:
+      - "<normal>Break one block of a group and every"
+      - "<normal>matching block touching it breaks too."
+      - ""
+      - "<secundaria>▶ Click to turn off"
+    menu-desligado: "<erro><bold>Cluster off"
+    menu-desligado-lore:
+      - "<normal>You break one block at a time,"
+      - "<normal>like in normal Minecraft."
+      - ""
+      - "<secundaria>▶ Click to turn on"
+    menu-fixo-lore:
+      - "<suave>On this server this is the"
+      - "<suave>same for every player."
+    menu-ativacao: "<primaria><bold>How to activate: <secundaria>{modo}"
+    menu-ativacao-lore:
+      - "<normal>{explicacao}"
+      - ""
+      - "<secundaria>▶ Click to change"
+    ativacao-em-pe: "standing"
+    ativacao-agachado: "sneaking"
+    ativacao-sempre: "always"
+    ativacao-em-pe-explicacao: "Standing breaks the group; sneaking (Shift), one block."
+    ativacao-agachado-explicacao: "Sneaking (Shift) breaks the group; standing, one block."
+    ativacao-sempre-explicacao: "Always breaks the whole group."
+    menu-info: "<primaria><bold>How it works"
+    menu-info-lore:
+      - "<normal>Break one block of a group with the"
+      - "<normal>right tool: the matching blocks touching"
+      - "<normal>it break too (up to <destaque>{limite}</destaque>)."
+      - ""
+      - "<normal>The tool wears per block, and Fortune"
+      - "<normal>and Silk Touch apply to all of them."
+      - ""
+      - "<suave>Click a group below to turn it on/off."
+    menu-grupo-ligado: "<sucesso>{grupo}"
+    menu-grupo-desligado: "<erro>{grupo}"
+    menu-grupo-ligado-lore:
+      - "<sucesso>● On for you"
+      - ""
+      - "<normal>Blocks: <destaque>{blocos} type(s)"
+      - "<normal>Tool: <destaque>{ferramenta}"
+      - "<normal>Up to <destaque>{limite}</destaque> blocks at once"
+      - "<normal>Activation: <destaque>{ativacao}"
+      - ""
+      - "<secundaria>▶ Click to turn off"
+    menu-grupo-desligado-lore:
+      - "<erro>● Off for you"
+      - ""
+      - "<normal>Blocks: <destaque>{blocos} type(s)"
+      - "<normal>Tool: <destaque>{ferramenta}"
+      - "<normal>Up to <destaque>{limite}</destaque> blocks at once"
+      - "<normal>Activation: <destaque>{ativacao}"
+      - ""
+      - "<secundaria>▶ Click to turn on"
+    menu-grupo-fixo-lore:
+      - "<normal>Blocks: <destaque>{blocos} type(s)"
+      - "<normal>Tool: <destaque>{ferramenta}"
+      - "<normal>Up to <destaque>{limite}</destaque> blocks at once"
+      - "<normal>Activation: <destaque>{ativacao}"
+    menu-grupo-bloqueado: "<suave>{grupo}"
+    menu-grupo-bloqueado-lore:
+      - "<erro>🔒 No permission for this group"
+    menu-qualquer-ferramenta: "any"
+    menu-ferramentas: "tool(s)"
+    menu-ativacao-sua: "yours"
+    menu-sem-grupos: "<erro>No group is on in this server"
+    menu-separador: " "
+    # Name of each group in the menu (when the group has no nome: in cluster.yml)
+    grupos:
+      minerios: "Ores"
+      arvores: "Trees"
+      areia-e-cascalho: "Sand and gravel"
+      cogumelos-gigantes: "Huge mushrooms"
+  vitrine:
+    # ---- /vitrine (texts in chat)
+    previa-motd-cabecalho: "{prefixo}<primaria><bold>MOTDs</bold></primaria> <suave>(server list)"
+    previa-motd-nome: "<suave>▪ {nome}:"
+    previa-vazio: "<suave>No MOTD in the list."
+    previa-popup-cabecalho: "{prefixo}<primaria><bold>Player count popup</bold></primaria> <suave>(when hovering the player count)"
+    previa-dica: "<suave>The exact preview (centering, icon and popup) is in the configurator: Visual identity › Showcase."
+    # ---- /vitrine (menu with the previews; the console gets them in chat)
+    menu-titulo: "<dark_gray>Showcase preview"
+    # Format of the parts of the mouse-over text: title of each section ({titulo}) and the bar before each
+    # preview line (so the preview doesn't mix with the explanations)
+    menu-secao: "<dark_gray>▍</dark_gray> <secundaria><bold>{titulo}"
+    menu-barra: "<dark_gray>┃ </dark_gray>"
+    menu-secao-sobre: "What it is"
+    menu-secao-previa: "How it shows in the server list"
+    menu-secao-detalhes: "Details"
+    menu-secao-popup: "Popup preview (on mouse-over)"
+    menu-secao-popup-proprio: "Its own popup (instead of the general popup)"
+    # Top item: {quantidade} {escolha} {situacao}
+    menu-motds-nome: "<primaria><bold>MOTDs</bold> <suave>({quantidade})"
+    menu-motds-sobre:
+      - "<normal>The two lines under the server name"
+      - "<normal>in the server list."
+    menu-motds-detalhes:
+      - "<normal>MOTDs: {situacao}"
+      - "<normal>Choice: <destaque>{escolha}"
+    menu-motds-dica: "<suave>Hover over each MOTD below."
+    menu-escolha-aleatorio: "a random one each time"
+    menu-escolha-em-ordem: "one at a time, in order"
+    # Each MOTD: {nome}; details: {para} {icone} {situacao}
+    menu-motd-nome: "<secundaria><bold>MOTD: {nome}"
+    menu-motd-detalhes:
+      - "<normal>For: <destaque>{para}"
+      - "<normal>Icon: <destaque>{icone}"
+      - "<normal>Status: {situacao}"
+    menu-para-todos: "everyone"
+    menu-para-conhecidos: "players who already joined"
+    menu-para-visitantes: "players who never joined"
+    menu-mais: "<suave>And {resto} more MOTD(s): see them in the configurator"
+    # Popup when hovering the player count: {situacao}
+    menu-popup-nome: "<primaria><bold>Player count popup"
+    menu-popup-sobre:
+      - "<normal>Shows when hovering the player count"
+      - "<normal>in the server list."
+      - "<normal>Status: {situacao}"
+    # Player count: {maximo} {escondida} {texto}
+    menu-contagem-nome: "<primaria><bold>Player count"
+    menu-contagem-sobre:
+      - "<normal>The number of players next to the MOTD."
+    menu-contagem-detalhes:
+      - "<normal>Maximum shown: <destaque>{maximo}"
+      - "<normal>Hidden: <destaque>{escondida}"
+      - "<normal>Text instead of the count: {texto}"
+    # Maintenance: {situacao}; details: {texto}
+    menu-manutencao-nome: "<primaria><bold>Maintenance</bold> <suave>({situacao}<suave>)"
+    menu-manutencao-detalhes:
+      - "<normal>Text instead of the count: {texto}"
+    menu-manutencao-dica: "<suave>Turn it on or off with /manutencao"
+    menu-dica-nome: "<secundaria><bold>Exact preview"
+    menu-dica-lore:
+      - "<normal>Centering, icon and popup exactly as in"
+      - "<normal>Minecraft are in the configurator:"
+      - "<destaque>Visual identity › Showcase"
+    menu-ligado: "<sucesso>on"
+    menu-desligado: "<erro>off"
+    menu-padrao: "server default"
+    menu-nenhum: "<suave>none"
   entidades:
     # {quantidade} {tipo} {lugar} {detalhes} (e.g. "12 zombie, 5 creeper")
     entidades-removidas:
@@ -1712,6 +2300,8 @@ interface:
     nick-proibido: "{prefixo}<erro>That nickname contains a word that is not allowed."
     nick-nome-de-outro: "{prefixo}<erro><destaque>{nome}</destaque> is the name of another player."
     nick-em-uso: "{prefixo}<erro>Another player already uses that nickname."
+    # Someone who can only change the colors of their own name (cpessencial.nick.so-cores) tried to change the letters. {nome} = their name
+    nick-so-cores: "{prefixo}<erro>You can only change the colors of your name: type <destaque>{nome}</destaque> with the colors you want."
     # {resultado} = "nickname → real name"
     nick-nomereal: "{prefixo}<normal>{resultado}"
     nick-ninguem: "{prefixo}<erro>Nobody uses the nickname <destaque>{apelido}</destaque>."
@@ -1907,3 +2497,17 @@ interface:
     menu-proxima: "<secundaria>Next page »"
     menu-previa-titulo: "<suave>Items of the kit {kit}"
     menu-voltar-kits: "<secundaria>« Back to kits"
+  discord:
+    # Commands the bot creates on Discord: the name (lowercase letters, numbers, - and _ only) and the description
+    dc-nome-lista: "list"
+    dc-nome-vincular: "link"
+    dc-nome-desvincular: "unlink"
+    dc-nome-executar: "execute"
+    dc-nome-codigo: "code"
+    dc-nome-comando: "command"
+    dc-desc-lista: "Shows who is online on the Minecraft server"
+    dc-desc-vincular: "Links your Discord account to your Minecraft account"
+    dc-desc-codigo: "The code shown in game when you use /vincular"
+    dc-desc-desvincular: "Unlinks your Minecraft account"
+    dc-desc-executar: "Runs a command on the server console"
+    dc-desc-comando: "The command, without the slash"

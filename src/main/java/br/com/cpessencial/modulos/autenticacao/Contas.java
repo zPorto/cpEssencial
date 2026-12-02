@@ -246,7 +246,7 @@ final class Contas {
         long versao = ++versaoAtual;
         if (Bukkit.isPrimaryThread() && plugin.isEnabled()) {
             // na thread principal, grava em segundo plano para não travar o servidor
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> gravar(conteudo, versao));
+            br.com.cpessencial.core.Agenda.assincrono(plugin, () -> gravar(conteudo, versao));
         } else {
             gravar(conteudo, versao);
         }
@@ -265,6 +265,7 @@ final class Contas {
             try {
                 f.getParentFile().mkdirs();
                 java.nio.file.Files.writeString(f.toPath(), conteudo, java.nio.charset.StandardCharsets.UTF_8);
+                br.com.cpessencial.core.ConfigArquivo.tambemNoBanco("dados/autenticacao.yml", conteudo);
             } catch (java.io.IOException e) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE, "Não foi possível salvar dados/autenticacao.yml", e);
             }

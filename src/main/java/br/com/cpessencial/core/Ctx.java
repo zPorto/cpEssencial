@@ -67,14 +67,28 @@ public final class Ctx {
         throw Falha.msg("apenas-jogadores");
     }
 
-    /** Jogador online pelo nome no argumento i. */
+    /** Jogador online pelo nome (ou pelo apelido do módulo Nick) no argumento i. */
     public Player online(int i) {
         String nome = argObrigatorio(i);
-        Player p = Bukkit.getPlayer(nome);
+        Player p = Bukkit.getPlayerExact(nome);
+        if (p == null) p = Apelidos.jogador(nome);
+        if (p == null) p = Bukkit.getPlayer(nome);
         if (p == null || (sender instanceof Player eu && !eu.canSee(p) && !eu.hasPermission(Permissoes.VER_INVISIVEIS))) {
             throw Falha.msg("jogador-nao-encontrado", "jogador", nome);
         }
+        // Folia: o alvo está em outra região (outra thread). O comando é refeito inteiro na thread dele (Comando.execute).
+        if (Agenda.FOLIA && !Bukkit.isOwnedByCurrentRegion(p)) throw new OutraRegiao(p);
         return p;
+    }
+
+    /** Folia: o comando precisa rodar na thread de outro jogador (ver {@link #online}). */
+    static final class OutraRegiao extends RuntimeException {
+        final Player alvo;
+
+        OutraRegiao(Player alvo) {
+            super(null, null, false, false);
+            this.alvo = alvo;
+        }
     }
 
     /** Alvo do comando: o jogador no argumento i se informado (exigindo a permissão "outros"), senão quem executou. */
@@ -126,6 +140,11 @@ public final class Ctx {
         mod.msg(para, chave, kv);
     }
 
+    /** Linha que separa um bloco de várias mensagens do resto do chat (antes e depois do bloco). */
+    public void separador() {
+        mod.separador(sender);
+    }
+
     public void cooldown(String chave) {
         mod.verificarCooldown(sender, chave);
     }
@@ -142,9 +161,11 @@ public final class Ctx {
     }
 
     public List<String> jogadores() {
-        return Bukkit.getOnlinePlayers().stream()
+        List<String> l = new java.util.ArrayList<>(Bukkit.getOnlinePlayers().stream()
                 .filter(p -> !(sender instanceof Player eu) || eu.canSee(p))
-                .map(Player::getName).toList();
+                .map(Player::getName).toList());
+        for (String a : Apelidos.sugestoes()) if (!l.contains(a)) l.add(a);
+        return l;
     }
 
     public List<String> mundos() {

@@ -22,7 +22,7 @@
 # ═══════════════════════════════════════════════════════════════════
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 4
 
 # Idioma das mensagens: o nome de um arquivo da pasta idiomas/ (sem o .yml).
 # Vêm prontos: pt_BR (Português) e en_US (English). Para criar outro, copie o pt_BR.yml com outro
@@ -104,14 +104,54 @@ modulos:
   inventario: true      # /invsee /endersee /ec /limpar /reparar + /dar /item /encantar /editaritem (admins)
   playtime: true        # /playtime
   aliases: true         # atalhos para qualquer comando (/gm ...)
-  arvores: true         # derrubar árvores com machado + replantio (estilo TreeAssist)
-  entidades: true       # /remover: limpa mobs, itens no chão, xp... (estilo /killall)
+  cluster: true         # /cluster: veio de minério e árvore inteira de uma vez
+  entidades: true       # /remover: limpa mobs, itens no chão, xp...
   spawn: true           # /spawn /setspawn: spawn principal, de novatos e por pacote de permissões
   cadeia: true          # /prender /soltar /presos /celas: cadeia com tempo e restrições
+  gestao: true          # /vanish /deus /voar /silenciar /visto /info /sudo...: comandos da equipe
+  chat: true            # /limparchat /travarchat /chatlento /espiarcomandos /historicochat (não muda o formato do chat)
   nick: true            # /nick: apelido no chat e no TAB
   tutorial: true        # /ajuda (menu ou texto) e /tutorial guiado com câmera
   kits: true            # /kit /kits: kits de itens com menu, espera e editor dentro do jogo
   autenticacao: false   # /login /registrar: senha para servidores em offline-mode (pirata)
+  vitrine: true         # MOTD, ícone e popup da lista de servidores, com /manutencao
+  discord: false        # liga o servidor a um Discord: chat, avisos, comandos e vínculo de contas (precisa de um bot)
+
+# Banco de dados para os dados do plugin (warps, casas, kits, contas, tempo de jogo...). Desligado, eles ficam nos
+# arquivos da pasta dados/ (o padrão, e o suficiente para a maioria dos servidores). Ligado, cada arquivo de dados vira
+# um registro no banco: o plugin lê tudo ao ligar e grava fora do tick do servidor, e a cópia em dados/ continua sendo
+# gravada (se o banco cair, nada se perde). Na primeira vez, o que já está em dados/ é enviado para o banco sozinho.
+# Mudanças aqui valem ao reiniciar o servidor. /cpessencial banco mostra se está conectado.
+banco-de-dados:
+  ligado: false
+  # Qual banco:
+  #   sqlite     = um arquivo na pasta do plugin, sem instalar nada (o mais simples)
+  #   h2         = também um arquivo na pasta do plugin, sem instalar nada
+  #   mysql      = servidor MySQL (o mais comum em hospedagens)
+  #   mariadb    = servidor MariaDB (compatível com o MySQL)
+  #   postgresql = servidor PostgreSQL
+  #   mongodb    = servidor MongoDB (banco de documentos)
+  # sqlite e mysql usam o driver que já vem no Paper. Os outros baixam o driver oficial do Maven Central na primeira
+  # vez (conferido pelo SHA-256) para plugins/cpEssencial/bibliotecas/.
+  tipo: sqlite
+  # mysql, mariadb, postgresql e mongodb: onde o banco está. Porta 0 = a padrão de cada um (3306, 5432 ou 27017).
+  endereco: localhost
+  porta: 0
+  nome-do-banco: cpessencial
+  usuario: root
+  # Senha do banco. Por segurança ela nunca aparece no CONFIGURADOR.html nem na DOCUMENTACAO.html: no configurador dá
+  # para trocar, mas não para ver.
+  senha: ""
+  # true = conexão criptografada (SSL/TLS), se o servidor do banco aceitar.
+  ssl: false
+  # Começo do nome da tabela (ou coleção, no mongodb). Mude para separar os dados de vários servidores no mesmo banco
+  # (ex.: lobby_ e survival_). Só letras, números e _.
+  prefixo-das-tabelas: "cpe_"
+  # sqlite e h2: o arquivo, dentro da pasta do plugin (sem a extensão).
+  arquivo: "dados/banco"
+  # Endereço completo, no lugar dos campos acima (ex.: jdbc:mysql://... ou mongodb+srv://...). "" = montar com os campos.
+  # Pode conter a senha: também nunca aparece nas páginas.
+  uri: ""
 
 # As mensagens gerais ficam em idiomas/<idioma>.yml, na seção "geral:"
 # (idioma escolhido em config.yml > idioma; padrão: pt_BR).

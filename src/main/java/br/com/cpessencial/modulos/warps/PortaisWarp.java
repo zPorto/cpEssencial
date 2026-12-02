@@ -37,7 +37,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -69,7 +68,7 @@ final class PortaisWarp implements Listener {
     private final Map<Portal.Pos, Portal> miolo = new HashMap<>();
     private final Map<Portal.Pos, Portal> moldura = new HashMap<>();
     private final Map<UUID, Long> cooldown = new HashMap<>();
-    private BukkitTask reparo;
+    private br.com.cpessencial.core.Agenda.Tarefa reparo;
 
     PortaisWarp(WarpsModulo mod, CpEssencial plugin) {
         this.mod = mod;
@@ -91,7 +90,7 @@ final class PortaisWarp implements Listener {
     void iniciar() {
         // a cada 10s confere os portais carregados: recoloca a textura/água se algo a removeu
         // e apaga o portal se a moldura foi destruída por fora do jogo (ex.: WorldEdit)
-        reparo = Bukkit.getScheduler().runTaskTimer(plugin, this::reparar, 40L, 100L);
+        reparo = br.com.cpessencial.core.Agenda.repetir(plugin, this::reparar, 40L, 100L);
     }
 
     void parar() {
@@ -191,31 +190,45 @@ final class PortaisWarp implements Listener {
     }
 
     private void reparar() {
+        if (br.com.cpessencial.core.Agenda.FOLIA) {
+            // no Folia, os blocos de cada portal só podem ser lidos na thread da região deles
+            for (Portal p : new ArrayList<>(portais.values())) {
+                World w = p.world();
+                if (w == null) continue;
+                br.com.cpessencial.core.Agenda.noLocal(plugin, new org.bukkit.Location(w, p.x1, p.y1, p.z1), () -> {
+                    if (repararUm(p, w)) return;
+                    br.com.cpessencial.core.Agenda.tarefa(plugin, () -> {
+                        remover(p, true);
+                        mod.salvarDados();
+                        plugin.getLogger().info("1 portal de warp removido porque a moldura foi destruída.");
+                    });
+                });
+            }
+            return;
+        }
         List<Portal> quebrados = new ArrayList<>();
         for (Portal p : portais.values()) {
             World w = p.world();
-            if (w == null || !w.isChunkLoaded(p.x1 >> 4, p.z1 >> 4) || !w.isChunkLoaded(p.x2 >> 4, p.z2 >> 4)) continue;
-            boolean molduraOk = true;
-            for (Block b : p.moldura(w)) {
-                if (b.getType().isAir()) {
-                    molduraOk = false;
-                    break;
-                }
-            }
-            if (!molduraOk) {
-                quebrados.add(p);
-                continue;
-            }
-            Material esperado = p.tipo == Portal.Tipo.NETHER ? Material.NETHER_PORTAL : Material.WATER;
-            for (Block b : p.miolo(w)) {
-                if (b.getType() != esperado) b.setBlockData(p.preenchimento(), false);
-            }
+            if (w != null && !repararUm(p, w)) quebrados.add(p);
         }
         if (!quebrados.isEmpty()) {
             quebrados.forEach(p -> remover(p, true));
             mod.salvarDados();
             plugin.getLogger().info(quebrados.size() + " portal(is) de warp removido(s) porque a moldura foi destruída.");
         }
+    }
+
+    /** Confere um portal: refaz o miolo que sumiu. Devolve false se a moldura foi destruída (o portal deve sair). */
+    private boolean repararUm(Portal p, World w) {
+        if (!w.isChunkLoaded(p.x1 >> 4, p.z1 >> 4) || !w.isChunkLoaded(p.x2 >> 4, p.z2 >> 4)) return true;
+        for (Block b : p.moldura(w)) {
+            if (b.getType().isAir()) return false;
+        }
+        Material esperado = p.tipo == Portal.Tipo.NETHER ? Material.NETHER_PORTAL : Material.WATER;
+        for (Block b : p.miolo(w)) {
+            if (b.getType() != esperado) b.setBlockData(p.preenchimento(), false);
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ item
@@ -256,7 +269,8 @@ final class PortaisWarp implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void aoUsarItem(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || e.getItem() == null || !e.getItem().hasItemMeta()) return;
-        PersistentDataContainer pdc = e.getItem().getItemMeta().getPersistentDataContainer();
+        // leitura direta (sem copiar os dados do item): roda a cada clique com qualquer item
+        var pdc = e.getItem().getPersistentDataContainer();
         String warpNome = pdc.get(chaveWarp, PersistentDataType.STRING);
         String comando = pdc.get(chaveComando, PersistentDataType.STRING);
         if (warpNome == null && comando == null) return;

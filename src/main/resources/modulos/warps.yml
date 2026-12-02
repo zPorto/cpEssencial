@@ -29,8 +29,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /warps ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [warps]
   warp: [warp, w]
   warps: [warps]
   setwarp: [setwarp, criarwarp]

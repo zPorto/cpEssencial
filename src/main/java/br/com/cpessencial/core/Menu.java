@@ -106,6 +106,21 @@ public class Menu implements InventoryHolder {
         return Math.clamp((Math.max(n, 1) + 6) / 7 + 2, 3, 6);
     }
 
+    /**
+     * Slots para n itens dentro da moldura (7 por linha), com cada linha centralizada: a última, se tiver menos
+     * itens, fica no meio. Até (linhas - 2) * 7 itens; o build confere (ferramentas/VerificarMenus.java).
+     */
+    public static List<Integer> posicoes(int n, int linhas) {
+        List<Integer> l = new ArrayList<>();
+        int cabem = Math.min(Math.max(0, n), Math.max(0, linhas - 2) * 7);
+        for (int r = 0; r * 7 < cabem; r++) {
+            int nesta = Math.min(7, cabem - r * 7);
+            int inicio = 1 + (7 - nesta) / 2;
+            for (int c = 0; c < nesta; c++) l.add((r + 1) * 9 + inicio + c);
+        }
+        return l;
+    }
+
     /** Slots de dentro da moldura (colunas 1 a 7). */
     public static List<Integer> internos(int linhas) {
         List<Integer> l = new ArrayList<>();

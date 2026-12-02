@@ -30,8 +30,26 @@ final class PaginasIdioma {
     private static final Set<String> CAMPOS = Set.of("descricao", "resumo", "explicacao", "nome", "item", "comoCriar",
             "dicaChave", "rotuloValor", "rotulo", "motivo");
 
-    private static String cacheIdioma;
-    private static Map<String, String> cacheDicionario = Map.of();
+    /**
+     * Textos das páginas já lidos do .jar, por idioma (o .jar não muda com o servidor ligado; ler e converter esses
+     * arquivos grandes a cada página gerada pesava). volatile: a tradução também roda fora do tick.
+     */
+    private record Lidos(String idioma, Map<String, String> dicionario, Map<String, Object> rotulos, YamlConfiguration ajuda) {}
+
+    private static volatile Lidos lidos;
+
+    private static Lidos lidos(CpEssencial plugin) {
+        String c = idioma(plugin);
+        Lidos l = lidos;
+        if (l != null && l.idioma().equals(c)) return l;
+        synchronized (PaginasIdioma.class) {
+            l = lidos;
+            if (l != null && l.idioma().equals(c)) return l;
+            l = new Lidos(c, lerDicionario(plugin), lerRotulos(plugin), lerAjuda(plugin));
+            lidos = l;
+            return l;
+        }
+    }
 
     private PaginasIdioma() {}
 
@@ -49,6 +67,10 @@ final class PaginasIdioma {
 
     /** Textos de ajuda no idioma (o que faltar vem do português). */
     static YamlConfiguration ajuda(CpEssencial plugin) {
+        return lidos(plugin).ajuda();
+    }
+
+    private static YamlConfiguration lerAjuda(CpEssencial plugin) {
         YamlConfiguration pt = carregar(plugin, "docs/ajuda.yml");
         String r = recurso(plugin, "docs/ajuda", ".yml");
         if (r.equals("docs/ajuda.yml")) return pt;
@@ -68,8 +90,10 @@ final class PaginasIdioma {
 
     /** Dicionário "português -> idioma" (docs/paginas_&lt;idioma&gt;.yml, lista de {de, para}). */
     private static Map<String, String> dicionario(CpEssencial plugin) {
-        String c = idioma(plugin);
-        if (c.equals(cacheIdioma)) return cacheDicionario;
+        return lidos(plugin).dicionario();
+    }
+
+    private static Map<String, String> lerDicionario(CpEssencial plugin) {
         Map<String, String> m = new HashMap<>();
         String r = recurso(plugin, "docs/paginas", ".yml");
         if (!r.equals("docs/paginas.yml")) {
@@ -78,19 +102,21 @@ final class PaginasIdioma {
                 if (de != null && para != null) m.put(String.valueOf(de), String.valueOf(para));
             }
         }
-        cacheIdioma = c;
-        cacheDicionario = m;
-        return m;
+        return java.util.Collections.unmodifiableMap(m);
     }
 
     /** Títulos das opções no idioma (nome da chave -> título), de docs/paginas_<idioma>.yml > rotulos. */
     static Map<String, Object> rotulos(CpEssencial plugin) {
+        return lidos(plugin).rotulos();
+    }
+
+    private static Map<String, Object> lerRotulos(CpEssencial plugin) {
         Map<String, Object> m = new LinkedHashMap<>();
         String r = recurso(plugin, "docs/paginas", ".yml");
         if (r.equals("docs/paginas.yml")) return m;
         var s = carregar(plugin, r).getConfigurationSection("rotulos");
         if (s != null) for (String k : s.getKeys(false)) m.put(k, s.getString(k));
-        return m;
+        return java.util.Collections.unmodifiableMap(m);
     }
 
     /** Um texto fixo (em português) no idioma das páginas. {nome} etc. podem ser trocados depois. */

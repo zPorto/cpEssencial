@@ -165,13 +165,6 @@ playtime:
   playtime-outro: "{prefixo}<normal>Tempo de jogo de <secundaria>{jogador}</secundaria> {status}<normal>: <secundaria>{tempo}"
 
 # ────────────────────────────────────────────────────────────────────
-#   ÁRVORES
-# ────────────────────────────────────────────────────────────────────
-arvores:
-  # Quando o jogador derruba uma árvore inteira com o machado.
-  arvore-derrubada: ""
-
-# ────────────────────────────────────────────────────────────────────
 #   SPAWN
 # ────────────────────────────────────────────────────────────────────
 spawn:
@@ -327,9 +320,194 @@ kits:
   # /kit <kit>: quando o kit é de uso único e o jogador já pegou uma vez.
   kit-ja-usado: "{prefixo}<erro>Você já pegou o kit {kit}<erro>. Ele só pode ser pego uma vez."
 
+# ────────────────────────────────────────────────────────────────────
+#   CLUSTER (veios de minério e árvores inteiras de uma vez)
+# ────────────────────────────────────────────────────────────────────
+cluster:
+  # Depois de quebrar um grupo inteiro de uma vez. {quantidade} = blocos quebrados, {grupo} = nome do grupo. "" = nada.
+  cluster-quebrados: ""
+  # /cluster ligar
+  cluster-ligado: "{prefixo}<sucesso>Cluster ligado! <normal>Quebre um bloco de um grupo e os iguais encostados quebram junto."
+  # /cluster desligar
+  cluster-desligado: "{prefixo}<normal>Cluster desligado. <suave>Use /cluster ligar para voltar."
+  # /cluster ligar/desligar quando o servidor não deixa cada jogador escolher (jogador-escolhe: false).
+  cluster-escolha-fixa: "{prefixo}<erro>Neste servidor o Cluster funciona igual para todos."
+  # Quando o Cluster para porque a ferramenta estava para quebrar (proteger-ferramenta).
+  cluster-ferramenta-protegida: "{prefixo}<erro>O Cluster parou para a sua ferramenta não quebrar."
+
+# ────────────────────────────────────────────────────────────────────
+#   VITRINE (lista de servidores: os textos ficam em modulos/vitrine.yml)
+# ────────────────────────────────────────────────────────────────────
+vitrine:
+  # /manutencao ligar. {expulsos} = quantos jogadores foram tirados do servidor.
+  manutencao-ligada: "{prefixo}<sucesso>Manutenção ligada. <normal>Só a equipe entra. <suave>({expulsos} jogador(es) saíram)"
+  # /manutencao desligar
+  manutencao-desligada: "{prefixo}<sucesso>Manutenção desligada. <normal>Todos podem entrar de novo."
+  # /manutencao (sem nada) com a manutenção ligada.
+  manutencao-estado-ligada: "{prefixo}<normal>A manutenção está <erro>ligada</erro>. <suave>Use /manutencao desligar."
+  # /manutencao (sem nada) com a manutenção desligada.
+  manutencao-estado-desligada: "{prefixo}<normal>A manutenção está <sucesso>desligada</sucesso>. <suave>Use /manutencao ligar."
+
+# ────────────────────────────────────────────────────────────────────
+#   GESTÃO (/vanish, /deus, /voar, /silenciar, /visto, /info, /sudo...)
+# ────────────────────────────────────────────────────────────────────
+gestao:
+  # /vanish: quem ficou invisível / visível de novo.
+  vanish-ligado: "{prefixo}<sucesso>Você está invisível. <suave>Só a equipe vê você."
+  vanish-desligado: "{prefixo}<normal>Você está visível de novo."
+  # /vanish <jogador>: para quem usou o comando.
+  vanish-outro-ligado: "{prefixo}<secundaria>{jogador}</secundaria> <normal>está invisível."
+  vanish-outro-desligado: "{prefixo}<secundaria>{jogador}</secundaria> <normal>está visível de novo."
+  # Aviso na tela (acima da barra de itens) enquanto o jogador está invisível. "" = nenhum.
+  vanish-lembrete: "<suave>Você está <secundaria>invisível</secundaria>"
+  # /deus
+  deus-ligado: "{prefixo}<sucesso>Modo deus ligado: <normal>você não leva dano nem sente fome."
+  deus-desligado: "{prefixo}<normal>Modo deus desligado."
+  deus-outro-ligado: "{prefixo}<normal>Modo deus ligado para <secundaria>{jogador}</secundaria>."
+  deus-outro-desligado: "{prefixo}<normal>Modo deus desligado para <secundaria>{jogador}</secundaria>."
+  # /voar
+  voar-ligado: "{prefixo}<sucesso>Voo ligado. <suave>Aperte espaço duas vezes para voar."
+  voar-desligado: "{prefixo}<normal>Voo desligado."
+  voar-outro-ligado: "{prefixo}<normal>Voo ligado para <secundaria>{jogador}</secundaria>."
+  voar-outro-desligado: "{prefixo}<normal>Voo desligado para <secundaria>{jogador}</secundaria>."
+  # /velocidade. {tipo} = voo ou andar, {valor} = o número
+  velocidade-definida: "{prefixo}<normal>Velocidade de {tipo} de <secundaria>{jogador}</secundaria>: <destaque>{valor}</destaque>."
+  velocidade-invalida: "{prefixo}<erro>Use um número de <destaque>1</destaque> a <destaque>{maximo}</destaque> (ou <destaque>padrao</destaque>)."
+  # /modojogo
+  modojogo-definido: "{prefixo}<normal>Modo de jogo de <secundaria>{jogador}</secundaria>: <destaque>{modo}</destaque>."
+  modojogo-seu: "{prefixo}<normal>Seu modo de jogo agora é <destaque>{modo}</destaque>."
+  modojogo-invalido: "{prefixo}<erro>Modo desconhecido. Use <destaque>criativo</destaque>, <destaque>sobrevivencia</destaque>, <destaque>aventura</destaque> ou <destaque>espectador</destaque>."
+  # /silenciar e /dessilenciar. {duracao} = "por 30m" ou "para sempre"
+  silenciar-feito: "{prefixo}<sucesso><destaque>{jogador}</destaque> foi silenciado {duracao}. <suave>Motivo: {motivo}"
+  silenciado: "{prefixo}<erro>Você foi silenciado {duracao}. <suave>Motivo: {motivo}"
+  silenciado-tentou: "{prefixo}<erro>Você está silenciado ({duracao}). <suave>Motivo: {motivo}"
+  silenciar-imune: "{prefixo}<erro>Não dá para silenciar <destaque>{jogador}</destaque>."
+  dessilenciar-feito: "{prefixo}<sucesso><destaque>{jogador}</destaque> pode falar no chat de novo."
+  dessilenciado: "{prefixo}<sucesso>Você pode falar no chat de novo."
+  nao-silenciado: "{prefixo}<erro><destaque>{jogador}</destaque> não está silenciado."
+  # /visto
+  visto-online: "{prefixo}<destaque>{jogador}</destaque> <sucesso>está online agora</sucesso> <suave>(entrou há {tempo})."
+  visto-offline: "{prefixo}<destaque>{jogador}</destaque> <normal>foi visto pela última vez há <secundaria>{tempo}</secundaria> <suave>({data})."
+  jogador-nunca-entrou: "{prefixo}<erro><destaque>{jogador}</destaque> nunca entrou neste servidor."
+  # /info (uma linha por item)
+  info:
+    - "<suave><strikethrough>                                                            </strikethrough>"
+    - "{prefixo}<primaria><bold>{jogador}</bold></primaria>"
+    - "  <normal>UUID: <destaque>{uuid}</destaque>"
+    - "  <normal>IP: <destaque>{ip}</destaque>   <normal>Ping: <destaque>{ping}ms"
+    - "  <normal>Modo: <destaque>{modo}</destaque>   <normal>Vida: <destaque>{vida}</destaque>   <normal>Fome: <destaque>{fome}</destaque>   <normal>Nível: <destaque>{nivel}"
+    - "  <normal>Posição: <destaque>{x}, {y}, {z}</destaque> em <destaque>{mundo}"
+    - "  <normal>Voo: <destaque>{voo}</destaque>   <normal>Deus: <destaque>{deus}</destaque>   <normal>Invisível: <destaque>{vanish}</destaque>   <normal>Silenciado: <destaque>{silenciado}"
+    - "  <normal>Primeira vez no servidor: <destaque>{primeira}"
+    - "<suave><strikethrough>                                                            </strikethrough>"
+  # /sudo
+  sudo-comando: "{prefixo}<normal>Fazendo <secundaria>{jogador}</secundaria> usar <destaque>/{comando}</destaque>."
+  sudo-chat: "{prefixo}<normal>Fazendo <secundaria>{jogador}</secundaria> dizer: <destaque>{mensagem}</destaque>"
+  sudo-imune: "{prefixo}<erro>Não dá para usar o /sudo em <destaque>{jogador}</destaque>."
+  # /anunciar: o anúncio que todos recebem. {mensagem} {autor}
+  anuncio:
+    - ""
+    - "  <primaria><bold>ANÚNCIO</bold></primaria> <suave>»</suave> <normal>{mensagem}"
+    - ""
+  # /expulsartodos
+  expulsartodos-feito: "{prefixo}<sucesso><destaque>{quantidade}</destaque> jogador(es) foram tirados do servidor."
+  # Tela de quem é tirado pelo /expulsartodos. {motivo} {autor}
+  expulsartodos-tela: "<erro><bold>Você saiu do servidor</bold><newline><newline><normal>Motivo: <destaque>{motivo}"
+  # /perto
+  perto-cabecalho: "{prefixo}<normal>Jogadores num raio de <destaque>{raio}</destaque> blocos <suave>({quantidade}):"
+  perto-linha: "  <suave>•</suave> <secundaria>{jogador}</secundaria> <suave>a {distancia} blocos"
+  perto-ninguem: "{prefixo}<normal>Ninguém num raio de <destaque>{raio}</destaque> blocos."
+  perto-raio-grande: "{prefixo}<erro>O raio máximo é <destaque>{maximo}</destaque> blocos."
+  # /posicao
+  posicao: "{prefixo}<normal>Posição de <secundaria>{jogador}</secundaria>: <destaque>{x}, {y}, {z}</destaque> em <destaque>{mundo}</destaque> <suave>(olhando {yaw}°/{pitch}°)"
+  # /apagarfogo, /queimar, /relampago
+  apagarfogo-feito: "{prefixo}<sucesso>Fogo de <secundaria>{jogador}</secundaria> apagado."
+  queimar-feito: "{prefixo}<normal><secundaria>{jogador}</secundaria> vai queimar por <destaque>{segundos}s</destaque>."
+  relampago-feito: "{prefixo}<normal>Um raio caiu em <secundaria>{jogador}</secundaria>."
+  relampago-feito-bloco: "{prefixo}<normal>Um raio caiu onde você estava olhando."
+  relampago-longe: "{prefixo}<erro>Olhe para um bloco mais perto."
+  # Textos usados nas mensagens acima
+  motivo-padrao: "Sem motivo informado"
+  duracao-para-sempre: "para sempre"
+  duracao-por: "por {tempo}"
+  tipo-voo: "voo"
+  tipo-andar: "andar"
+  modo-creative: "criativo"
+  modo-survival: "sobrevivência"
+  modo-adventure: "aventura"
+  modo-spectator: "espectador"
+  sim: "sim"
+  nao: "não"
+  escondido: "escondido"
+
 # ════════════════════════════════════════════════════════════════════
 #   NOMES DOS MÓDULOS E DAS CATEGORIAS (listas de comandos, menus e ajuda)
 # ════════════════════════════════════════════════════════════════════
+discord:
+  # /discord: o link do Discord ({link} = convite do discord.yml)
+  convite: "{prefixo}<normal>Entre no nosso Discord: <click:open_url:'{link}'><hover:show_text:'<normal>Clique para abrir'><info><underlined>{link}</underlined></info></hover></click>"
+  sem-convite: "{prefixo}<erro>O link do Discord ainda não foi configurado."
+  desligado: "{prefixo}<erro>O vínculo com o Discord não está ligado neste servidor."
+  # /vincular: o código para usar no Discord ({codigo} {minutos} {comando} = o comando no Discord)
+  codigo:
+    - "{prefixo}<normal>Para vincular sua conta, use no Discord: <destaque>/{comando} {codigo}</destaque>"
+    - "<suave>O código vale por {minutos} minutos. <click:copy_to_clipboard:'{codigo}'><hover:show_text:'<normal>Clique para copiar'><info>[copiar código]</info></hover></click>"
+  ja-vinculado: "{prefixo}<normal>Sua conta já está vinculada a <destaque>{conta}</destaque> no Discord. Use <destaque>/{comando}</destaque> para desfazer."
+  # Quando a pessoa usa o código no Discord e está online ({conta} = nome no Discord)
+  vinculado: "{prefixo}<sucesso>Pronto! Sua conta foi vinculada a <destaque>{conta}</destaque> no Discord."
+  desvinculado: "{prefixo}<normal>O vínculo da sua conta com o Discord foi desfeito."
+  desvinculado-outro: "{prefixo}<normal>O vínculo de <destaque>{jogador}</destaque> com o Discord foi desfeito."
+  nao-vinculado: "{prefixo}<erro>Sua conta não está vinculada ao Discord."
+  nao-vinculado-outro: "{prefixo}<erro><destaque>{jogador}</destaque> não tem conta vinculada ao Discord."
+  # Tela de quem não pode entrar sem vincular (vinculo.exigir-para-entrar). {codigo} {minutos} {comando} {convite}
+  exigir-vinculo:
+    - "<primaria><bold>Vincule sua conta do Discord"
+    - ""
+    - "<normal>Para entrar, use este comando no nosso Discord:"
+    - "<destaque>/{comando} {codigo}"
+    - ""
+    - "<suave>O código vale por {minutos} minutos. {convite}"
+  # Junto da mensagem que veio do Discord quando ela tem imagem ou arquivo (clicável)
+  anexo: "<info>[anexo]"
+  # ---- Respostas no Discord (texto do Discord: **negrito**, *itálico*)
+  # /lista ({online} {max} {jogadores})
+  dc-lista: "**Online ({online}/{max}):** {jogadores}"
+  dc-lista-vazia: "Ninguém online agora."
+  # /vincular ({jogador} = nome no Minecraft)
+  dc-vinculado: "✅ Sua conta foi vinculada a **{jogador}** no Minecraft!"
+  dc-codigo-invalido: "❌ Código inválido ou vencido. Use **/{comando}** no jogo para receber outro."
+  dc-bloqueado: "⏳ Muitas tentativas erradas. Espere alguns minutos e tente de novo."
+  dc-ja-vinculado: "Sua conta do Discord já está vinculada a **{jogador}**. Use **/{comando}** para desfazer."
+  dc-desvinculado: "O vínculo com **{jogador}** foi desfeito."
+  dc-nao-vinculado: "Sua conta do Discord não está vinculada a nenhuma conta do Minecraft."
+  dc-desligado: "O vínculo de contas está desligado neste servidor."
+  # /executar e o canal do console
+  dc-sem-permissao: "⛔ Você não tem permissão para usar este comando."
+  dc-comando-bloqueado: "⛔ Este comando não pode ser usado pelo Discord."
+  dc-executado: "Comando executado: `{comando}`"
+  dc-sem-resposta: "(o comando não respondeu nada)"
+
+# ────────────────────────────────────────────────────────────────────
+#   CHAT
+# ────────────────────────────────────────────────────────────────────
+chat:
+  # /limparchat: para quem limpou o próprio chat.
+  chat-limpo: "{prefixo}<suave>Seu chat foi limpo."
+  # /limparchat todos: para todos, depois de limpar ({autor} = quem limpou).
+  chat-limpo-todos: "{prefixo}<normal>O chat foi limpo por <destaque>{autor}</destaque>."
+  # /travarchat: para todos ({autor} = quem travou, {motivo} = o motivo ou "-").
+  chat-travado-anuncio: "{prefixo}<secundaria>O chat foi travado por <destaque>{autor}</destaque>. <suave>Motivo: {motivo}"
+  chat-destravado-anuncio: "{prefixo}<sucesso>O chat foi destravado por <destaque>{autor}</destaque>."
+  # Para quem tenta falar com o chat travado.
+  chat-travado-aviso: "{prefixo}<erro>O chat está travado agora. Espere a equipe destravar."
+  # /chatlento: para todos ({tempo} = o tempo entre as mensagens).
+  chat-lento-ligado: "{prefixo}<secundaria>Chat lento ligado por <destaque>{autor}</destaque>: uma mensagem a cada <destaque>{tempo}</destaque>."
+  chat-lento-desligado: "{prefixo}<sucesso>Chat lento desligado por <destaque>{autor}</destaque>."
+  # Para quem fala antes da hora com o chat lento ({segundos} = quanto falta).
+  chat-lento-aviso: "{prefixo}<erro>Chat lento: espere <destaque>{segundos}s</destaque> para mandar outra mensagem."
+  # Para quem repete a mesma mensagem (chat.yml > bloquear-repeticao).
+  chat-repetido-aviso: "{prefixo}<erro>Não repita a mesma mensagem."
+
 modulos:
   nucleo: "Geral"
   teleporte: "Teleporte"
@@ -339,16 +517,20 @@ modulos:
   warps: "Warps"
   punicoes: "Punições"
   cadeia: "Cadeia"
+  gestao: "Gestão"
   inventario: "Inventário"
   playtime: "Tempo de Jogo"
   aliases: "Aliases"
-  arvores: "Árvores"
+  cluster: "Cluster"
   entidades: "Entidades"
   spawn: "Spawn"
   nick: "Nick"
   tutorial: "Tutorial e Ajuda"
   autenticacao: "Autenticação"
   kits: "Kits"
+  vitrine: "Vitrine"
+  discord: "Discord"
+  chat: "Chat"
 
 categorias:
   jogador:
@@ -356,13 +538,16 @@ categorias:
     descricao: "Comandos para você mesmo: teleporte e casas, kits, cura, reparo, inventário e itens, tempo de jogo e apelido."
   mundo:
     nome: "Mundo"
-    descricao: "Mexem no mundo: horário e clima, warps, árvores e entidades."
+    descricao: "Mexem no mundo: horário e clima, warps, Cluster (veios e árvores inteiras) e entidades."
   moderacao:
     nome: "Moderação"
     descricao: "Ferramentas da equipe para punir, prender e manter a ordem."
   servidor:
     nome: "Servidor"
-    descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos e o próprio plugin."
+    descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos, Discord e o próprio plugin."
+  identidade:
+    nome: "Identidade visual"
+    descricao: "A cara do servidor na lista de servidores do Minecraft: MOTD, ícone, contagem e o popup da contagem."
 
 # ════════════════════════════════════════════════════════════════════
 #   VISÃO NATIVA (menu do /cpessencial comandos e linhas fixas do /cpessencial)
@@ -424,6 +609,12 @@ comandos:
         descricao: Recarrega as configurações do plugin
       - uso: <modulos|pacotes>
         descricao: Mostra os módulos ou os pacotes de permissões
+      - uso: <modulo> [pagina]
+        descricao: Lista os comandos de um módulo
+      - uso: banco
+        descricao: Mostra se o banco de dados está conectado
+      - uso: paginas [configurador|documentacao]
+        descricao: Links para abrir o configurador e a documentação no navegador
   teleporte:
     tp:
       descricao: Teleporta até um jogador (ou um jogador até outro)
@@ -719,6 +910,70 @@ comandos:
         descricao: Repara o item da sua mão
       - uso: todos
         descricao: Repara todos os itens do inventário
+    bancada:
+      descricao: Abre uma mesa de trabalho
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre uma mesa de trabalho
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    bigorna:
+      descricao: Abre uma bigorna
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre uma bigorna
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    encantamento:
+      descricao: Abre uma mesa de encantamento (sem estantes por perto, os níveis são os mais baixos)
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre uma mesa de encantamento (sem estantes por perto, os níveis são os mais baixos)
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    rebolo:
+      descricao: Abre um rebolo (tira encantamentos e conserta)
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre um rebolo (tira encantamentos e conserta)
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    cortador:
+      descricao: Abre um cortador de pedras
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre um cortador de pedras
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    tear:
+      descricao: Abre um tear (estandartes)
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre um tear (estandartes)
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    cartografia:
+      descricao: Abre uma mesa de cartografia
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre uma mesa de cartografia
+      - uso: <jogador>
+        descricao: Abre para outro jogador
+    ferraria:
+      descricao: Abre uma mesa de ferraria (melhorias e acabamentos)
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Abre uma mesa de ferraria (melhorias e acabamentos)
+      - uso: <jogador>
+        descricao: Abre para outro jogador
   playtime:
     playtime:
       descricao: Mostra o tempo de jogo
@@ -736,9 +991,12 @@ comandos:
   aliases:
     aliases:
       descricao: Cria e gerencia atalhos para qualquer comando do servidor
-      uso: '[lista|criar|remover|forcar|verificar|info] [nome] [comando]'
+      uso: '[lista|criar|editar|remover|forcar|verificar|info] [nome] [comando]'
       usos:
         criar <nome> <comando>: criar <nome> <comando>
+        editar <nome> <info|comando|descricao|permissao|abreviacao> [valor]: editar <nome> <info|comando|descricao|permissao|abreviacao> [valor]
+        editar <nome> abreviacao <curta> <completa>: editar <nome> abreviacao <curta> <completa>
+        editar <nome> abreviacao remover <curta>: editar <nome> abreviacao remover <curta>
         remover <nome>: remover <nome>
         forcar <nome> [sim|nao]: forcar <nome> [sim|nao]
         verificar <nome>: verificar <nome>
@@ -746,9 +1004,40 @@ comandos:
     ajuda:
       descricao: Lista os comandos do módulo Aliases
       uso: '[?]'
-  arvores:
+  cluster:
+    cluster:
+      descricao: 'Menu do Cluster: liga/desliga, escolhe os grupos e como ativar'
+      uso: '[ligar|desligar]'
     ajuda:
-      descricao: Lista os comandos do módulo Árvores
+      descricao: Lista os comandos do módulo Cluster
+      uso: '[?]'
+  vitrine:
+    vitrine:
+      descricao: Abre um menu com a prévia dos MOTDs, do popup da contagem, da contagem de jogadores e da manutenção
+      uso: ''
+    manutencao:
+      descricao: Liga ou desliga o modo manutenção (só a equipe entra; MOTD de manutenção)
+      uso: '[ligar|desligar]'
+    ajuda:
+      descricao: Lista os comandos do módulo Vitrine
+      uso: '[?]'
+  discord:
+    discord:
+      descricao: Mostra o link do Discord do servidor
+      uso: ''
+    vincular:
+      descricao: Mostra o código para vincular sua conta ao Discord
+      uso: ''
+    desvincular:
+      descricao: Desfaz o vínculo da sua conta com o Discord
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Desfaz o vínculo da sua conta com o Discord
+      - uso: <jogador>
+        descricao: Desfaz o vínculo de outro jogador
+    ajuda:
+      descricao: Lista os comandos do módulo Discord
       uso: '[?]'
   entidades:
     remover:
@@ -803,14 +1092,100 @@ comandos:
     ajuda:
       descricao: Lista os comandos do módulo Cadeia
       uso: '[?]'
+  chat:
+    limparchat:
+      descricao: Limpa o seu chat
+      uso: '[todos]'
+      partes:
+      - uso: ''
+        descricao: Limpa o seu chat
+      - uso: todos
+        descricao: Limpa o chat de todos os jogadores
+    travarchat:
+      descricao: Trava ou destrava o chat (só a equipe fala com ele travado)
+      uso: '[motivo]'
+    chatlento:
+      descricao: Liga um tempo mínimo entre as mensagens de cada jogador
+      uso: <tempo|desligar>
+    espiarcomandos:
+      descricao: Mostra (ou para de mostrar) os comandos que os outros jogadores digitam
+      uso: ''
+    historicochat:
+      descricao: Mostra as últimas mensagens de um jogador no chat
+      uso: <jogador> [quantidade]
+    ajuda:
+      descricao: Lista os comandos do módulo Chat
+      uso: '[?]'
+  gestao:
+    vanish:
+      descricao: Fica invisível para os jogadores (a equipe continua vendo)
+      uso: '[jogador]'
+      partes:
+      - uso: ''
+        descricao: Liga/desliga o seu modo invisível
+      - uso: <jogador>
+        descricao: Liga/desliga o modo invisível de outro jogador
+    deus:
+      descricao: 'Modo deus: não leva dano nem sente fome'
+      uso: '[jogador]'
+    voar:
+      descricao: Liga/desliga o voo (no modo sobrevivência)
+      uso: '[jogador]'
+    velocidade:
+      descricao: Muda a velocidade de voo ou de andar
+      uso: <1-10|padrao> [voo|andar] [jogador]
+    modojogo:
+      descricao: Troca o modo de jogo (aceita também 0-3, c, s, a e sp)
+      uso: <criativo|sobrevivencia|aventura|espectador> [jogador]
+    silenciar:
+      descricao: Impede o jogador de falar no chat (por um tempo ou para sempre)
+      uso: <jogador> [tempo] [motivo]
+    dessilenciar:
+      descricao: Deixa o jogador falar no chat de novo
+      uso: <jogador>
+    visto:
+      descricao: Mostra quando o jogador foi visto pela última vez
+      uso: <jogador>
+    info:
+      descricao: 'Mostra tudo sobre um jogador online: vida, posição, modo, voo, invisível, silenciado...'
+      uso: <jogador>
+    sudo:
+      descricao: 'Faz o jogador usar um comando (ou falar no chat, com c: na frente)'
+      uso: <jogador> <comando|c:mensagem>
+    anunciar:
+      descricao: Envia um anúncio para todo o servidor (aceita cores)
+      uso: <mensagem>
+    expulsartodos:
+      descricao: Tira do servidor todos os jogadores (menos você e a equipe com permissão)
+      uso: '[motivo]'
+    perto:
+      descricao: Lista os jogadores perto de você, com a distância
+      uso: '[raio]'
+    posicao:
+      descricao: Mostra as coordenadas de um jogador
+      uso: '[jogador]'
+    apagarfogo:
+      descricao: Apaga o fogo de um jogador
+      uso: '[jogador]'
+    queimar:
+      descricao: Põe fogo num jogador por alguns segundos
+      uso: <jogador> [segundos]
+    relampago:
+      descricao: Faz cair um raio num jogador (ou onde você está olhando)
+      uso: '[jogador]'
+    ajuda:
+      descricao: Lista os comandos do módulo Gestão
+      uso: '[?]'
   nick:
     nick:
       descricao: Muda o seu nome no chat e na lista do TAB
-      uso: <apelido|off> [jogador]
+      uso: '[jogador] <apelido|off>'
       partes:
       - uso: <apelido|off>
         descricao: Muda o seu nome no chat e na lista do TAB (off = volta ao normal)
-      - uso: <apelido|off> <jogador>
+      - uso: <seu nome com cores>
+        descricao: Muda só as cores do seu próprio nome
+      - uso: <jogador> <apelido|off>
         descricao: Muda o apelido de outro jogador
     nomereal:
       descricao: Mostra o nome verdadeiro de quem usa um apelido
@@ -1150,8 +1525,12 @@ opcoes:
 # ════════════════════════════════════════════════════════════════════
 interface:
   geral:
+    # Linha que separa do resto do chat as respostas de várias linhas (listas, informações, prévias). "" = sem linha
+    separador: "<suave><strikethrough>                                                            </strikethrough>"
     # ---- Pedaços de texto usados dentro de outras mensagens
     texto-todos: "todos"
+    texto-sim: "sim"
+    texto-nao: "não"
     texto-nenhum: "nenhum"
     texto-sem-permissao: "nenhuma (liberado para todos)"
     texto-nenhum-pacote: "nenhum (dar individualmente)"
@@ -1169,6 +1548,10 @@ interface:
     sobre-arg-recarregar: "Recarrega as configurações (config.yml, módulos e pacotes de permissões)"
     sobre-arg-modulos: "Mostra quais módulos estão ligados ou desligados"
     sobre-arg-pacotes: "Mostra os pacotes de permissões e o comando pronto do LuckPerms"
+    sobre-arg-banco: "Mostra se o banco de dados está ligado e conectado"
+    sobre-arg-paginas: "Links para abrir o configurador e a documentação no navegador"
+    sobre-uso-modulo: "<modulo> [pagina]"
+    sobre-arg-modulo: "Lista os comandos de um módulo (o mesmo que /<modulo> ?)"
     apenas-jogadores: "{prefixo}<erro>Este comando só pode ser usado dentro do jogo."
     jogador-nunca-entrou: "{prefixo}<erro>O jogador <destaque>{jogador}</destaque> nunca entrou no servidor."
     mundo-nao-encontrado: "{prefixo}<erro>Mundo <destaque>{mundo}</destaque> não encontrado."
@@ -1235,12 +1618,38 @@ interface:
       - "<primaria>Use assim:"
     # Cada argumento: {comando} {argumento} {uso} {descricao}. Clicar já digita o comando.
     sobre-linha: "  <suave>▪</suave> <click:suggest_command:'/{comando} {argumento} '><hover:show_text:'<secundaria>Clique para digitar'><primaria>/{comando} {argumento}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
+    # O argumento <modulo> do /cpessencial: {comando} {uso} {descricao}. Clicar já digita o comando.
+    sobre-linha-modulo: "  <suave>▪</suave> <click:suggest_command:'/{comando} '><hover:show_text:'<secundaria>Clique para digitar'><primaria>/{comando}</primaria> {uso}</hover></click> <suave>»</suave> <normal>{descricao}"
     sobre-rodape: "<suave><strikethrough>                                                            </strikethrough>"
     # /cpessencial (admin)
     recarregado: "{prefixo}<sucesso>Configurações recarregadas!"
+    # /cpessencial banco ({tipo} = sqlite, mysql..., {quantidade} = arquivos de dados no banco)
+    banco-conectado: "{prefixo}<sucesso>Banco de dados <destaque>{tipo}</destaque> conectado: <destaque>{quantidade}</destaque> arquivo(s) de dados."
+    banco-desligado: "{prefixo}<normal>Banco de dados desligado: os dados ficam nos arquivos da pasta dados/ (config.yml > banco-de-dados)."
+    banco-falhou: "{prefixo}<erro>O banco de dados está ligado, mas não conectou ao iniciar: os dados estão nos arquivos locais. Veja o erro no console e reinicie."
+    # /cpessencial paginas: links para o configurador e a documentação ({pagina} = o nome, {descricao}, {endereco} = o file:/// da página)
+    paginas-cabecalho: "{prefixo}<normal>Páginas do cpEssencial <suave>(ficam na pasta plugins/cpEssencial)"
+    paginas-nome-configurador: "Configurador"
+    paginas-nome-documentacao: "Documentação"
+    paginas-descricao-configurador: "muda as opções sem editar os .yml"
+    paginas-descricao-documentacao: "comandos, permissões e guias"
+    paginas-linha: " <suave>▪</suave> <destaque>{pagina}</destaque> <suave>— {descricao}</suave>"
+    paginas-botao-abrir: "<sucesso>[Abrir no navegador]"
+    paginas-dica-abrir: "<normal>Abre a página <destaque>{pagina}</destaque> no navegador.<newline><suave>Abre no computador onde o servidor roda: funciona<newline><suave>quando você joga nesse mesmo computador."
+    paginas-botao-copiar: "<info>[Copiar endereço]"
+    paginas-dica-copiar: "<normal>Copia o endereço da página: cole na barra de<newline><normal>endereços do navegador (Edge ou Chrome).<newline><suave>{endereco}"
+    paginas-rodape: "<suave>O Minecraft não abre arquivos do computador direto pelo chat: por isso o botão Abrir pede ao servidor para abrir o navegador."
+    paginas-desligada: "{prefixo}<normal>A página {pagina} está desligada: <destaque>{opcao}: false</destaque> no config.yml."
+    paginas-nao-existe: "{prefixo}<erro>O {arquivo} ainda não foi gerado. Espere alguns segundos ou use <destaque>/cpe recarregar</destaque>."
+    paginas-abrindo: "{prefixo}<sucesso>Abrindo a página <destaque>{pagina}</destaque> no navegador deste computador..."
+    paginas-outro-computador: "{prefixo}<erro>O navegador só abre no computador onde o servidor roda, e você está jogando de outro. Use <destaque>[Copiar endereço]</destaque> se tiver acesso aos arquivos, ou baixe o <destaque>{arquivo}</destaque> pelo painel da hospedagem."
+    paginas-falhou: "{prefixo}<erro>Não consegui abrir o navegador neste computador ({motivo}). Abra o arquivo <destaque>{arquivo}</destaque> da pasta plugins/cpEssencial."
     modulos-cabecalho: "{prefixo}<normal>Módulos:"
     modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} comandos)"
     modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — desligado"
+    # Ao passar o mouse num módulo ligado do /cpessencial modulos (clicar mostra os comandos dele). {modulo} {comando}
+    modulo-clique: "<secundaria>Clique para ver os comandos de <destaque>{modulo}</destaque>
+<suave>{comando}"
     # /cpessencial pacotes  (os pacotes de permissões do pacotes.yml)
     # Linha: {id} {nome} {permissao} {descricao} {total} {herda} {padrao} {servidor} {lp}
     pacotes-cabecalho:
@@ -1500,7 +1909,20 @@ interface:
     cadeia-info-livre: "{prefixo}<secundaria>{jogador}</secundaria> <sucesso>não está preso.</sucesso>"
     cadeia-historico-cabecalho: "<primaria>Histórico de {jogador}</primaria> <suave>(preso {quantidade} vez(es))"
     cadeia-historico-linha: "<suave> • <normal>{data}</normal> <destaque>{evento}</destaque> <suave>·</suave> <normal>{duracao} · {motivo} · por {autor}"
+  chat:
+    # /espiarcomandos
+    espiar-ligado: "{prefixo}<sucesso>Você está vendo os comandos dos outros jogadores. <suave>(/espiarcomandos de novo para parar)"
+    espiar-desligado: "{prefixo}<normal>Você parou de ver os comandos dos outros jogadores."
+    espiar-linha: "<suave>[espiar]</suave> <destaque>{jogador}</destaque><suave>:</suave> <normal>{comando}"
+    # /chatlento com um valor que não serve
+    chat-lento-invalido: "{prefixo}<erro>Tempo inválido: <destaque>{valor}</destaque>. Use segundos (ex.: 5) ou um tempo como 30s ou 1m."
+    # /historicochat
+    historico-vazio: "{prefixo}<erro>Nenhuma mensagem guardada de <destaque>{jogador}</destaque>."
+    historico-cabecalho: "{prefixo}<primaria>Últimas mensagens de <destaque>{jogador}</destaque> <suave>({quantidade})"
+    historico-linha: "  <suave>{hora}</suave> <normal>{mensagem}"
   inventario:
+    # /bigorna Steve (e os outros containers virtuais): para quem abriu para outro jogador
+    container-aberto-outro: "{prefixo}<sucesso>Abriu <destaque>/{container}</destaque> para <destaque>{jogador}</destaque>."
     inv-abrindo-edicao: "{prefixo}<normal>Abrindo o inventário de <secundaria>{jogador}</secundaria> <sucesso>(edição)</sucesso>."
     inv-abrindo-leitura: "{prefixo}<normal>Abrindo o inventário de <secundaria>{jogador}</secundaria> <info>(somente leitura)</info>."
     ender-abrindo-edicao: "{prefixo}<normal>Abrindo o baú do fim de <secundaria>{jogador}</secundaria> <sucesso>(edição)</sucesso>."
@@ -1620,6 +2042,28 @@ interface:
     alias-circular: "{prefixo}<erro>Um alias não pode chamar ele mesmo."
     alias-forcado: "{prefixo}<primaria>/{nome} agora substitui qualquer comando com o mesmo nome."
     alias-nao-forcado: "{prefixo}<sucesso>/{nome} não substitui mais outros comandos (fica desativado se houver conflito)."
+    # O /gm que vem com o plugin (nativo): descrição na lista e aviso quando alguém tenta mudar ou remover
+    alias-gm-descricao: "Atalho para /gamemode (aceita 0-3, s, c, a, sp). Nativo: não pode ser alterado"
+    alias-nativo: "{prefixo}<erro>O alias <destaque>/{nome}</destaque> é nativo do cpEssencial: serve de exemplo e não pode ser alterado nem removido. Crie o seu com <destaque>/aliases criar</destaque>."
+    # /aliases editar ({campo} = o que mudou, {valor} = o valor novo)
+    alias-editado: "{prefixo}<sucesso>Alias <destaque>/{nome}</destaque> atualizado ({campo}): <destaque>{valor}</destaque>"
+    alias-permissao-invalida: "{prefixo}<erro>Permissão inválida: <destaque>{valor}</destaque>. Use letras, números, . - _ e *."
+    # /aliases editar <nome> abreviacao: palavras curtas digitadas logo depois do alias no lugar de uma maior
+    # ({de} = a(s) curta(s), {para} = a palavra completa, {exemplo} = a primeira curta)
+    alias-troca-adicionada: "{prefixo}<sucesso>Abreviação criada: <destaque>{de}</destaque> agora vale como <destaque>{para}</destaque> <normal>(ex.: <destaque>/{nome} {exemplo}</destaque> = <destaque>/{nome} {para}</destaque>)."
+    alias-troca-removida: "{prefixo}<sucesso>/{nome}: a abreviação <destaque>{de}</destaque> foi removida."
+    alias-trocas-limpas: "{prefixo}<sucesso>/{nome} não tem mais abreviações."
+    alias-troca-nao-existe: "{prefixo}<erro>/{nome} não tem a abreviação <destaque>{de}</destaque>. Veja as que ele tem com <destaque>/aliases editar {nome}</destaque>."
+    texto-sem-trocas: "nenhuma"
+    # /aliases editar <nome> (sem mais nada): os detalhes do alias
+    alias-detalhes:
+      - "{prefixo}<primaria><bold>/{nome}</bold></primaria> {estado}"
+      - "  <normal>Executa: <destaque>{comandos}</destaque>"
+      - "  <normal>Descrição: <destaque>{descricao}</destaque>"
+      - "  <normal>Permissão: <destaque>{permissao}</destaque>"
+      - "  <normal>Abreviações: <destaque>{trocas}</destaque>"
+      - "  <suave>Mude com /aliases editar {nome} \\<comando|descricao|permissao> \\<valor>"
+      - "  <suave>Abreviação nova: /aliases editar {nome} abreviacao \\<curta> \\<completa> <normal>(ex.: abreviacao c creative)"
     verificar-livre: "{prefixo}<sucesso>/{nome} está livre: nenhum plugin, nem o Paper ou o Minecraft, usa esse nome."
     verificar-usado: "{prefixo}<secundaria>/{nome} já existe em <destaque>{donos}</destaque>{alias}."
     verificar-alias-de: " <normal>(é um alias nativo de <destaque>/{principal}</destaque>)"
@@ -1629,9 +2073,153 @@ interface:
     info-nativos: "  <normal>Nomes que já existem: <destaque>{nomes}</destaque>"
     info-nossos: "  <normal>Seus aliases para ele: <destaque>{nomes}</destaque>"
     info-nao-existe: "{prefixo}<erro>Nenhum comando <destaque>/{comando}</destaque> está registrado no servidor."
-  arvores:
+  cluster:
     muda-protegida: "{prefixo}<erro>Esta muda foi replantada pelo reflorestamento e não pode ser quebrada."
     solo-da-muda-protegido: "{prefixo}<erro>Não dá para quebrar o bloco embaixo de uma muda do reflorestamento."
+    # ---- menu do /cluster
+    menu-titulo: "<suave>Cluster"
+    menu-ligado: "<sucesso><bold>Cluster ligado"
+    menu-ligado-lore:
+      - "<normal>Quebre um bloco de um grupo e todos"
+      - "<normal>os iguais encostados quebram junto."
+      - ""
+      - "<secundaria>▶ Clique para desligar"
+    menu-desligado: "<erro><bold>Cluster desligado"
+    menu-desligado-lore:
+      - "<normal>Você quebra um bloco de cada vez,"
+      - "<normal>como no Minecraft normal."
+      - ""
+      - "<secundaria>▶ Clique para ligar"
+    menu-fixo-lore:
+      - "<suave>Neste servidor isto é igual"
+      - "<suave>para todos os jogadores."
+    menu-ativacao: "<primaria><bold>Como ativar: <secundaria>{modo}"
+    menu-ativacao-lore:
+      - "<normal>{explicacao}"
+      - ""
+      - "<secundaria>▶ Clique para trocar"
+    ativacao-em-pe: "em pé"
+    ativacao-agachado: "agachado"
+    ativacao-sempre: "sempre"
+    ativacao-em-pe-explicacao: "Em pé quebra o grupo; agachado (Shift), só um bloco."
+    ativacao-agachado-explicacao: "Agachado (Shift) quebra o grupo; em pé, só um bloco."
+    ativacao-sempre-explicacao: "Sempre quebra o grupo inteiro."
+    menu-info: "<primaria><bold>Como funciona"
+    menu-info-lore:
+      - "<normal>Quebre um bloco de um grupo com a"
+      - "<normal>ferramenta certa: os blocos iguais"
+      - "<normal>encostados quebram junto (até <destaque>{limite}</destaque>)."
+      - ""
+      - "<normal>A ferramenta gasta por bloco, e Fortuna"
+      - "<normal>e Toque Suave valem para todos."
+      - ""
+      - "<suave>Clique num grupo abaixo para ligar/desligar."
+    menu-grupo-ligado: "<sucesso>{grupo}"
+    menu-grupo-desligado: "<erro>{grupo}"
+    menu-grupo-ligado-lore:
+      - "<sucesso>● Ligado para você"
+      - ""
+      - "<normal>Blocos: <destaque>{blocos} tipo(s)"
+      - "<normal>Ferramenta: <destaque>{ferramenta}"
+      - "<normal>Até <destaque>{limite}</destaque> blocos de uma vez"
+      - "<normal>Ativação: <destaque>{ativacao}"
+      - ""
+      - "<secundaria>▶ Clique para desligar"
+    menu-grupo-desligado-lore:
+      - "<erro>● Desligado para você"
+      - ""
+      - "<normal>Blocos: <destaque>{blocos} tipo(s)"
+      - "<normal>Ferramenta: <destaque>{ferramenta}"
+      - "<normal>Até <destaque>{limite}</destaque> blocos de uma vez"
+      - "<normal>Ativação: <destaque>{ativacao}"
+      - ""
+      - "<secundaria>▶ Clique para ligar"
+    menu-grupo-fixo-lore:
+      - "<normal>Blocos: <destaque>{blocos} tipo(s)"
+      - "<normal>Ferramenta: <destaque>{ferramenta}"
+      - "<normal>Até <destaque>{limite}</destaque> blocos de uma vez"
+      - "<normal>Ativação: <destaque>{ativacao}"
+    menu-grupo-bloqueado: "<suave>{grupo}"
+    menu-grupo-bloqueado-lore:
+      - "<erro>🔒 Sem permissão para este grupo"
+    menu-qualquer-ferramenta: "qualquer uma"
+    menu-ferramentas: "ferramenta(s)"
+    menu-ativacao-sua: "a sua"
+    menu-sem-grupos: "<erro>Nenhum grupo ligado no servidor"
+    menu-separador: " "
+    # Nome de cada grupo no menu (quando o grupo não tem nome: no cluster.yml)
+    grupos:
+      minerios: "Minérios"
+      arvores: "Árvores"
+      areia-e-cascalho: "Areia e cascalho"
+      cogumelos-gigantes: "Cogumelos gigantes"
+  vitrine:
+    # ---- /vitrine (textos no chat)
+    previa-motd-cabecalho: "{prefixo}<primaria><bold>MOTDs</bold></primaria> <suave>(lista de servidores)"
+    previa-motd-nome: "<suave>▪ {nome}:"
+    previa-vazio: "<suave>Nenhum MOTD na lista."
+    previa-popup-cabecalho: "{prefixo}<primaria><bold>Popup da contagem</bold></primaria> <suave>(ao passar o mouse na quantidade de jogadores)"
+    previa-dica: "<suave>A prévia exata (centralização, ícone e popup) fica no configurador: Identidade visual › Vitrine."
+    # ---- /vitrine (menu com as prévias; no console sai no chat)
+    menu-titulo: "<dark_gray>Prévia da vitrine"
+    # Formato das partes do texto ao passar o mouse: título de cada seção ({titulo}) e a barra antes de cada
+    # linha da prévia (para a prévia não se misturar com as explicações)
+    menu-secao: "<dark_gray>▍</dark_gray> <secundaria><bold>{titulo}"
+    menu-barra: "<dark_gray>┃ </dark_gray>"
+    menu-secao-sobre: "O que é"
+    menu-secao-previa: "Como aparece na lista de servidores"
+    menu-secao-detalhes: "Detalhes"
+    menu-secao-popup: "Prévia do popup (ao passar o mouse)"
+    menu-secao-popup-proprio: "Popup próprio (no lugar do popup geral)"
+    # Item do alto: {quantidade} {escolha} {situacao}
+    menu-motds-nome: "<primaria><bold>MOTDs</bold> <suave>({quantidade})"
+    menu-motds-sobre:
+      - "<normal>As duas linhas embaixo do nome do"
+      - "<normal>servidor, na lista de servidores."
+    menu-motds-detalhes:
+      - "<normal>MOTDs: {situacao}"
+      - "<normal>Escolha: <destaque>{escolha}"
+    menu-motds-dica: "<suave>Passe o mouse em cada MOTD abaixo."
+    menu-escolha-aleatorio: "um sorteado a cada vez"
+    menu-escolha-em-ordem: "um de cada vez, em ordem"
+    # Cada MOTD: {nome}; detalhes: {para} {icone} {situacao}
+    menu-motd-nome: "<secundaria><bold>MOTD: {nome}"
+    menu-motd-detalhes:
+      - "<normal>Para: <destaque>{para}"
+      - "<normal>Ícone: <destaque>{icone}"
+      - "<normal>Situação: {situacao}"
+    menu-para-todos: "todos"
+    menu-para-conhecidos: "quem já entrou no servidor"
+    menu-para-visitantes: "quem nunca entrou"
+    menu-mais: "<suave>E mais {resto} MOTD(s): veja no configurador"
+    # Popup ao passar o mouse na quantidade de jogadores: {situacao}
+    menu-popup-nome: "<primaria><bold>Popup da contagem"
+    menu-popup-sobre:
+      - "<normal>Aparece ao passar o mouse na quantidade"
+      - "<normal>de jogadores, na lista de servidores."
+      - "<normal>Situação: {situacao}"
+    # Contagem de jogadores: {maximo} {escondida} {texto}
+    menu-contagem-nome: "<primaria><bold>Contagem de jogadores"
+    menu-contagem-sobre:
+      - "<normal>O número de jogadores ao lado do MOTD."
+    menu-contagem-detalhes:
+      - "<normal>Máximo mostrado: <destaque>{maximo}"
+      - "<normal>Escondida: <destaque>{escondida}"
+      - "<normal>Texto no lugar da contagem: {texto}"
+    # Manutenção: {situacao}; detalhes: {texto}
+    menu-manutencao-nome: "<primaria><bold>Manutenção</bold> <suave>({situacao}<suave>)"
+    menu-manutencao-detalhes:
+      - "<normal>Texto no lugar da contagem: {texto}"
+    menu-manutencao-dica: "<suave>Ligue ou desligue com /manutencao"
+    menu-dica-nome: "<secundaria><bold>Prévia exata"
+    menu-dica-lore:
+      - "<normal>Centralização, ícone e popup exatamente"
+      - "<normal>como no Minecraft ficam no configurador:"
+      - "<destaque>Identidade visual › Vitrine"
+    menu-ligado: "<sucesso>ligado"
+    menu-desligado: "<erro>desligado"
+    menu-padrao: "padrão do servidor"
+    menu-nenhum: "<suave>nenhum"
   entidades:
     # {quantidade} {tipo} {lugar} {detalhes} (ex.: "12 zombie, 5 creeper")
     entidades-removidas:
@@ -1711,6 +2299,8 @@ interface:
     nick-proibido: "{prefixo}<erro>Esse apelido tem uma palavra que não é permitida."
     nick-nome-de-outro: "{prefixo}<erro><destaque>{nome}</destaque> é o nome de outro jogador."
     nick-em-uso: "{prefixo}<erro>Outro jogador já usa esse apelido."
+    # Quem só pode mudar as cores do próprio nome (cpessencial.nick.so-cores) tentou trocar as letras. {nome} = o nome dele
+    nick-so-cores: "{prefixo}<erro>Você só pode mudar as cores do seu nome: escreva <destaque>{nome}</destaque> com as cores que quiser."
     # {resultado} = "apelido → nome real"
     nick-nomereal: "{prefixo}<normal>{resultado}"
     nick-ninguem: "{prefixo}<erro>Ninguém usa o apelido <destaque>{apelido}</destaque>."
@@ -1906,3 +2496,17 @@ interface:
     menu-proxima: "<secundaria>Próxima página »"
     menu-previa-titulo: "<suave>Itens do kit {kit}"
     menu-voltar-kits: "<secundaria>« Voltar aos kits"
+  discord:
+    # Comandos que o bot cria no Discord: o nome (só letras minúsculas, números, - e _) e a descrição
+    dc-nome-lista: "lista"
+    dc-nome-vincular: "vincular"
+    dc-nome-desvincular: "desvincular"
+    dc-nome-executar: "executar"
+    dc-nome-codigo: "codigo"
+    dc-nome-comando: "comando"
+    dc-desc-lista: "Mostra quem está online no servidor de Minecraft"
+    dc-desc-vincular: "Vincula sua conta do Discord à sua conta do Minecraft"
+    dc-desc-codigo: "O código que aparece no jogo ao usar /vincular"
+    dc-desc-desvincular: "Desfaz o vínculo com a sua conta do Minecraft"
+    dc-desc-executar: "Executa um comando no console do servidor"
+    dc-desc-comando: "O comando, sem a barra"

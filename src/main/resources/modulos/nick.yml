@@ -3,40 +3,63 @@
 # ═══════════════════════════════════════════════════════════════════
 #
 #   /nick <apelido>            muda o seu nome no chat e na lista do TAB
-#   /nick off                  volta ao nome normal
-#   /nick <apelido> <jogador>  muda o de outro jogador (cpessencial.nick.outros)
-#   /nomereal <apelido>        mostra quem está usando um apelido
+#   /nick off                  volta ao nome normal (o seu próprio nome também serve)
+#   /nick <jogador> <apelido>  muda o de outro jogador (cpessencial.nick.outros; "off" tira)
+#   /nomereal <apelido>        mostra quem está usando um apelido (aceita só um pedaço)
 #   /nicks                     menu com os apelidos de quem está online
 #
-#   Cores no apelido (aceita &a, &#FF8800 e MiniMessage), cada uma liberada por permissão:
-#     cpessencial.nick.cores       cores (&a, <red>, <#FF8800>)
-#     cpessencial.nick.formatacao  negrito, itálico, sublinhado... (&l, <bold>)
-#     cpessencial.nick.gradiente   <gradient:red:gold>, <rainbow>
+#   Cores no apelido (aceita &a, &#FF8800 e MiniMessage), cada tipo liberado por permissão:
+#     cpessencial.nick.cores              todas as cores (&a, <red>, <#FF8800>)
+#     cpessencial.nick.cor.<cor>          só uma cor (ex.: cpessencial.nick.cor.gold)
+#     cpessencial.nick.hex                cores hex (&#FF8800, <#FF8800>)
+#     cpessencial.nick.formatacao         negrito, itálico, sublinhado e riscado (&l, <bold>...)
+#     cpessencial.nick.formato.<formato>  só um: negrito, italico, sublinhado ou riscado
+#     cpessencial.nick.magico             letras embaralhadas (&k, <obfuscated>)
+#     cpessencial.nick.gradiente          <gradient:red:gold>, <rainbow>
 #   O que a pessoa não pode usar é retirado. Clique, hover e outras tags nunca são aceitas.
-#   cpessencial.nick.livre ignora as regras de caracteres, palavras proibidas e nomes repetidos.
 #
-#   O nome acima da cabeça do jogador não muda (o Minecraft não deixa sem plugins extras).
+#   Outras permissões:
+#     cpessencial.nick.so-cores           só muda as CORES do próprio nome (ex.: /nick &6Steve), sem trocar as letras
+#     cpessencial.nick.sem-prefixo        o apelido aparece sem o prefixo-de-apelido
+#     cpessencial.nick.caracteres-livres  ignora caracteres-permitidos (acentos, símbolos...)
+#     cpessencial.nick.ignorar-proibidas  ignora as palavras-proibidas
+#     cpessencial.nick.livre              ignora todas as regras (menos o tamanho)
+#
+#   PLUGINS DE TAB E DE CHAT: muitos montam o nome do jogador por conta própria e ignoram o apelido.
+#     - Plugins de chat: o apelido aparece sozinho, em qualquer um (veja apelido-em-qualquer-chat).
+#     - Plugin TAB: o apelido entra sozinho na lista (veja integrar-com-tab).
+#     - Outros plugins de TAB, scoreboard, hologramas...: com o PlaceholderAPI instalado, troque o nome do
+#       jogador no formato deles por um destes placeholders:
+#         %cpessencial_nick%              o apelido com cores (ou o nome, se não tiver apelido)
+#         %cpessencial_nick_sem_cor%      o mesmo, sem cores
+#         %cpessencial_nick_hex%          com cores no formato &a / &#FF8800 (para plugins que pedem esse formato)
+#         %cpessencial_nick_minimessage%  em MiniMessage (<red>...)
+#         %cpessencial_tem_nick%          sim / nao
+#         %cpessencial_nome_real%         o nome do jogador no Minecraft
+#       Ex.: no formato do chat, troque %player_name% (ou {player}) por %cpessencial_nick%.
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 3
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /nick ?
-  ajuda: [nick]
   nick: [nick, apelido, nickname]
   nomereal: [nomereal, realname]
   nicks: [nicks, apelidos]
 
 configuracoes:
-  # Tamanho do apelido, contando só as letras (as cores não contam).
+  # Tamanho do apelido, em letras.
   tamanho-minimo: 3
   tamanho-maximo: 16
+  # false = as cores não contam no tamanho (só as letras). true = cada código de cor conta (ex.: "&a" = 2).
+  contar-cores-no-tamanho: false
 
   # Caracteres aceitos (expressão regular). Padrão: letras sem acento, números e _.
   # Para aceitar acentos e espaços: "[A-Za-zÀ-ÿ0-9_ ]+"
   caracteres-permitidos: "[A-Za-z0-9_]+"
 
   # Palavras que não podem aparecer no apelido (maiúsculas e minúsculas tanto faz).
+  # Para regras mais finas, use uma expressão regular com "regex:" na frente. Ex.: "regex:^adm" bloqueia
+  # apelidos que COMEÇAM com adm; "regex:[0-9]{4,}" bloqueia 4 números seguidos.
   palavras-proibidas:
     - admin
     - moderador
@@ -49,11 +72,34 @@ configuracoes:
   # Dois jogadores não podem ter o mesmo apelido.
   apelidos-unicos: true
 
-  # Texto antes de todo apelido, para todos saberem que é um apelido (ex.: "<gray>~"). "" = nada.
+  # Texto antes de todo apelido, para todos saberem que é um apelido (ex.: "~" ou "<gray>~"). "" = nada.
+  # Quem tem cpessencial.nick.sem-prefixo aparece sem ele.
   prefixo-de-apelido: ""
 
+  # Muda o nome no chat (e nas mensagens dos plugins que usam o nome de exibição do jogador).
+  mudar-nome-no-chat: true
+  # Muitos plugins de chat escrevem o nome da conta e ignoram o apelido. true = a linha do chat sai com o
+  # apelido no lugar do nome em QUALQUER plugin de chat, sem configurar nada nele (também nos comandos de
+  # canal, como /g oi). O clique e o texto ao passar o mouse no nome continuam com o nome da conta.
+  # false = só os plugins que usam o nome de exibição (ou o %cpessencial_nick%) mostram o apelido.
+  apelido-em-qualquer-chat: true
   # Também muda o nome na lista do TAB.
   mudar-na-lista-tab: true
+  # Com o plugin TAB instalado, manda o apelido para ele (o TAB ignora o nome normal da lista). O prefixo e o
+  # sufixo que o TAB coloca continuam. false = configure você mesmo com %cpessencial_nick% no TAB.
+  integrar-com-tab: true
+  # Põe o prefixo e o sufixo do LuckPerms junto do nome (ex.: "[VIP] Pedrinho"). Deixe false se o seu plugin
+  # de chat já mostra a tag (senão ela aparece duas vezes).
+  adicionar-tag-do-luckperms: false
+
+  # Quem está invisível por um plugin de vanish volta a aparecer
+  # com o nome real enquanto estiver invisível (o apelido não denuncia quem está escondido).
+  esconder-quando-invisivel: true
+
+  # Os comandos que pedem um jogador também o acham pelo apelido (ex.: /tp Pedrinho, /curar Pedrinho).
+  apelido-nos-comandos: true
+  # O Tab (completar) desses comandos também sugere os apelidos de quem está online.
+  apelido-no-tab-dos-comandos: false
 
   cooldowns:
     nick: 30

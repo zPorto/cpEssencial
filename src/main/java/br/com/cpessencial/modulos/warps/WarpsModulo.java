@@ -354,15 +354,17 @@ public final class WarpsModulo extends Modulo {
             if (deComandos.isEmpty()) linhas.add(new Object[]{"portal-lista-secao-vazia", new Object[0]});
             for (Portal p : deComandos) linhas.add(linhaPortal(p, podeIr));
         }
-        int limite = limiteChat() - linhasDe("portal-lista-cabecalho");
-        int porPagina = linhas.size() <= limite ? linhas.size() : Math.max(3, limite - 1);
+        int limite = limiteChat() - linhasDe("portal-lista-cabecalho") - 2 * linhasDe("separador");
+        int porPagina = linhas.size() <= limite ? linhas.size() : Math.max(3, limite - LINHAS_DA_NAVEGACAO);
         int paginas = (linhas.size() + porPagina - 1) / porPagina;
         if (pagina < 1 || pagina > paginas) throw Falha.msg("comandos-pagina-invalida", "paginas", paginas);
+        c.separador();
         c.msg("portal-lista-cabecalho", "quantidade", deWarps.size() + deComandos.size(), "warps", deWarps.size(), "comandos", deComandos.size());
         for (int i = (pagina - 1) * porPagina; i < Math.min(linhas.size(), pagina * porPagina); i++) {
             c.msg((String) linhas.get(i)[0], (Object[]) linhas.get(i)[1]);
         }
         if (paginas > 1) navegacao(c.sender, pagina, paginas, "/" + c.cmd.rotulo() + " lista " + (filtro == null ? "" : filtro + " "));
+        c.separador();
     }
 
     private Object[] linhaPortal(Portal p, boolean podeIr) {
@@ -475,10 +477,12 @@ public final class WarpsModulo extends Modulo {
                 warps.put(novo, w);
             }
             case "info" -> {
+                c.separador();
                 c.msg("warp-info", "warp", w.nome, "exibicao", Texto.fmt(w.exibicao), "icone", w.icone.name().toLowerCase(Locale.ROOT),
-                        "privada", w.privada ? "sim" : "não", "mundo", w.mundo,
+                        "privada", bruto(w.privada ? "texto-sim" : "texto-nao"), "mundo", w.mundo,
                         "x", (int) w.x, "y", (int) w.y, "z", (int) w.z, "criador", w.criador,
                         "portais", portais.daWarp(w.nome).size());
+                c.separador();
                 return;
             }
             default -> throw Falha.uso();

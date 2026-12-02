@@ -12,7 +12,6 @@ import br.com.cpessencial.modulos.aliases.AliasesModulo;
 import br.com.cpessencial.modulos.cadeia.CadeiaModulo;
 import br.com.cpessencial.modulos.nick.NickModulo;
 import br.com.cpessencial.modulos.spawn.SpawnModulo;
-import br.com.cpessencial.modulos.arvores.ArvoresModulo;
 import br.com.cpessencial.modulos.cura.CuraModulo;
 import br.com.cpessencial.modulos.entidades.EntidadesModulo;
 import br.com.cpessencial.modulos.eventos.EventosModulo;
@@ -62,6 +61,9 @@ public final class CpEssencial extends JavaPlugin {
     @Override
     public void onEnable() {
         long inicio = System.currentTimeMillis();
+        br.com.cpessencial.core.Medidor.ligar(this);
+        // adianta, numa thread à parte, o "primeiro uso" de textos e itens (o primeiro menu ou lista não pesa no tick)
+        br.com.cpessencial.core.Aquecimento.iniciar(this);
         // primeira vez = ainda não existe config.yml (o plugin acabou de ser instalado)
         boolean primeiraVez = !new java.io.File(getDataFolder(), "config.yml").exists();
         configPrincipal = new ConfigArquivo(this, "config.yml");
@@ -69,18 +71,38 @@ public final class CpEssencial extends JavaPlugin {
         new MigracaoEventos(this, configPrincipal).migrar();
         // até o 1.0-SNAPSHOT-b4: o módulo "Reparar" virou parte do Inventário
         new MigracaoReparar(this, configPrincipal).migrar();
+        // até o 1.0-SNAPSHOT-b6: o módulo "Árvores" virou o "Cluster" (veios de minério e árvores inteiras)
+        new MigracaoCluster(this, configPrincipal).migrar();
+        // antes do config.yml v3 (1.0-SNAPSHOT-b7) não existia o módulo Discord: os pacotes de quem já tinha o
+        // pacotes.yml passam a liberar o /discord e o /vincular (Jogador) e a entrada sem vínculo (Moderador)
+        if (!primeiraVez && configPrincipal.yaml().getInt(br.com.cpessencial.core.VersaoArquivos.CHAVE, 0) < 3) {
+            br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "jogador",
+                    List.of(Permissoes.DISCORD_VER, Permissoes.DISCORD_VINCULAR));
+            br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "moderador", List.of(Permissoes.DISCORD_SEM_VINCULO));
+        }
+        // antes do config.yml v4 (1.0-SNAPSHOT-b8) não existiam o módulo Chat nem os containers virtuais
+        if (!primeiraVez && configPrincipal.yaml().getInt(br.com.cpessencial.core.VersaoArquivos.CHAVE, 0) < 4) {
+            br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "jogador", List.of(Permissoes.CHAT_LIMPAR));
+            br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "vip", List.of(Permissoes.INV_BANCADA));
+            br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "moderador", List.of(Permissoes.CHAT_LIMPAR_TODOS,
+                    Permissoes.CHAT_LIMPAR_IMUNE, Permissoes.CHAT_TRAVAR, Permissoes.CHAT_FALAR_TRAVADO, Permissoes.CHAT_LENTO,
+                    Permissoes.CHAT_BYPASS, Permissoes.CHAT_ESPIAR, Permissoes.CHAT_HISTORICO));
+        }
         // config.yml de uma versão antiga do plugin: ganha as opções novas e a versão atual
         br.com.cpessencial.core.VersaoArquivos.atualizar(this, "config.yml");
         // versões antigas: mensagens espalhadas nos .yml -> idiomas/pt_BR.yml
         idioma.migrar();
         idioma.migrarOpcoes();
         configPrincipal.recarregar();
+        // banco de dados (config.yml > banco-de-dados): antes dos módulos, que leem os arquivos de dados ao ligar
+        br.com.cpessencial.core.Banco.iniciar(this, configPrincipal.yaml().getConfigurationSection("banco-de-dados"));
         atualizarPrefixoAntigo();
         idioma.carregar(configPrincipal.yaml().getString("idioma", br.com.cpessencial.core.Idioma.PADRAO));
         aplicarIdentidade();
 
         // pacotes de permissões (pacotes.yml): registra as permissões cpessencial.pacote.<nome>
         gerenciadorGrupos = new GerenciadorGrupos(this);
+        Bukkit.getPluginManager().registerEvents(gerenciadorGrupos, this); // Folia: pacotes padrão de quem entra
         gerenciadorGrupos.aplicar();
 
         // Todos os módulos são instanciados (assim todos os arquivos de configuração são criados),
@@ -101,13 +123,17 @@ public final class CpEssencial extends JavaPlugin {
         adicionar(new InventarioModulo(this));
         adicionar(new PlaytimeModulo(this));
         adicionar(new AliasesModulo(this));
-        adicionar(new ArvoresModulo(this));
+        adicionar(new br.com.cpessencial.modulos.cluster.ClusterModulo(this));
         adicionar(new EntidadesModulo(this));
         adicionar(new SpawnModulo(this));
         adicionar(new CadeiaModulo(this));
+        adicionar(new br.com.cpessencial.modulos.gestao.GestaoModulo(this));
+        adicionar(new br.com.cpessencial.modulos.chat.ChatModulo(this));
         adicionar(new NickModulo(this));
         adicionar(new TutorialModulo(this));
         adicionar(new br.com.cpessencial.modulos.kits.KitsModulo(this));
+        adicionar(new br.com.cpessencial.modulos.vitrine.VitrineModulo(this));
+        adicionar(new br.com.cpessencial.modulos.discord.DiscordModulo(this));
 
         List<String> ativos = new ArrayList<>();
         int problemas = 0;
@@ -132,16 +158,22 @@ public final class CpEssencial extends JavaPlugin {
         configurador = new Configurador(this);
         configurador.gerar();
         configurador.iniciar(); // aplica as alterações feitas pelo CONFIGURADOR.html
+        // %cpessencial_...% no PlaceholderAPI (se instalado): apelido do /nick para plugins de TAB e chat
+        br.com.cpessencial.core.PlaceholdersPapi.ligar(this);
         new Boas(this).mostrar(primeiraVez, ativos.size(), comandos, problemas, System.currentTimeMillis() - inicio);
     }
 
     @Override
     public void onDisable() {
+        br.com.cpessencial.core.PlaceholdersPapi.desligar();
         List<Modulo> lista = new ArrayList<>(modulos.values());
         Collections.reverse(lista);
         lista.forEach(Modulo::desativar);
         if (configurador != null) configurador.parar();
         if (gerenciadorGrupos != null) gerenciadorGrupos.desregistrar();
+        // gravações de arquivos ainda na fila (feitas fora do tick): espera terminarem antes de desligar
+        br.com.cpessencial.core.ConfigArquivo.esperarGravacoes();
+        br.com.cpessencial.core.Banco.fechar(); // depois das gravações (elas também vão para o banco)
     }
 
     private void adicionar(Modulo m) {
@@ -233,20 +265,70 @@ public final class CpEssencial extends JavaPlugin {
 
     /** Recarrega config.yml e os arquivos de todos os módulos (ligar/desligar módulos e renomear comandos exige reinício). */
     public void recarregar() {
+        recarregarAosPoucos(null);
+    }
+
+    private br.com.cpessencial.core.Agenda.Tarefa recarregando;
+
+    /**
+     * Recarrega como {@link #recarregar}, mas sem travar o servidor: o config.yml e o idioma no tick atual e os
+     * módulos nos ticks seguintes (no máximo ~3 ms por tick), depois as páginas. {@code aoTerminar} roda no fim
+     * (no tick do servidor). Sem o agendador (servidor desligando), faz tudo na hora.
+     */
+    public void recarregarAosPoucos(Runnable aoTerminar) {
+        br.com.cpessencial.core.Banco banco = br.com.cpessencial.core.Banco.atual();
+        if (banco != null && isEnabled()) {
+            // com o banco de dados: lê os dados de novo fora do tick (rede) e só então recarrega os módulos
+            br.com.cpessencial.core.Agenda.assincrono(this, () -> {
+                // o que acabou de ser salvo (configurador, comandos) precisa chegar ao banco antes de ler de novo
+                br.com.cpessencial.core.ConfigArquivo.esperarPendentes();
+                banco.atualizar();
+                br.com.cpessencial.core.Agenda.tarefa(this, () -> recarregarAgora(aoTerminar));
+            });
+            return;
+        }
+        recarregarAgora(aoTerminar);
+    }
+
+    private void recarregarAgora(Runnable aoTerminar) {
+        if (recarregando != null) recarregando.cancel();
+        recarregando = null;
         configPrincipal.recarregar();
         idioma.carregar(configPrincipal.yaml().getString("idioma", br.com.cpessencial.core.Idioma.PADRAO));
         aplicarIdentidade();
         gerenciadorGrupos.aplicar();
         grupos = null; // recalcula o "grupo mínimo" com os grupos novos
-        for (Modulo m : modulos.values()) {
-            try {
-                m.recarregar();
-            } catch (RuntimeException | LinkageError e) {
-                getLogger().log(java.util.logging.Level.SEVERE, "Erro ao recarregar o módulo " + m.id() + " (os outros continuam funcionando)", e);
-            }
+        java.util.Iterator<Modulo> fila = new java.util.ArrayList<>(modulos.values()).iterator();
+        Runnable fim = () -> {
+            br.com.cpessencial.core.Agenda.tarefa(this, () -> Documentacao.gerar(this));
+            if (configurador != null) br.com.cpessencial.core.Agenda.depois(this, configurador::gerarAosPoucos, 2L);
+            if (aoTerminar != null) aoTerminar.run();
+        };
+        if (!isEnabled()) {
+            while (fila.hasNext()) recarregarModulo(fila.next());
+            return;
         }
-        Documentacao.gerar(this);
-        if (configurador != null) configurador.gerar();
+        recarregando = br.com.cpessencial.core.Agenda.repetir(this, () -> {
+            long inicio = System.nanoTime();
+            while (fila.hasNext()) {
+                Modulo m = fila.next();
+                long t = System.nanoTime();
+                recarregarModulo(m);
+                if (br.com.cpessencial.core.Medidor.LIGADO) br.com.cpessencial.core.Medidor.registrar("recarregar " + m.id(), System.nanoTime() - t);
+                if (System.nanoTime() - inicio > 3_000_000L) return; // continua no próximo tick
+            }
+            recarregando.cancel();
+            recarregando = null;
+            fim.run();
+        }, 1L, 1L);
+    }
+
+    private void recarregarModulo(Modulo m) {
+        try {
+            m.recarregar();
+        } catch (RuntimeException | LinkageError e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Erro ao recarregar o módulo " + m.id() + " (os outros continuam funcionando)", e);
+        }
     }
 
     /** Cores, nome do servidor e prefixo (config.yml > identidade-visual e prefixo). */

@@ -6,8 +6,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /playtime ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [playtime]
   playtime: [playtime, tempodejogo, pt]
 
 configuracoes:

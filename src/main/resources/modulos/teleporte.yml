@@ -9,8 +9,6 @@ versao-do-arquivo: 1
 # Para desligar um comando, deixe a lista vazia: tpall: []
 # (alterações aqui precisam reiniciar o servidor)
 comandos:
-  # Ajuda do módulo: /teleporte ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [teleporte]
   tp: [tp, teleportar]
   tphere: [tphere, puxar, s]
   tpall: [tpall, puxartodos]

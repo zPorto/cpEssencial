@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: CHAT  (/limparchat, /travarchat, /chatlento, /espiarcomandos, /historicochat)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Ferramentas para organizar e acompanhar o chat. NÃO muda o formato das mensagens: funciona junto com
+#   qualquer plugin de chat. Ele só bloqueia mensagens (chat travado, chat lento, repetição) antes de o plugin
+#   de chat montar a dele, e guarda as últimas mensagens na memória para o /historicochat.
+#
+#   /limparchat            limpa o seu chat
+#   /limparchat todos      limpa o chat de todos (cpessencial.chat.limpar.todos)
+#   /travarchat [motivo]   trava ou destrava o chat: só quem tem cpessencial.chat.falar-travado fala
+#   /chatlento 5           cada jogador espera 5 segundos entre uma mensagem e outra (/chatlento desligar)
+#   /espiarcomandos        mostra (ou para de mostrar) os comandos que os outros digitam
+#   /historicochat Steve   as últimas mensagens do Steve (também de quem saiu há pouco)
+#
+#   Os nomes são em português para não brigar com comandos de plugins de chat (/clearchat, /cc, /mutechat...).
+#   Quer outro nome? Acrescente na lista do comando abaixo.
+
+versao-do-arquivo: 1
+
+comandos:
+  limparchat: [limparchat]
+  travarchat: [travarchat]
+  chatlento: [chatlento]
+  espiarcomandos: [espiarcomandos]
+  historicochat: [historicochat]
+
+configuracoes:
+  limpar:
+    # Quantas linhas em branco o /limparchat manda (de 20 a 300). O chat do Minecraft guarda 100 linhas.
+    linhas: 100
+
+  chat-lento:
+    # O maior tempo aceito no /chatlento, em segundos.
+    maximo-segundos: 600
+
+  # true = bloqueia a mesma mensagem repetida em seguida (dentro de "repeticao-segundos"). Quem tem
+  # cpessencial.chat.bypass pode repetir.
+  bloquear-repeticao: false
+  repeticao-segundos: 30
+
+  historico:
+    # Quantas mensagens de cada jogador ficam guardadas para o /historicochat (0 = não guarda nada).
+    # Ficam só na memória: somem ao reiniciar.
+    mensagens-por-jogador: 20
+    # Por quantos minutos o histórico de quem saiu continua disponível.
+    minutos-depois-de-sair: 30
+
+  espiar:
+    # Comandos que nunca aparecem para quem espia (têm senha ou dados pessoais).
+    nunca-mostrar:
+      - login
+      - logar
+      - l
+      - registrar
+      - register
+      - reg
+      - trocarsenha
+      - mudarsenha
+      - changepassword
+      - recuperarsenha
+      - recuperar
+      - esqueciasenha
+      - email
+      - logout
+      - deslogar
+      - contas
+      - auth
+      - authadmin

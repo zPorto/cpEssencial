@@ -410,6 +410,8 @@ modulos:
       - "- `/repair`: only the item in your hand."
       - "- `/repair todos`: your whole inventory, including the armor you're wearing (requires `cpessencial.inventario.reparar.todos`)."
       - "Items listed in `reparar.itens-bloqueados` (e.g. ELYTRA) are never repaired by command. Each form has its own cooldown."
+      - "# Virtual containers"
+      - "They open a block's screen without needing the block nearby: `/bancada` (crafting table), `/bigorna` (anvil), `/encantamento` (enchanting table; without bookshelves nearby, the levels are the lowest), `/rebolo` (grindstone), `/cortador` (stonecutter), `/tear` (loom), `/cartografia` (cartography table) and `/ferraria` (smithing table). Each has its own permission (`cpessencial.inventario.bancada`...), and the VIP package already comes with `/bancada`. With a name, it opens for another player (`cpessencial.inventario.virtual.outros`)."
     comandos:
       invsee:
         parametros:
@@ -514,6 +516,54 @@ modulos:
         exemplos:
           - ["", "Repairs the item you're holding."]
           - ["todos", "Repairs everything in your inventory."]
+      bancada:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      bigorna:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      encantamento:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      rebolo:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      cortador:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      tear:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      cartografia:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
+      ferraria:
+        parametros:
+          jogador: "Opens it for another player (requires `cpessencial.inventario.virtual.outros`). Without it, opens for you."
+        exemplos:
+          - ["", "Opens it for you."]
+          - ["Steve", "Opens it for Steve."]
 
   # ------------------------------------------------------------------ PLAYTIME
   playtime:
@@ -533,67 +583,98 @@ modulos:
   # ------------------------------------------------------------------ ALIASES
   aliases:
     guia:
-      - "Create shortcuts for **any command** on the server: from Minecraft, Paper or other plugins. It comes with `/gm` for `/gamemode` (accepts `0`–`3`, `s`, `c`, `a`, `sp`)."
+      - "Create shortcuts for **any command** on the server: from Minecraft, Paper or other plugins."
+      - "# The native /gm"
+      - "It comes with `/gm` for `/gamemode` (`/gm 1` or `/gm c` = creative; accepts `0`–`3`, `s`, `c`, `a`, `sp`). It is **native**: it is an example, it is not in `aliases.yml` or in the Configurator and it cannot be changed or removed. If another plugin already has `/gm`, it gives up the name and stays disabled."
       - "# Variables in the target command"
       - "- `{args}`: everything the player types after the shortcut."
       - "- `{1}`, `{2}`…: only the 1st, 2nd… argument."
       - "- `{jogador}`: the name of who used it."
       - "- Without any of them, whatever is typed is added at the end automatically."
+      - "# Abbreviations"
+      - "An abbreviation is a short word the player types right after the shortcut, instead of a longer word. That is how `/gm c` works like `/gm creative`."
+      - "Example: the `/hora` shortcut runs `time set {args}`. With the abbreviation `d -> day`, typing `/hora d` is the same as `/hora day`."
+      - "In-game:"
+      - "- `/aliases editar <shortcut> abreviacao <short> <full>` creates one. E.g. `/aliases editar hora abreviacao d day`. Several short words at once, separated by commas: `abreviacao d,dia day`."
+      - "- `/aliases editar <shortcut> abreviacao remover <short>` removes one; `abreviacao limpar` removes all of them."
+      - "- `/aliases editar <shortcut>` shows the abbreviations it has."
+      - "In the Configurator (and in `aliases.yml`) it is the `abreviacoes` field: one per line, in the format `short -> full` (e.g. `\"d, dia -> day\"`)."
+      - "# Editing in-game"
+      - "`/aliases editar <nome>` shows the shortcut details; `editar <nome> comando|descricao|permissao <value>` changes each part (`descricao limpar`, `permissao nenhuma`). Changes take effect right away and are saved to `aliases.yml`."
+      - "Every shortcut keeps all its fields in the file and in the Configurator (command, description, permission, override and abbreviations), even the ones you did not fill in: those stay blank, ready to complete."
       - "# Conflicts"
-      - "If the shortcut name already exists on the server (for example, another plugin has `/gm`), the shortcut is **disabled** so it doesn't break the other plugin, and a warning shows up in the console. `/aliases forcar <nome>` makes the shortcut replace the existing command."
+      - "If the shortcut name already exists on the server (for example, another plugin has the same command), the shortcut is **disabled** so it does not break the other plugin, and a warning shows up in the console. `/aliases forcar <nome>` makes the shortcut replace the existing command."
       - "Shortcuts created in-game work right away; Tab starts completing their arguments after a restart."
     comandos:
       aliases:
         parametros:
-          "lista|criar|remover|forcar|verificar|info":
+          "lista|criar|editar|remover|forcar|verificar|info":
             - "What to do (if omitted: lista):"
-            - "- lista: shows your shortcuts and whether they're active"
+            - "- lista: shows your shortcuts and whether they are active"
             - "- criar: creates a shortcut (give the name and the target command)"
+            - "- editar: shows or changes a shortcut (command, description, permission and abbreviations)"
             - "- remover: deletes a shortcut"
             - "- forcar: makes the shortcut replace a command that already exists (`sim`/`nao`)"
             - "- verificar: tells whether a name is free or who already uses it"
             - "- info: shows who owns a command and the aliases it already has built in"
-          nome: "The shortcut name, without the `/` (with `info`: the name of the command you want to inspect)."
-          comando: "With `criar`: the target command, without the `/`, with variables if you want. With `forcar`: `sim` or `nao`."
+          nome: "The shortcut name, without the `/` (with `info`: the name of the command you want to inspect). The native `/gm` cannot be edited, forced or removed."
+          comando: "With `criar`: the target command, without the `/`, with variables if you want. With `editar`: what to change and the new value (`comando gamemode creative`, `descricao Stays in creative`, `permissao nenhuma`, `abreviacao c creative`). With `forcar`: `sim` or `nao`."
         exemplos:
-          - ["", "Lists the shortcuts."]
+          - ["", "Lists the shortcuts (the native /gm shows up as an example)."]
           - ["criar spawn warp spawn", "/spawn now runs /warp spawn."]
-          - ["criar gmc gamemode creative {args}", "/gmc Steve puts Steve in creative."]
+          - ["criar gmo gamemode {args}", "Creates /gmo, which passes everything on to /gamemode."]
+          - ["editar gmo abreviacao c creative", "Abbreviation: /gmo c now works like /gmo creative."]
+          - ["editar gmo abreviacao 1,c creative", "The same, for /gmo 1 and /gmo c at once."]
+          - ["editar gmo abreviacao remover 1", "Removes the abbreviation 1."]
+          - ["editar gmo descricao Changes the game mode", "Changes the help text."]
+          - ["editar gmo", "Shows the command, description, permission and abbreviations of /gmo."]
           - ["verificar gm", "Shows whether /gm is free or who already uses it."]
           - ["info gamemode", "Shows who owns /gamemode and its aliases."]
-          - ["forcar gm", "/gm replaces the command that already existed."]
+          - ["forcar gmo", "/gmo replaces the command that already existed with that name."]
 
-  # ------------------------------------------------------------------ TREES
-  arvores:
+  # ------------------------------------------------------------------ CLUSTER
+  cluster:
     guia:
-      - "Fell the whole tree at once, like the TreeAssist plugin, and let the world replant itself."
+      - "Break one block and the whole group comes with it: the whole **ore vein**, the whole **tree** or other groups you create. The old Trees module is now part of it."
       - "# How to use it"
-      - "- Hold **any axe** and break the **bottom** log of the tree (the one resting on the ground)."
-      - "- All the tree's logs fall, including branches, thick 2x2 trees and Nether trees."
-      - "- The wood goes straight into your inventory (whatever doesn't fit drops at your feet). You can change this in `destino-dos-itens`."
-      - "- After a second, a sapling of the same species is planted where the tree was."
-      - "- Want to break just one block? **Sneak** (Shift)."
-      - "# What is NOT felled"
-      - "- Builds: only logs touching **natural leaves** (leaves placed by players don't count) and resting on the ground fall."
-      - "- Protected areas: each log is broken as if the player broke it themselves, so land protection plugins apply normally."
-      - "- Structures that are too big (more than `limite-de-troncos`)."
-      - "# Protected saplings"
-      - "Saplings planted **by the module** can't be broken (nor the block under them, nor by water, pistons or explosions) by anyone without `cpessencial.arvores.quebrar-mudas`. Once the sapling grows into a tree, the protection ends. Saplings planted by players are never protected. Turn it off with `mudas-protegidas: false`."
-      - "This module has no commands: everything happens when you break the tree. Who can use it: `cpessencial.arvores.usar` (included in the Player package)."
+      - "- Hold the right tool (pickaxe for ores, axe for logs) and break **one** block: every matching block touching it breaks right after."
+      - "- By default it works **standing**; **sneaking** (Shift) breaks just one block, like normal Minecraft. Change it in `ativacao` (`em-pe`, `agachado` or `sempre`)."
+      - "- Each block is broken as if you broke it yourself: land protection plugins apply, the tool wears (with Unbreaking), **Fortune** and **Silk Touch** apply to every block and experience drops normally."
+      - "- Items go to your inventory (`destino-dos-itens`) and experience goes straight to you, repairing with Mending (`destino-da-experiencia`)."
+      - "- With `proteger-ferramenta`, Cluster stops before the tool breaks."
+      - "# The /cluster menu"
+      - "Each player turns Cluster on or off, chooses how it activates (standing, sneaking or always) and which groups to use. With `jogador-escolhe: false`, everyone uses what's in the file and the menu only shows how it works."
+      - "# Groups"
+      - "Groups live in `grupos`: each has the `blocos` that break together and the `ferramentas` that work. Blocks and tools accept Minecraft names (`DIAMOND_ORE`) and tags with # (`#logs`, `#iron_ores`, `#pickaxes`). Ready-made: **Ores** and **Trees** (on), **Sand and gravel** and **Huge mushrooms** (off). In the configurator you can create, duplicate and delete groups."
+      - "- `mesmo-tipo`: only joins blocks of the same type (iron with iron). Deepslate ore counts as the regular one."
+      - "- `limite`: maximum blocks at once. `ativacao` fixes how the group activates for everyone. `permissao` requires an extra permission."
+      - "- `exigir-ferramenta-certa`: only works with the tool the block needs to drop items (diamond needs an iron pickaxe or better)."
+      - "# Trees"
+      - "The group with `arvore: true` only fells **natural** trees: the log must stand on the ground and touch natural leaves, so houses and wooden builds are safe. A sapling of the same species is replanted and stays protected until it grows (whoever has `cpessencial.cluster.quebrar-mudas` can break it). The rules live in the `arvores` section."
+      - "Who can use it: `cpessencial.cluster.usar` (included in the Player package). The old `cpessencial.arvores.*` permissions still work."
+    comandos:
+      cluster:
+        parametros:
+          "ligar|desligar": "Shortcut to turn Cluster on or off for you. Without it, opens the menu."
+        exemplos:
+          - ["", "Opens the Cluster menu."]
+          - ["desligar", "Turns Cluster off: you go back to breaking one block at a time."]
+          - ["ligar", "Turns it back on."]
 
   # ------------------------------------------------------------------ ENTITIES
   entidades:
     guia:
-      - "Clean up the world in one go: mobs, items on the ground, xp orbs, arrows, boats and minecarts. It's cpEssencial's `/killall`, with Portuguese keywords."
+      - "Clean up the world in one go: mobs, items on the ground, xp orbs, arrows, boats and minecarts."
       - "# How to use it"
-      - "- `/killall <tipo>` removes everything of that type in the world you are in."
-      - "- Add a number to limit it to a radius around you: `/killall itens 50`."
-      - "- Or the name of another world (`/killall hostis world_nether`), or `todos` for all worlds."
+      - "- `/remover <tipo>` removes everything of that type in the world you are in."
+      - "- Add a number to limit it to a radius around you: `/remover itens 50`."
+      - "- Or the name of another world (`/remover hostis world_nether`), or `todos` for all worlds."
+      - "- Through the name `/killall`, with nothing else, it removes the `mobs` in the world you are in (same as `/killall mobs`). `/remover` and `/eliminar` with nothing show how to use them."
       - "- From the console, if no place is given, it applies to all worlds."
       - "# What is protected"
       - "- Players are **never** removed."
       - "- **Tamed** mobs (with an owner), **named** mobs (name tag), mobs **on a lead** or with **someone riding** them are left alone. Each protection can be turned off in `proteger`."
-      - "- The types in `tipos-protegidos` (villagers, wandering trader, allay and the Ender Dragon) aren't removed by the categories (`mobs`, `passivos`, `tudo`…), only if you ask for them by name: `/killall villager`."
+      - "- The types in `tipos-protegidos` (villagers, wandering trader, allay and the Ender Dragon) aren't removed by the categories (`mobs`, `passivos`, `tudo`…), only if you ask for them by name: `/remover villager`."
       - "- Asking for `domesticados` or `nomeados` removes exactly those (the other protections still apply)."
       - "# Warning"
       - "Entities **vanish** without dropping anything, and it can't be undone. Who can use it: `cpessencial.entidades.remover` (admins only by default). Every use is logged in the console (`registrar-no-console`)."
@@ -613,7 +694,7 @@ modulos:
             - "- `barcos` / `carrinhos`: boats and minecarts"
             - "- `tudo`: mobs, items, xp and arrows"
             - "- the name of a Minecraft mob: `zombie`, `creeper`, `cow`, `villager`..."
-            - "The Essentials English names also work: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
+            - "The English names also work: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
           "raio|mundo|todos": ["Where to remove.", "- a number: only within a radius of X blocks around you", "- a world name: only there", "- `todos`: in all worlds", "- if omitted: in the world you are in"]
         exemplos:
           - ["hostis", "Removes the monsters in your world."]
@@ -724,30 +805,165 @@ modulos:
         exemplos:
           - ["", "Shows how much of your sentence is left, the reason and who jailed you."]
 
+  # ------------------------------------------------------------------ MANAGEMENT
+  gestao:
+    guia:
+      - "The staff's everyday commands to look after players, without leaving the game."
+      - "# Invisible (/vanish)"
+      - "- Whoever is invisible disappears for players (including from the TAB list and the server list popup), joins and leaves without a notice, doesn't pick up items and mobs don't attack them."
+      - "- Staff with `cpessencial.gestao.vanish.ver` can still see them. With `vanish.continuar-ao-voltar`, whoever leaves invisible comes back invisible."
+      - "# Players"
+      - "- `/deus` (no damage, no hunger), `/voar`, `/velocidade` (from 1 to 10) and `/modojogo`, for you or another player (`.outros` permissions)."
+      - "- `/silenciar <jogador> [tempo] [motivo]` takes away chat (and the message commands in `silenciar.comandos-bloqueados`); with no time, it's forever. `/dessilenciar` gives it back."
+      - "- `/apagarfogo`, `/queimar` and `/relampago`."
+      - "# Information"
+      - "- `/visto` tells when the player was last seen, `/info` shows everything about someone online, `/perto` lists who is nearby and `/posicao` shows the coordinates."
+      - "# Server"
+      - "- `/anunciar` sends an announcement to everyone, `/expulsartodos` removes everyone from the server (except you and whoever has `cpessencial.gestao.expulsartodos.imune`) and `/sudo` makes a player use a command (or talk, with `c:` in front)."
+      - "Each command has its own permission (`cpessencial.gestao.<comando>`); by default, only OPs. The Moderator package already includes the most used ones."
+    comandos:
+      vanish:
+        parametros:
+          jogador: "Make another player invisible (requires `cpessencial.gestao.vanish.outros`). Without it, it's you."
+        exemplos:
+          - ["", "You become invisible (again: you show up again)."]
+          - ["Steve", "Steve becomes invisible."]
+      deus:
+        parametros:
+          jogador: "Another player (requires `cpessencial.gestao.deus.outros`). Without it, it's you."
+        exemplos:
+          - ["", "Turns your god mode on/off."]
+          - ["Steve", "Turns Steve's on/off."]
+      voar:
+        parametros:
+          jogador: "Another player (requires `cpessencial.gestao.voar.outros`). Without it, it's you."
+        exemplos:
+          - ["", "Turns your flight on/off."]
+      velocidade:
+        parametros:
+          "1-10|padrao": "The speed: 1 = normal, 10 = the maximum. `padrao` goes back to normal."
+          "voo|andar": "Which speed to change. If not given: flying if you are flying, otherwise walking."
+          jogador: "Another player (requires `cpessencial.gestao.velocidade.outros`)."
+        exemplos:
+          - ["3", "Speed 3 (flying if you are flying)."]
+          - ["5 andar", "Walks at speed 5."]
+          - ["padrao voo Steve", "Steve's flying speed goes back to normal."]
+      modojogo:
+        parametros:
+          "criativo|sobrevivencia|aventura|espectador": "The game mode (0-3, c, s, a and sp also work)."
+          jogador: "Another player (requires `cpessencial.gestao.modojogo.outros`)."
+        exemplos:
+          - ["criativo", "You go to creative."]
+          - ["s Steve", "Steve goes to survival."]
+      silenciar:
+        parametros:
+          jogador: "Who to mute (online or who has joined the server before)."
+          tempo: "For how long (e.g. `30m`, `2h`, `1d`). Without it: forever."
+          motivo: "The reason, which the player sees."
+        exemplos:
+          - ["Steve 30m Chat spam", "Steve can't talk for 30 minutes."]
+          - ["Steve", "Steve can't talk until unmuted."]
+      dessilenciar:
+        parametros:
+          jogador: "Who can talk again."
+        exemplos:
+          - ["Steve", "Steve can talk in chat again."]
+      visto:
+        parametros:
+          jogador: "The player's name."
+        exemplos:
+          - ["Steve", "Shows how long since Steve last joined (or that he is online)."]
+      info:
+        parametros:
+          jogador: "An online player (the IP only shows with `cpessencial.gestao.info.ip`)."
+        exemplos:
+          - ["Steve", "Shows health, position, mode, flight, whether invisible or muted..."]
+      sudo:
+        parametros:
+          jogador: "Who will use the command."
+          "comando|c:mensagem": "The command, without the slash (e.g. `spawn`), or `c:` and a message for them to say in chat."
+        exemplos:
+          - ["Steve spawn", "Steve uses /spawn."]
+          - ["Steve c:Hello everyone!", "Steve says \"Hello everyone!\" in chat."]
+      anunciar:
+        parametros:
+          mensagem: "The announcement text (accepts colors: `&a`, `<red>`...)."
+        exemplos:
+          - ["Arena event in 5 minutes!", "Everyone gets the announcement."]
+      expulsartodos:
+        parametros:
+          motivo: "The reason, shown on the screen of whoever leaves."
+        exemplos:
+          - ["Restarting for an update", "Removes everyone from the server with that reason."]
+      perto:
+        parametros:
+          raio: "Up to how many blocks to search (default in `perto.raio-padrao`)."
+        exemplos:
+          - ["", "Players within 100 blocks of you."]
+          - ["30", "Players within 30 blocks."]
+      posicao:
+        parametros:
+          jogador: "Another player (requires `cpessencial.gestao.posicao.outros`). Without it, it's you."
+        exemplos:
+          - ["", "Shows your coordinates."]
+          - ["Steve", "Shows Steve's coordinates."]
+      apagarfogo:
+        parametros:
+          jogador: "Another player (requires `cpessencial.gestao.apagarfogo.outros`). Without it, it's you."
+        exemplos:
+          - ["Steve", "Puts out Steve's fire."]
+      queimar:
+        parametros:
+          jogador: "Who will catch fire."
+          segundos: "For how many seconds (default: 5)."
+        exemplos:
+          - ["Steve 10", "Steve burns for 10 seconds."]
+      relampago:
+        parametros:
+          jogador: "Who the lightning strikes. Without it: where you are looking."
+        exemplos:
+          - ["Steve", "Lightning strikes Steve."]
+          - ["", "Lightning strikes the block you are looking at."]
+
   # ------------------------------------------------------------------ NICK
   nick:
     guia:
-      - "With `/nick` a player chooses how they appear in **chat** and in the **TAB list**. The name above their head doesn't change (Minecraft doesn't allow that without extra plugins)."
+      - "A player chooses how they appear in **chat** and in the **TAB list**."
+      - "- `/nick Pedrinho` changes yours; `/nick off` (or your own name) goes back to normal."
+      - "- `/nick Steve Pedrinho` changes Steve's (`cpessencial.nick.outros`); `/nick Steve off` removes it. The old way (`/nick Pedrinho Steve`) still works."
+      - "- Commands that ask for a player also find them by nickname: `/tp Pedrinho`, `/curar Pedrinho` (`apelido-nos-comandos`)."
       - "# Colors"
-      - "Nicknames accept `&a`, `&#FF8800` and MiniMessage (`<red>`, `<gradient:red:gold>`), but each kind needs a permission: `cpessencial.nick.cores` (colors), `cpessencial.nick.formatacao` (bold, italic...) and `cpessencial.nick.gradiente` (gradient and rainbow). Whatever the player isn't allowed to use is stripped. Click, hover and other tags are never accepted."
+      - "The nickname accepts `&a`, `&#FF8800` and MiniMessage (`<red>`, `<gradient:red:gold>`), but each kind needs a permission:"
+      - "- `cpessencial.nick.cores` all colors, or `cpessencial.nick.cor.<cor>` just one (e.g. `cpessencial.nick.cor.gold`)."
+      - "- `cpessencial.nick.hex` hex colors; `cpessencial.nick.gradiente` gradients and rainbow."
+      - "- `cpessencial.nick.formatacao` bold, italic, underline and strikethrough, or `cpessencial.nick.formato.<formato>` just one; `cpessencial.nick.magico` scrambled letters."
+      - "- `cpessencial.nick.so-cores` only lets players change the colors of their own name (e.g. `/nick &6Steve`), without changing the letters."
+      - "Whatever the player can't use is removed. Click, hover and other tags are never accepted."
       - "# Rules"
-      - "- Length between `tamanho-minimo` and `tamanho-maximo` letters (colors don't count)."
-      - "- Only the characters in `caracteres-permitidos` (default: letters, numbers and _)."
-      - "- Nothing from `palavras-proibidas` (admin, staff...)."
+      - "- Length between `tamanho-minimo` and `tamanho-maximo` letters (`contar-cores-no-tamanho` makes colors count)."
+      - "- Only the characters in `caracteres-permitidos` (default: letters, numbers and _); `cpessencial.nick.caracteres-livres` lifts it."
+      - "- None of the `palavras-proibidas` (admin, staff...), which also accept regular expressions with `regex:`; `cpessencial.nick.ignorar-proibidas` lifts it."
       - "- You can't use another player's name or a nickname someone else already uses."
-      - "Players with `cpessencial.nick.livre` ignore these rules (except length). `prefixo-de-apelido` puts a symbol before every nickname (e.g. `~`) so nobody can pretend to be someone else."
+      - "`cpessencial.nick.livre` ignores all these rules (except length). `prefixo-de-apelido` puts a mark before every nickname (e.g. `~`) so nobody impersonates someone else; whoever has `cpessencial.nick.sem-prefixo` shows without it."
+      - "# Other options"
+      - "- `mudar-nome-no-chat` and `mudar-na-lista-tab`: where the nickname shows."
+      - "- `apelido-em-qualquer-chat`: the nickname shows in any chat plugin, even the ones that write the account name, without configuring anything in them (also in channel commands, like `/g hi`)."
+      - "- `integrar-com-tab`: with the TAB plugin, the nickname goes into the list by itself. For other plugins (scoreboard, holograms...), use `%cpessencial_nick%` with PlaceholderAPI."
+      - "- `adicionar-tag-do-luckperms`: adds the LuckPerms prefix and suffix to the name."
+      - "- `esconder-quando-invisivel`: whoever is vanished by a vanish plugin goes back to the real name while vanished."
       - "# Finding out who is who"
-      - "`/realname <apelido>` shows the real name (accepts part of the nickname) and `/nicks` opens a menu with online players who are using a nickname."
+      - "`/nomereal <apelido>` shows the real name (accepts part of the nickname) and `/nicks` opens a menu with the online players using nicknames."
     comandos:
       nick:
         parametros:
-          "apelido|off": ["The new nickname, or `off` to go back to your normal name.", "- accepts colors according to your permissions: `&aSteve`, `<gradient:red:gold>Steve`"]
-          jogador: "Change another player's nickname (requires `cpessencial.nick.outros`)."
+          jogador: "Change another player's nickname (requires `cpessencial.nick.outros`). Without it, changes yours."
+          "apelido|off": ["The new nickname, or `off` to go back to the normal name.", "- accepts colors according to your permissions: `&aSteve`, `<gradient:red:gold>Steve`"]
         exemplos:
-          - ["Pedrinho", "You now appear as Pedrinho."]
-          - ["&6Pedrinho", "Gold nickname (needs cpessencial.nick.cores)."]
-          - ["off", "Goes back to your normal name."]
-          - ["Pedrinho Steve", "Changes Steve's nickname."]
+          - ["Pedrinho", "You now show up as Pedrinho."]
+          - ["&6Pedrinho", "Golden nickname (needs cpessencial.nick.cores or cpessencial.nick.cor.gold)."]
+          - ["off", "Back to your normal name."]
+          - ["Steve Pedrinho", "Changes Steve's nickname."]
+          - ["Steve off", "Removes Steve's nickname."]
       nomereal:
         parametros:
           apelido: "The nickname (or part of it) to find out who it is."
@@ -770,6 +986,12 @@ modulos:
       - "- `gerar-documentacao` and `configurador` turn on or off the generation of this page and of CONFIGURADOR.html."
       - "# /cpessencial"
       - "`/cpessencial comandos` shows any player the commands they can use, grouped by module (hover to see details). The other options are for admins only (`cpessencial.admin`)."
+      - "# Database"
+      - "In `banco-de-dados` (or the **Database** tab of the Configurator) the plugin's data (warps, homes, kits, accounts, playtime...) can go to a database: **sqlite** or **h2** (a file, nothing to install), **mysql**, **mariadb**, **postgresql** or **mongodb**. It comes **off**: the data stays in the files of the `dados/` folder, which is enough for most servers."
+      - "- When on, each data file becomes a record in the database. The plugin reads everything at startup and writes off the server tick, and the copy in `dados/` keeps being written (if the database goes down, nothing is lost). The first time, what is already in `dados/` goes to the database by itself."
+      - "- sqlite and mysql use the driver that comes with Paper; the others download the official driver from Maven Central the first time (checked by SHA-256) into `bibliotecas/`."
+      - "- The password and the `uri` never show up on the pages. If the database doesn't connect, the server keeps using the local files and the error shows up in the console. `/cpessencial banco` shows whether it is connected. Changes here take effect on restart."
+      - "- Several servers in the same database: use a `prefixo-das-tabelas` for each one (e.g. `lobby_`, `survival_`)."
     comandos:
       cpessencial:
         parametros:
@@ -777,16 +999,22 @@ modulos:
             - "What to do (if omitted: shows the version, a description of the plugin and the arguments you can use):"
             - "- comandos: lists the commands you can use, by module (open to everyone)"
             - "- recarregar: rereads all configuration files without restarting"
-            - "- modulos: shows which modules are enabled and disabled"
+            - "- modulos: shows which modules are enabled and disabled (click an enabled module to see its commands)"
             - "- pacotes: shows the permission packages from pacotes.yml, the warnings and the ready-to-use LuckPerms command"
             - "- versao: same as no argument"
-          modulo: "With `comandos`: shows only the commands of one module (e.g. `teleporte`)."
+            - "- banco: shows whether the database is connected (admins only)"
+            - "- paginas: links to open the Configurator and the Documentation in the browser, with the [Open in browser] and [Copy address] buttons (admins only). Shortcuts: `/cpe configurador` and `/cpe documentacao`. Minecraft does not open computer files straight from chat, so the Open button asks the server to open the browser: it works when you play on the same computer as the server. From another computer, use [Copy address] or download the file from the hosting panel."
+          modulo: "The id or name of a module (e.g. `teleporte`). On its own (`/cpessencial teleporte`) it shows that module's commands, same as `/teleporte ?`; with `comandos`, it shows only that module's commands in the list."
           pagina: "In chat format, if the list does not fit the open chat (T key; `linhas-do-chat` in config.yml), it comes in pages. E.g. `/cpessencial comandos 2` or `/cpessencial comandos teleporte 2`. You can also click [Next »] in the chat."
         exemplos:
           - ["comandos", "Your commands, grouped by module."]
           - ["comandos warps", "Only the warps commands."]
+          - ["teleporte", "The commands of the Teleport module (same as /teleporte ?)."]
           - ["recarregar", "Applies the changes made to the files."]
           - ["pacotes", "Checks the permission packages."]
+          - ["banco", "Shows whether the database is on and connected."]
+          - ["paginas", "Clickable links to open the Configurator and the Documentation in the browser."]
+          - ["configurador", "Only the Configurator link."]
 
   # ------------------------------------------------------------------ TUTORIAL AND HELP
   tutorial:
@@ -984,6 +1212,137 @@ modulos:
         exemplos:
           - ["vip", "Deletes the vip kit."]
 
+  # ------------------------------------------------------------------ SHOWCASE
+  vitrine:
+    guia:
+      - "How the server looks in Minecraft's **server list**, before joining: the MOTD, the icon, the player count and the **popup** shown when hovering the count. The texts live in `modulos/vitrine.yml` itself."
+      - "**1:1 preview:** the real look can only be seen in the configurator (Visual identity › Showcase). The preview measures the width of every Minecraft letter and shows centering, gradients, icon, count and popup as you type. In game, `/vitrine` shows the texts in chat."
+      - "# MOTD"
+      - "- As many as you want in `motd.lista`, picked at random or in order (`motd.escolha`). Each one can show to everyone, only to players who joined before or only to visitors (`para`), with its own icon and popup."
+      - "- **Automatic centering** (`motd.centralizar`): the plugin measures the letters and centers both lines."
+      - "- **{jogador}**: the plugin remembers who joined from each IP (it stores only a code, not the IP) and shows the name in the list: \"Hi, Steve!\". For whoever never joined, `motd.visitante` is used."
+      - "- **Icons**: put PNGs in the `icones/` folder (any size: the plugin resizes to 64x64) and choose one per MOTD or a default one."
+      - "- **Countdown**: write `{contagem-regressiva}` in a text and it shows how long until the date in `contagem-regressiva.data` (e.g. \"Opens in 3d 4h 12min\"). Good for announcing the server opening, a season or an event."
+      - "# Player count"
+      - "The number of players to the right of the server name (`contagem-de-jogadores`): fixed maximum or always +1 (`maximo`), hide it (`???`) or a text instead of the numbers (`texto`, e.g. \"● Open\")."
+      - "# Player count popup"
+      - "What shows up when hovering the player count (`popup`):"
+      - "- **A text of your own** (the default), in three parts: `cabecalho`, `corpo` and `rodape`, with the variables `{online}`, `{max}`, `{equipe}` (staff online), `{servidor}`, `{jogador}`, `{versao}`, `{data}`, `{hora}` and `{contagem-regressiva}`."
+      - "- **List of who is online** (optional, `popup.jogadores.mostrar: true`): replaces the body with the names, one per line, in any `formato` you like: with the **nickname** from the Nick module, the **LuckPerms tag** (`{tag}`), a **limit** of names and **order by group** (LuckPerms `group.<nome>`). **Vanished** players don't show up, and when nobody is online the lines in `jogadores.ninguem-online` are used."
+      - "- **Centering** of the lines relative to each other."
+      - "- Each MOTD and maintenance can have a popup of their own."
+      - "Only Minecraft's 16 basic colors show in the popup (#hex colors and gradients become the closest basic color). When the popup has fewer lines than online players, Minecraft itself adds \"... and X more\" at the end."
+      - "# Maintenance"
+      - "`/manutencao ligar` lets only staff join (`cpessencial.vitrine.manutencao.entrar`, OPs and the `manutencao.liberados` list), removes whoever can't stay and swaps the MOTD, icon, count and popup for those in the `manutencao` section. `/manutencao desligar` goes back to normal."
+      - "On servers that updated from an earlier version, the module starts **off** (so your MOTD isn't replaced without you asking): turn it on in General › Turn modules on/off."
+    comandos:
+      vitrine:
+        exemplos:
+          - ["", "Opens a menu with the preview of each MOTD (hover over each one), the player count popup, the player count and maintenance."]
+      manutencao:
+        parametros:
+          "ligar|desligar": "Turns maintenance on or off. Without it, says whether it's on."
+        exemplos:
+          - ["ligar", "Only staff can join; whoever can't is removed from the server."]
+          - ["desligar", "Everyone can join again."]
+
+  # ------------------------------------------------------------------ CHAT
+  chat:
+    guia:
+      - "Tools to **organize and keep an eye on** the chat. The module **doesn't change the format** of messages: it works together with any chat plugin. It only blocks messages (locked chat, slow chat, repetition) before the chat plugin builds its own, and keeps the latest messages in memory."
+      - "The commands have Portuguese names so they don't clash with the ones from chat plugins (`/clearchat`, `/cc`, `/mutechat`...). Want another name? Add it to the command's list in `chat.yml`."
+      - "# Clearing the chat"
+      - "`/limparchat` clears your chat. `/limparchat todos` (`cpessencial.chat.limpar.todos`) clears everyone's, except for whoever has `cpessencial.chat.limpar.imune` (staff keeps seeing the history). It sends a single message with many blank lines (`limpar.linhas`), without weighing on the server."
+      - "# Locking and slow chat"
+      - "- `/travarchat [reason]` locks the chat: only whoever has `cpessencial.chat.falar-travado` can talk. The same command unlocks it."
+      - "- `/chatlento 5` makes each player wait 5 seconds between messages (accepts `30s`, `1m`...; `/chatlento desligar` goes back to normal). `cpessencial.chat.bypass` ignores it."
+      - "- `bloquear-repeticao` (off by default) blocks the same message repeated right after."
+      - "Locked and slow chat keep working after a restart (they are in `dados/chat.yml`)."
+      - "# Keeping an eye"
+      - "- `/espiarcomandos` shows the commands others type. Password and e-mail commands (`espiar.nunca-mostrar`) never show up, nor those of whoever has `cpessencial.chat.espiar.imune`."
+      - "- `/historicochat <player>` shows a player's latest messages (`historico.mensagens-por-jogador`), also of whoever left a moment ago. They stay only in memory."
+    comandos:
+      limparchat:
+        parametros:
+          todos: "Clears the chat of every player (requires `cpessencial.chat.limpar.todos`). Without it, clears only yours."
+        exemplos:
+          - ["", "Clears your chat."]
+          - ["todos", "Clears everyone's chat (immune staff keeps theirs)."]
+      travarchat:
+        parametros:
+          motivo: "Shows up in the notice for everyone. Optional; the same command with nothing unlocks."
+        exemplos:
+          - ["Event starting", "Locks the chat and shows the reason."]
+          - ["", "Unlocks (if it is locked)."]
+      chatlento:
+        parametros:
+          "tempo|desligar":
+            - "The minimum time between each player's messages:"
+            - "- a number: seconds (`5`)"
+            - "- a time: `30s`, `1m`"
+            - "- desligar: back to normal"
+        exemplos:
+          - ["5", "One message every 5 seconds per player."]
+          - ["desligar", "Back to normal."]
+      espiarcomandos:
+        exemplos:
+          - ["", "Turns seeing other players' commands on or off."]
+      historicochat:
+        parametros:
+          jogador: "The player (may have left a moment ago)."
+          quantidade: "How many messages to show (default 10, up to the limit in chat.yml)."
+        exemplos:
+          - ["Steve", "Steve's latest 10 messages."]
+          - ["Steve 20", "The latest 20."]
+
+  # ------------------------------------------------------------------ DISCORD
+  discord:
+    guia:
+      - "Connects the Minecraft server to a **Discord** server through a bot: chat both ways, joins, quits, deaths, advancements and announcements on Discord, the bot's **status**, commands on Discord, a **copy of the console** and **account linking**. The module comes **off**: turn it on in `config.yml` (`modulos: discord: true`) after setting up the bot."
+      - "# Creating the bot (only once)"
+      - "- At **discord.com/developers/applications**, click **New Application** and give it a name."
+      - "- In the **Bot** tab, click **Reset Token** and paste the token into `token`. **The token is a password:** the plugin never shows it in the console or on the pages (the configurator only says whether it's filled in)."
+      - "- Still in the **Bot** tab, turn on **MESSAGE CONTENT INTENT** (without it, Discord chat doesn't reach the game)."
+      - "- In **OAuth2 › URL Generator**, tick `bot` and `applications.commands` and the permissions **View Channels**, **Send Messages**, **Read Message History** and **Manage Webhooks**. Only for linking with roles and nicknames: **Manage Roles** and **Manage Nicknames**. Open the generated link and add the bot to your Discord."
+      - "- On Discord, turn on **Developer Mode** (Settings › Advanced). Right-click the server and the channels and use **Copy ID**: the server's goes in `servidor-id` and the channels' in `canais`."
+      - "# Channels and messages"
+      - "In `canais`, each Discord channel gets a **name** (`principal`, `equipe`, `console`... create others as you like). In `enviar` you choose the channel for each thing (`\"\"` = don't send), and in `formatos` how it looks, using Discord's way of writing (`**bold**`, `*italic*`)."
+      - "- Chat goes with the **player's name and head** (`webhook`), as if they were talking. Without the Manage Webhooks permission, it goes as a bot message."
+      - "- **Nobody can ping** `@everyone`, `@here`, people or roles from the game, and formatting typed in the game shows up as text."
+      - "- Players who are **invisible** (vanish) or **muted** (Management module) don't show up on Discord. Death messages from the Event Messages module are sent too (without the in-game icon, the format already has its own)."
+      - "- `incluir-chat-cancelado`: some chat plugins cancel the message and send it their own way; with `true` those are sent too."
+      - "# From Discord to the game"
+      - "Messages from the `do-discord.canais` channels show up in the game in the chosen `formato`, with the person's **name** and **role color**. Mentions become `@name`, and `[anexo]` opens the image or file. **Nothing typed on Discord becomes a color, click or command in the game**: only `**bold**`, `*italic*`, `__underline__` and `~~strikethrough~~` are converted (`converter-formatacao`). You can limit it to people who linked their account (`so-vinculados`) or to some roles (`cargos-permitidos`)."
+      - "# Commands on Discord"
+      - "- `/list`: who is online."
+      - "- `/link code` and `/unlink`: account linking (below)."
+      - "- `/execute command`: runs a command in the server console and shows the reply. Comes **off** and only works for the roles in `cargos-do-executar`."
+      - "These commands' names and descriptions follow the plugin's language. Commands in `comandos-bloqueados` (`stop`, `op`...) never run from Discord, and everything executed is logged in the console with the name and ID of who asked."
+      - "# Console on Discord"
+      - "`console.canal` gets a copy of the console every 2 seconds, with **IPs hidden** (`esconder-ips`). With `executar-comandos: true`, what the roles in `console.cargos` write in that channel becomes a console command. Keep this channel **private**: the console shows server information."
+      - "# Account linking"
+      - "The player uses `/vincular` in the game and gets a **code** (valid for `codigo-expira-minutos` minutes); on Discord, they use `/link` with the code. Too many wrong codes block new attempts from that Discord account for a few minutes. Once linked:"
+      - "- `cargo-de-vinculado` gives a role to whoever linked, and `apelido-no-discord` changes their Discord nickname to their Minecraft name."
+      - "- `cargos-do-minecraft` (`permission -> role ID`): whoever has the permission gets the role on Discord. With LuckPerms, every group gives the permission `group.<name>`."
+      - "- `cargos-do-discord` (`role ID -> group`): whoever has the role gets the group in Minecraft, through the `dar-grupo` and `tirar-grupo` commands (the default is for LuckPerms). Roles and groups are checked when the player joins and when they link or unlink."
+      - "- `exigir-para-entrar: true`: only players who linked can join. Those who didn't see the code on the disconnect screen. `cpessencial.discord.sem-vinculo` (and OPs) join anyway."
+      - "Links are stored in `dados/discord.yml`."
+      - "# Performance and security"
+      - "All communication with Discord runs **off the main thread** and respects Discord's rate limits; the console is sent in batches. If Discord goes down, the bot reconnects on its own and resumes where it left off."
+    comandos:
+      discord:
+        exemplos:
+          - ["", "Shows the Discord invite link (`convite` in discord.yml), clickable."]
+      vincular:
+        exemplos:
+          - ["", "Shows the code to use on Discord with /link. The code can also be copied with one click."]
+      desvincular:
+        parametros:
+          jogador: "Unlink another player (requires `cpessencial.discord.desvincular.outros`). Without it, unlinks your own."
+        exemplos:
+          - ["", "Unlinks your account from Discord (and removes the roles and groups that came from it)."]
+          - ["Steve", "Unlinks Steve."]
+
 # ═══════════════════════════════════════════════════════════════════
 #   MESSAGE VARIABLES ("Variables" page and configurator)
 #   variaveis.<nome>                         -> general explanation
@@ -1045,6 +1404,21 @@ variaveis:
   ip: "IP address (part of it is hidden)."
 
 variaveis-por-modulo:
+  cluster:
+    grupo: "Name of the Cluster group (e.g. Ores, Trees)."
+    quantidade: "How many blocks were broken at once."
+  vitrine:
+    expulsos: "How many players were removed from the server when maintenance was turned on."
+  discord:
+    link: "The Discord invite link (convite in discord.yml)."
+    convite: "The Discord invite link (convite in discord.yml), or nothing if there is none."
+    codigo: "The 6-digit code to use on Discord with /link."
+    minutos: "How many minutes the code is valid for."
+    comando: "The name of the command on Discord (e.g. link). In dc-executado, the command that ran."
+    conta: "The person's name on Discord."
+    jogador: "The player's name in Minecraft."
+    jogadores: "The names of who is online, separated by commas."
+    max: "The server's maximum number of players."
   geral:
     nome: "Display name of the permission package."
     id: "The name of the module or package in the files (e.g. teleporte, vip)."

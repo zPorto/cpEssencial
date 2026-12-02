@@ -10,7 +10,6 @@ import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
@@ -54,36 +53,81 @@ public final class Configurador {
     private static final String MODELO = "docs/configurador.html";
     private static final String MARCADOR = "/*__DADOS__*/null";
 
-    /** Opções com valores fixos: viram uma lista de escolha na página. Chave = nome final da opção. */
-    private static final Map<String, List<String>> ESCOLHAS = Map.ofEntries(
-            Map.entry("anunciar", List.of("todos", "staff", "ninguem")),
-            Map.entry("aplicar-em", List.of("mundo-atual", "todos")),
-            Map.entry("destino-dos-itens", List.of("inventario", "jogador", "arvore")),
-            Map.entry("tipo-padrao", List.of("nether", "agua")),
-            Map.entry("padrao", List.of("todos", "op", "ninguem")),
-            Map.entry("ao-terminar", List.of("voltar", "local")),
-            Map.entry("transicao", List.of("deslizar", "corte")),
-            Map.entry("quem-pode-usar", List.of("todos", "permissao", "admins")),
-            Map.entry("formato", List.of("menu", "chat")),
-            Map.entry("contar-tempo", List.of("online", "sempre")),
-            Map.entry("ao-soltar", List.of("voltar", "spawn", "ficar")),
-            Map.entry("chat", List.of("normal", "so-presos", "bloqueado")),
-            Map.entry("ao-renascer", List.of("cama-ou-spawn", "spawn", "nada")));
-
     /**
-     * Escolhas de opções cujo nome se repete em módulos diferentes, com valores diferentes (ex.: "modo" no tutorial
-     * e na autenticação; "exibicao" no tutorial é uma escolha, no kits é um texto). Chave = arquivo:caminho completo.
-     * Vale antes de {@link #ESCOLHAS}.
+     * Opções com valores fixos: viram uma lista de escolha (dropdown) na página.
+     * <p>
+     * Chave = arquivo:caminho COMPLETO da opção (nunca só o nome final: "formato", "modo", "anunciar"... se repetem
+     * em módulos diferentes com valores diferentes, e casar pelo nome já pôs escolhas erradas em opções de texto).
+     * Numa lista de criações (warps, grupos, MOTDs...), * fica no lugar do nome da entrada.
+     * Ao gerar a página, o plugin avisa no console se uma chave daqui não achou a opção ({@link #conferirEscolhas}).
      */
-    private static final Map<String, List<String>> ESCOLHAS_POR_CAMINHO = Map.ofEntries(
+    private static final Map<String, List<String>> ESCOLHAS = Map.ofEntries(
+            Map.entry("config.yml:lista-de-comandos.formato", List.of("menu", "chat")),
+            Map.entry("config.yml:lista-de-comandos.quem-pode-usar", List.of("todos", "permissao", "admins")),
+            Map.entry("pacotes.yml:pacotes.*.padrao", List.of("todos", "op", "ninguem")),
+            Map.entry("modulos/tempo.yml:configuracoes.aplicar-em", List.of("mundo-atual", "todos")),
+            Map.entry("modulos/warps.yml:configuracoes.portal.tipo-padrao", List.of("nether", "agua")),
+            Map.entry("modulos/punicoes.yml:configuracoes.anunciar", List.of("todos", "staff", "ninguem")),
+            Map.entry("modulos/eventos.yml:configuracoes.mortes.quem-ve", List.of("todos", "mundo", "raio", "envolvidos", "ninguem")),
+            Map.entry("modulos/spawn.yml:configuracoes.ao-renascer", List.of("cama-ou-spawn", "spawn", "nada")),
+            Map.entry("modulos/cadeia.yml:configuracoes.anunciar", List.of("todos", "staff", "ninguem")),
+            Map.entry("modulos/cadeia.yml:configuracoes.contar-tempo", List.of("online", "sempre")),
+            Map.entry("modulos/cadeia.yml:configuracoes.ao-soltar", List.of("voltar", "spawn", "ficar")),
+            Map.entry("modulos/cadeia.yml:configuracoes.chat", List.of("normal", "so-presos", "bloqueado")),
+            Map.entry("modulos/kits.yml:configuracoes.inventario-cheio", List.of("soltar", "recusar")),
             Map.entry("modulos/tutorial.yml:configuracoes.ajuda.modo", List.of("gui", "texto")),
             Map.entry("modulos/tutorial.yml:configuracoes.ajuda.texto.exibicao", List.of("indice", "tudo", "paginas")),
+            Map.entry("modulos/tutorial.yml:configuracoes.tutorial.ao-terminar", List.of("voltar", "local")),
+            Map.entry("modulos/tutorial.yml:configuracoes.tutorial.cenas.*.transicao", List.of("deslizar", "corte")),
             Map.entry("modulos/autenticacao.yml:configuracoes.modo", List.of("antes-de-entrar", "no-jogo")),
-            Map.entry("modulos/autenticacao.yml:configuracoes.email.seguranca", List.of("starttls", "ssl", "nenhuma")));
+            Map.entry("modulos/autenticacao.yml:configuracoes.email.seguranca", List.of("starttls", "ssl", "nenhuma")),
+            Map.entry("modulos/cluster.yml:configuracoes.ativacao", List.of("em-pe", "agachado", "sempre")),
+            Map.entry("config.yml:banco-de-dados.tipo", List.of("sqlite", "h2", "mysql", "mariadb", "postgresql", "mongodb")),
+            Map.entry("modulos/discord.yml:configuracoes.status.tipo", List.of("jogando", "ouvindo", "assistindo", "competindo", "personalizado")),
+            Map.entry("modulos/cluster.yml:configuracoes.destino-dos-itens", List.of("inventario", "jogador", "origem", "bloco")),
+            Map.entry("modulos/cluster.yml:configuracoes.destino-da-experiencia", List.of("jogador", "bloco")),
+            Map.entry("modulos/cluster.yml:configuracoes.grupos.*.ativacao", List.of("", "em-pe", "agachado", "sempre")),
+            Map.entry("modulos/vitrine.yml:configuracoes.motd.escolha", List.of("aleatorio", "em-ordem")),
+            Map.entry("modulos/vitrine.yml:configuracoes.motd.lista.*.para", List.of("todos", "conhecidos", "visitantes")));
+
+    /** As escolhas de uma opção (null = não é uma lista de escolha). */
+    static List<String> escolhas(String arquivo, String caminho) {
+        List<String> l = ESCOLHAS.get(arquivo + ":" + caminho);
+        if (l != null) return l;
+        for (var e : ESCOLHAS.entrySet()) {
+            String k = e.getKey();
+            if (!k.contains("*") || !k.startsWith(arquivo + ":")) continue;
+            String padrao = Pattern.quote(k.substring(arquivo.length() + 1)).replace("*", "\\E[^.]+\\Q");
+            if (caminho.matches(padrao)) return e.getValue();
+        }
+        return null;
+    }
+
+    /** Escolhas usadas na última página gerada (para conferir se nenhuma ficou sem opção). */
+    private final Set<String> escolhasUsadas = new java.util.HashSet<>();
+
+    /**
+     * Avisa no console quando uma escolha de {@link #ESCOLHAS} não achou a opção (nome mudou ou a opção saiu),
+     * ou quando o valor atual de uma opção não está entre as escolhas.
+     */
+    private void conferirEscolhas() {
+        for (String k : ESCOLHAS.keySet()) {
+            if (escolhasUsadas.contains(k)) continue;
+            int estrela = k.indexOf(".*.");
+            if (estrela > 0) {
+                // lista de itens (cenas, grupos, pacotes...): sem nenhum item ainda, não há onde a escolha aparecer
+                int dois = k.indexOf(':');
+                var y = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), k.substring(0, dois)));
+                var colecao = y.getConfigurationSection(k.substring(dois + 1, estrela));
+                if (colecao == null || colecao.getKeys(false).isEmpty()) continue;
+            }
+            plugin.getLogger().warning("Configurador: a lista de escolha " + k + " não achou a opção (confira o nome).");
+        }
+    }
 
     private final CpEssencial plugin;
     private Variaveis variaveis;
-    private BukkitTask tarefa;
+    private br.com.cpessencial.core.Agenda.Tarefa tarefa;
 
     public Configurador(CpEssencial plugin) {
         this.plugin = plugin;
@@ -99,9 +143,29 @@ public final class Configurador {
 
     // ------------------------------------------------------------------ ciclo de vida
 
+    /** Uma aplicação já foi pedida ao tick e ainda não terminou. */
+    private volatile boolean aplicando;
+
+    /**
+     * Procura editor/alteracoes.json a cada segundo FORA do tick do servidor (olhar o disco não pesa no jogo); quando
+     * aparece, aplica no tick (os .yml e os módulos só podem ser mexidos nele).
+     */
     public void iniciar() {
         parar();
-        tarefa = Bukkit.getScheduler().runTaskTimer(plugin, this::verificar, 40L, 20L);
+        tarefa = br.com.cpessencial.core.Agenda.assincronoRepetir(plugin, () -> {
+            verificarAtualizacao();
+            if (aplicando || !ligado()) return;
+            File f = new File(pastaEditor(), "alteracoes.json");
+            if (!f.isFile() || f.length() == 0) return;
+            aplicando = true;
+            br.com.cpessencial.core.Agenda.tarefa(plugin, () -> {
+                try {
+                    verificar();
+                } finally {
+                    aplicando = false;
+                }
+            });
+        }, 40L, 20L);
     }
 
     public void parar() {
@@ -109,28 +173,128 @@ public final class Configurador {
         tarefa = null;
     }
 
-    /** Gera CONFIGURADOR.html e editor/estado.json com os valores atuais. */
+    // ------------------------------------------------------------------ atualizar as páginas (botão "Atualizar dados")
+
+    /** Arquivo que o botão "Atualizar dados" do CONFIGURADOR.html grava para pedir as páginas de novo. */
+    private static final String PEDIDO_ATUALIZAR = "atualizar.json";
+    /** Quando a última geração das páginas começou: mudanças salvas antes disso já estão nelas. */
+    private volatile long inicioGeracao = System.currentTimeMillis();
+    private volatile boolean atualizando;
+
+    /**
+     * Fora do tick, a cada segundo: se um comando no jogo salvou um arquivo que aparece nas páginas (ex.: /aliases
+     * criar), gera CONFIGURADOR.html e DOCUMENTACAO.html de novo, 2 s depois da última mudança (várias seguidas viram
+     * uma só); o mesmo quando a página pede pelo botão "Atualizar dados". A geração é espalhada pelos ticks.
+     */
+    private void verificarAtualizacao() {
+        if (atualizando || aplicando) return;
+        File pedido = new File(pastaEditor(), PEDIDO_ATUALIZAR);
+        boolean pediu = pedido.isFile();
+        long mudanca = br.com.cpessencial.core.ConfigArquivo.ultimaMudancaNasPaginas();
+        boolean mudou = mudanca > inicioGeracao && System.currentTimeMillis() - mudanca >= 2000L;
+        if (!pediu && !mudou) return;
+        if (pediu && !pedido.delete()) pedido.deleteOnExit();
+        atualizando = true;
+        br.com.cpessencial.core.Agenda.tarefa(plugin, () -> {
+            try {
+                atualizarPaginas();
+            } finally {
+                atualizando = false;
+            }
+        });
+    }
+
+    /** Gera a documentação e o configurador de novo com o que vale agora (espalhado pelos ticks). */
+    public void atualizarPaginas() {
+        inicioGeracao = System.currentTimeMillis();
+        Documentacao.gerar(plugin);
+        gerarAosPoucos();
+    }
+
+    /** Gera CONFIGURADOR.html e editor/estado.json com os valores atuais (de uma vez: ao ligar o plugin). */
     public void gerar() {
+        inicioGeracao = System.currentTimeMillis();
         if (!ligado()) return;
-        String recurso = PaginasIdioma.recurso(plugin, "docs/configurador", ".html"); // no idioma escolhido
-        try (InputStream in = plugin.getResource(recurso)) {
-            if (in == null) throw new IOException("modelo " + recurso + " não encontrado no .jar");
-            StringBuilder json = new StringBuilder(64 * 1024);
-            Documentacao.escrever(PaginasIdioma.traduzir(plugin, dados()), json);
-            Path pasta = plugin.getDataFolder().toPath();
-            Files.createDirectories(pastaEditor().toPath());
-            String modelo = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            Files.writeString(pasta.resolve(ARQUIVO), modelo.replace(MARCADOR, json), StandardCharsets.UTF_8);
-            Files.writeString(pastaEditor().toPath().resolve("estado.json"), json, StandardCharsets.UTF_8);
-        } catch (IOException | RuntimeException e) {
+        if (montando != null) montando.cancel();
+        montando = null;
+        try {
+            gravar(dados());
+        } catch (RuntimeException e) {
             plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
         }
+    }
+
+    private br.com.cpessencial.core.Agenda.Tarefa montando;
+
+    /**
+     * Igual ao {@link #gerar}, mas espalhado pelos ticks (no máximo ~2 ms por tick, um módulo por vez): usado com o
+     * servidor rodando (recarregar, alterações do configurador), para não travar o jogo de uma vez só.
+     */
+    public void gerarAosPoucos() {
+        inicioGeracao = System.currentTimeMillis();
+        if (!ligado()) return;
+        if (montando != null) montando.cancel();
+        Montagem mt;
+        try {
+            mt = new Montagem();
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+            return;
+        }
+        montando = br.com.cpessencial.core.Agenda.repetir(plugin, () -> {
+            long inicio = System.nanoTime();
+            try {
+                while (mt.proximo()) {
+                    if (System.nanoTime() - inicio > 2_000_000L) {
+                        br.com.cpessencial.core.Medidor.registrar("configurador (parte)", System.nanoTime() - inicio);
+                        return; // continua no próximo tick
+                    }
+                }
+                br.com.cpessencial.core.Medidor.registrar("configurador (fim)", System.nanoTime() - inicio);
+                montando.cancel();
+                montando = null;
+                gravar(mt.terminar());
+            } catch (RuntimeException e) {
+                if (montando != null) montando.cancel();
+                montando = null;
+                plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+            }
+        }, 1L, 1L);
+    }
+
+    /** Traduz, monta a página e grava, tudo fora do tick do servidor (a página tem centenas de KB). */
+    private void gravar(Map<String, Object> dados) {
+        String recurso = PaginasIdioma.recurso(plugin, "docs/configurador", ".html"); // no idioma escolhido
+        Path pasta = plugin.getDataFolder().toPath();
+        Path editor = pastaEditor().toPath();
+        br.com.cpessencial.core.ConfigArquivo.naFila(() -> {
+            try (InputStream in = plugin.getResource(recurso)) {
+                if (in == null) throw new IOException("modelo " + recurso + " não encontrado no .jar");
+                StringBuilder json = new StringBuilder(64 * 1024);
+                Documentacao.escrever(PaginasIdioma.traduzir(plugin, dados), json);
+                String modelo = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                Files.createDirectories(editor);
+                Files.writeString(pasta.resolve(ARQUIVO), modelo.replace(MARCADOR, json), StandardCharsets.UTF_8);
+                Files.writeString(editor.resolve("estado.json"), json, StandardCharsets.UTF_8);
+            } catch (IOException | RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "Não foi possível gravar " + ARQUIVO, e);
+            }
+        });
     }
 
     // ------------------------------------------------------------------ listas de criações
 
     /** As listas que a página deixa criar/duplicar/apagar. */
+    /** As listas montadas uma vez por página gerada / alteração aplicada (são consultadas para cada opção). */
+    private List<Colecao> colecoesProntas;
+
     private List<Colecao> colecoes() {
+        List<Colecao> c = colecoesProntas;
+        if (c == null) colecoesProntas = c = montarColecoes();
+        return c;
+    }
+
+    private List<Colecao> montarColecoes() {
         List<Colecao> l = new ArrayList<>();
 
         l.add(new Colecao("pacotes.yml", "pacotes", "Pacotes de permissões", "pacote")
@@ -142,7 +306,7 @@ public final class Configurador {
                 .titulo("nome")
                 .campos("nome", "Nome bonito usado na ajuda e na documentação.",
                         "descricao", "Para que serve o pacote.",
-                        "padrao", "Quem recebe o pacote SEM você dar: todos | op | ninguem.",
+                        "padrao", "Quem recebe o pacote SEM você dar pelo plugin de permissões: todos = todo jogador, até quem acabou de entrar; op = só os OPs do servidor; ninguem = só quem você der.",
                         "grupo-no-servidor", "Nome do grupo do SEU plugin de permissões que vai receber este pacote (ex.: vip no LuckPerms). Só serve para montar os comandos prontos do LuckPerms.",
                         "herda", "Pacotes deste arquivo que este pacote também inclui (um por linha). Ex.: o VIP inclui o jogador",
                         "permissoes", "Permissões do cpEssencial, uma por linha. Ponha - na frente para TIRAR uma permissão herdada. Curingas valem: cpessencial.teleporte.*"));
@@ -175,6 +339,8 @@ public final class Configurador {
                 .soNoJogo("Cenas novas precisam de uma posição: no jogo, vá até o lugar, olhe para onde a câmera deve olhar e use /tutorial cena adicionar <numero>. Aqui você pode DUPLICAR uma cena (mesma posição) e mudar os textos.", true)
                 .chave("[1-9][0-9]{0,3}", "um número de 1 a 9999 (define a ordem)", "4")
                 .numerica()
+                .modelo(Colecao.mapa("transicao", "deslizar", "segundos-transicao", 3, "segundos-na-cena", 6, "girar-graus", 0,
+                        "titulo", "", "subtitulo", "", "mensagem", List.of(), "som", ""))
                 .ocultar("ponto")
                 .titulo("titulo")
                 .mensagens("titulo", "subtitulo", "mensagem")
@@ -192,9 +358,9 @@ public final class Configurador {
                         "som", "Som ao chegar na cena (\"\" = nenhum). Ex.: block.note_block.pling"));
 
         l.add(new Colecao("modulos/aliases.yml", "configuracoes.aliases", "Aliases (atalhos de comandos)", "alias")
-                .explicacao("Cada alias é um comando novo que executa outro. Ex.: /gmc → gamemode creative. No comando de destino: {args} = tudo o que foi digitado depois, {1} {2} = só um argumento, {jogador} = quem usou.")
+                .explicacao("Cada alias é um comando novo que executa outro. Ex.: /gmc → gamemode creative. No comando de destino: {args} = tudo o que foi digitado depois, {1} {2} = só um argumento, {jogador} = quem usou. O /gm vem com o plugin (nativo): é um exemplo e não aparece aqui, porque não pode ser alterado nem removido.")
                 .chave("[a-z0-9_-]{1,32}", "o nome do comando, sem a / (letras minúsculas, números, - e _)", "gmc")
-                .modelo(Colecao.mapa("comando", "", "descricao", "", "permissao", "", "sobrescrever", false))
+                .modelo(Colecao.mapa("comando", "", "descricao", "", "permissao", "", "sobrescrever", false, "abreviacoes", List.of()))
                 .pedir("comando", "Comando que ele executa, sem a / (ex.: gamemode creative {args})")
                 .titulo("descricao")
                 .reiniciarAoRemover()
@@ -202,12 +368,12 @@ public final class Configurador {
                         "descricao", "Texto mostrado na ajuda.",
                         "permissao", "Vazio = sem permissão extra (o comando de destino continua conferindo a dele).",
                         "sobrescrever", "Ligado = substitui um comando que já exista com esse nome.",
-                        "trocar-primeiro-argumento", "Troca o 1º argumento digitado (ex.: 1 → creative)."));
+                        "abreviacoes", "Palavras curtas que o jogador pode digitar logo depois do alias, no lugar de uma palavra maior. Uma por linha, no formato \"curta -> completa\". Ex.: com \"c -> creative\", /gmo c funciona como /gmo creative. Várias curtas para a mesma palavra: separe com vírgula (\"1, c -> creative\"). Vazio = nenhuma."));
 
         l.add(new Colecao("modulos/eventos.yml", "configuracoes.grupos", "Formatos especiais (por permissão)", "formato")
                 .explicacao("Mensagens de entrada/saída diferentes por grupo. O jogador usa o PRIMEIRO formato (de cima para baixo) cuja permissão ele tenha.")
                 .chave("[a-z0-9_-]{1,32}", "letras minúsculas, números, - e _", "vip")
-                .modelo(Colecao.mapa("permissao", "cpessencial.eventos.grupo.{chave}",
+                .modelo(Colecao.mapa("permissao", "cpessencial.eventos.grupo.{chave}", "ignorar-ops", true,
                         "entrada", "<dark_gray>[<green>+</green>]</dark_gray> <yellow>{jogador}</yellow> <gray>entrou!",
                         "saida", "<dark_gray>[<red>-</red>]</dark_gray> <yellow>{jogador}</yellow> <gray>saiu."))
                 .titulo("permissao")
@@ -215,7 +381,7 @@ public final class Configurador {
                 .campos("permissao", "Quem tiver esta permissão usa este formato (dê pelo seu plugin de permissões).",
                         "entrada", "Mensagem quando entra. Variáveis: {jogador}",
                         "saida", "Mensagem quando sai. Variáveis: {jogador}",
-                        "ignorar-ops", "Desligado = este formato vale também para OPs."));
+                        "ignorar-ops", "Desligado = este formato vale também para OPs. Enquanto não for mudado aqui, vale a opção geral ignorar-ops-nos-grupos."));
 
         l.add(new Colecao("modulos/tempo.yml", "configuracoes.periodos", "Períodos do /tempo", "período")
                 .explicacao("Nomes aceitos por /tempo <período>. O valor é o horário do Minecraft em ticks: 0 = 06:00, 6000 = meio-dia, 12000 = 18:00, 18000 = meia-noite.")
@@ -224,9 +390,42 @@ public final class Configurador {
                 .pedir("", "Horário em ticks (0 a 23999)")
                 .rotuloValor("Horário (ticks)"));
 
+        l.add(new Colecao("modulos/cluster.yml", "configuracoes.grupos", "Grupos do Cluster", "grupo")
+                .explicacao("Cada grupo é um conjunto de blocos que quebram juntos (um veio de minério, uma árvore...) e as ferramentas que servem. Um bloco entra no primeiro grupo da lista que o tiver.")
+                .chave("[a-z0-9_-]{1,32}", "letras minúsculas, números, - e _", "cristais")
+                .modelo(Colecao.mapa("ativado", true, "nome", "{Chave}", "icone", "STONE", "blocos", List.of(), "ferramentas", List.of("#pickaxes"),
+                        "mesmo-tipo", true, "limite", 64, "ativacao", "", "permissao", "", "arvore", false))
+                .pedir("nome", "Nome no menu do /cluster")
+                .titulo("nome")
+                .mensagens("nome")
+                .campos("ativado", "Liga/desliga o grupo para todos.",
+                        "nome", "Nome do grupo no menu do /cluster (vazio = o nome do idioma).",
+                        "icone", "Item mostrado no menu. Ex.: DIAMOND_ORE, OAK_LOG.",
+                        "blocos", "Os blocos do grupo, um por linha: nomes do Minecraft (DIAMOND_ORE) ou tags com # (#logs, #iron_ores).",
+                        "ferramentas", "As ferramentas que servem, uma por linha (#pickaxes, #axes, #shovels, #hoes ou IRON_PICKAXE). Vazio = qualquer uma.",
+                        "mesmo-tipo", "Ligado = só junta blocos do mesmo tipo (ferro com ferro; o de ardósia conta como o mesmo).",
+                        "limite", "Máximo de blocos deste grupo de uma vez.",
+                        "ativacao", "Como este grupo liga. vazio = cada jogador escolhe no /cluster; em-pe = em pé quebra o grupo, agachado quebra um bloco só; agachado = só agachado quebra o grupo; sempre = sempre quebra o grupo inteiro.",
+                        "permissao", "Permissão extra para usar este grupo. Vazio = só a cpessencial.cluster.usar.",
+                        "arvore", "Ligado = regras de árvore natural, replantio e mudas protegidas (seção arvores)."));
+
+        l.add(new Colecao("modulos/vitrine.yml", "configuracoes.motd.lista", "MOTDs da lista de servidores", "MOTD")
+                .explicacao("Os textos de 2 linhas que aparecem embaixo do nome do servidor na lista de servidores. Com mais de um, o plugin sorteia (ou vai em ordem, em motd.escolha). Veja a prévia no topo desta página.")
+                .chave("[a-z0-9_-]{1,32}", "letras minúsculas, números, - e _", "evento")
+                .modelo(Colecao.mapa("ativado", true, "para", "todos", "linha-1", "<primaria><bold>{servidor}", "linha-2", "<normal>Escreva a segunda linha", "icone", "", "popup", List.of()))
+                .titulo("linha-1")
+                .mensagens("linha-1", "linha-2", "popup")
+                .campos("ativado", "Liga/desliga este MOTD.",
+                        "para", "Quem vê este MOTD. todos = todo mundo; conhecidos = só quem já entrou no servidor por aquele IP; visitantes = só quem nunca entrou.",
+                        "linha-1", "Primeira linha. Variáveis: {servidor} {online} {max} {equipe} {versao} {jogador} {contagem-regressiva} {data} {hora}",
+                        "linha-2", "Segunda linha (mesmas variáveis).",
+                        "icone", "Ícone só deste MOTD: nome de um PNG da pasta icones/ (\"\" = o ícone padrão).",
+                        "popup", "Linhas próprias do popup da contagem quando este MOTD aparece (uma por linha). Vazio = o popup normal."));
+
         l.add(new Colecao("dados/warps.yml", "warps", "Warps criadas", "warp")
                 .explicacao("As warps do servidor. Aqui você muda o nome bonito, o ícone, a descrição e se é privada, ou apaga a warp (os portais dela também somem).")
                 .soNoJogo("Warps novas precisam de um lugar: no jogo, vá até o local e use /setwarp <nome>. Para mudar o local: /editwarp <warp> local.", false)
+                .modelo(Colecao.mapa("nome", "", "icone", "", "descricao", List.of(), "privada", false))
                 .ocultar("mundo", "x", "y", "z", "yaw", "pitch", "criador", "criada-em")
                 .titulo("nome")
                 .mensagens("nome", "descricao")
@@ -258,54 +457,86 @@ public final class Configurador {
     // ------------------------------------------------------------------ dados para a página
 
     private Map<String, Object> dados() {
-        Map<String, Object> d = new LinkedHashMap<>();
-        d.put("versao", plugin.getPluginMeta().getVersion());
-        d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new Date()));
-        d.put("categorias", Documentacao.categorias());
-        d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
-        // identidade visual (página própria no configurador) e idiomas
-        d.put("paleta", br.com.cpessencial.core.Texto.cores());
-        d.put("paletaPadrao", br.com.cpessencial.core.Texto.CORES_PADRAO);
-        d.put("servidor", br.com.cpessencial.core.Texto.servidor());
-        d.put("papeisAntigos", br.com.cpessencial.core.Idioma.PAPEL_DA_COR);
-        d.put("idioma", plugin.idioma().codigo());
-        d.put("arquivoIdioma", plugin.idioma().caminho());
-        d.put("rotulos", PaginasIdioma.rotulos(plugin)); // títulos das opções no idioma
-        d.put("logo", Documentacao.logoPersonalizado(plugin)); // null = logo padrão do cpEssencial
-        List<Object> idiomas = new ArrayList<>();
-        for (var i : plugin.idioma().disponiveis()) {
-            Map<String, Object> o = new LinkedHashMap<>();
-            o.put("codigo", i.codigo());
-            o.put("nome", i.nome());
-            o.put("completo", i.completo());
-            o.put("faltando", i.faltando());
-            idiomas.add(o);
+        Montagem mt = new Montagem();
+        while (mt.proximo()) {
+            // tudo de uma vez
         }
-        d.put("idiomas", idiomas);
-        List<Object> arquivos = new ArrayList<>();
-        variaveis = new Variaveis(plugin);
-        YamlConfiguration lang = plugin.idioma().yaml();
-        String arqIdioma = plugin.idioma().caminho();
+        return mt.terminar();
+    }
 
-        YamlConfiguration cfg = plugin.configPrincipal().yaml();
-        // a aba "Identidade visual" mostra só identidade-visual e prefixo; as outras opções ficam em "Opções"
-        Set<String> foraDaIdentidade = new LinkedHashSet<>(cfg.getKeys(false));
-        if (cfg.getDefaults() != null) foraDaIdentidade.addAll(cfg.getDefaults().getKeys(false));
-        foraDaIdentidade.removeAll(Set.of("identidade-visual", "prefixo"));
-        arquivos.add(arquivo("geral", "Geral", "config.yml", true, Documentacao.RESUMOS.get("geral"), List.of(
-                aba("opcoes", "Opções", new Achatador("config.yml", "", Set.of("mensagens", "modulos", "identidade-visual", "prefixo", br.com.cpessencial.core.VersaoArquivos.CHAVE), "texto", false).de(cfg)),
-                aba("identidade", "Identidade visual", new Achatador("config.yml", "", foraDaIdentidade, "texto", false).de(cfg)),
-                aba("modulos", "Ligar/desligar módulos", new Achatador("config.yml", "modulos.", Set.of(), "texto", true).de(secao(cfg, "modulos"))),
-                aba("mensagens", "Mensagens gerais", mensagensDoIdioma(lang, arqIdioma, "geral")))));
+    /**
+     * Os dados da página montados em partes: o começo (geral, pacotes, idiomas) ao criar e depois um módulo por
+     * {@link #proximo}. Assim {@link #gerarAosPoucos} espalha o trabalho pelos ticks.
+     */
+    private final class Montagem {
+        private final Map<String, Object> d;
+        private final List<Object> arquivos;
+        private final YamlConfiguration lang;
+        private final String arqIdioma;
+        private final WarpsModulo w = warps();
+        private final java.util.Iterator<Modulo> mods;
 
-        YamlConfiguration pacotes = plugin.gerenciadorGrupos().yaml();
-        arquivos.add(arquivo("pacotes", "Pacotes de permissões", "pacotes.yml", true,
-                "Kits prontos de permissões do cpEssencial (cpessencial.pacote.<nome>). Não são grupos de jogadores: você entrega cada pacote a um grupo do seu plugin de permissões (LuckPerms etc.).",
-                List.of(aba("pacotes", "Pacotes", new Achatador("pacotes.yml", "", Set.of(), "texto", false).de(pacotes)))));
+        Montagem() {
+            colecoesProntas = null; // monta de novo com o estado atual
+            escolhasUsadas.clear();
+            d = new LinkedHashMap<>();
+            d.put("versao", plugin.getPluginMeta().getVersion());
+            d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new Date()));
+            d.put("categorias", Documentacao.categorias());
+            d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
+            // identidade visual (página própria no configurador) e idiomas
+            d.put("paleta", br.com.cpessencial.core.Texto.cores());
+            d.put("paletaPadrao", br.com.cpessencial.core.Texto.CORES_PADRAO);
+            d.put("servidor", br.com.cpessencial.core.Texto.servidor());
+            d.put("papeisAntigos", br.com.cpessencial.core.Idioma.PAPEL_DA_COR);
+            d.put("idioma", plugin.idioma().codigo());
+            d.put("arquivoIdioma", plugin.idioma().caminho());
+            d.put("rotulos", PaginasIdioma.rotulos(plugin)); // títulos das opções no idioma
+            d.put("logo", Documentacao.logoPersonalizado(plugin)); // null = logo padrão do cpEssencial
+            List<Object> idiomas = new ArrayList<>();
+            for (var i : plugin.idioma().disponiveis()) {
+                Map<String, Object> o = new LinkedHashMap<>();
+                o.put("codigo", i.codigo());
+                o.put("nome", i.nome());
+                o.put("completo", i.completo());
+                o.put("faltando", i.faltando());
+                idiomas.add(o);
+            }
+            d.put("idiomas", idiomas);
+            arquivos = new ArrayList<>();
+            variaveis = new Variaveis(plugin);
+            lang = plugin.idioma().yaml();
+            arqIdioma = plugin.idioma().caminho();
 
-        WarpsModulo w = warps();
-        for (Modulo m : plugin.modulos()) {
-            if (m instanceof NucleoModulo) continue;
+            YamlConfiguration cfg = plugin.configPrincipal().yaml();
+            // a aba "Identidade visual" mostra só identidade-visual e prefixo; as outras opções ficam em "Opções"
+            Set<String> foraDaIdentidade = new LinkedHashSet<>(cfg.getKeys(false));
+            if (cfg.getDefaults() != null) foraDaIdentidade.addAll(cfg.getDefaults().getKeys(false));
+            foraDaIdentidade.removeAll(Set.of("identidade-visual", "prefixo"));
+            // a aba "Banco de dados" mostra só banco-de-dados
+            Set<String> foraDoBanco = new LinkedHashSet<>(foraDaIdentidade);
+            foraDoBanco.addAll(Set.of("identidade-visual", "prefixo"));
+            foraDoBanco.remove("banco-de-dados");
+            arquivos.add(arquivo("geral", "Geral", "config.yml", true, Documentacao.RESUMOS.get("geral"), List.of(
+                    aba("opcoes", "Opções", new Achatador("config.yml", "", Set.of("mensagens", "modulos", "identidade-visual", "prefixo", "banco-de-dados", br.com.cpessencial.core.VersaoArquivos.CHAVE), "texto", false).de(cfg)),
+                    aba("identidade", "Identidade visual", new Achatador("config.yml", "", foraDaIdentidade, "texto", false).de(cfg)),
+                    aba("banco", "Banco de dados", new Achatador("config.yml", "", foraDoBanco, "texto", true).de(cfg)),
+                    aba("modulos", "Ligar/desligar módulos", new Achatador("config.yml", "modulos.", Set.of(), "texto", true).de(secao(cfg, "modulos"))),
+                    aba("mensagens", "Mensagens gerais", mensagensDoIdioma(lang, arqIdioma, "geral")))));
+
+            YamlConfiguration pacotes = plugin.gerenciadorGrupos().yaml();
+            arquivos.add(arquivo("pacotes", "Pacotes de permissões", "pacotes.yml", true,
+                    "Kits prontos de permissões do cpEssencial (cpessencial.pacote.<nome>). Não são grupos de jogadores: você entrega cada pacote a um grupo do seu plugin de permissões (LuckPerms etc.).",
+                    List.of(aba("pacotes", "Pacotes", new Achatador("pacotes.yml", "", Set.of(), "texto", false).de(pacotes)))));
+
+            mods = new ArrayList<>(plugin.modulos()).iterator();
+        }
+
+        /** Monta o próximo módulo; false = acabou. */
+        boolean proximo() {
+            if (!mods.hasNext()) return false;
+            Modulo m = mods.next();
+            if (m instanceof NucleoModulo) return mods.hasNext();
             YamlConfiguration y = m.yaml();
             List<Object> abas = new ArrayList<>();
             if (m == w) {
@@ -314,14 +545,21 @@ public final class Configurador {
                 abas.add(aba("criadas", "Warps criadas", a.de(w.dados().yaml())));
             }
             abas.add(aba("opcoes", "Opções", new Achatador(m.caminhoArquivo(), "configuracoes.", Set.of(), "texto", false).de(m.conf())));
-            abas.add(aba("comandos", "Nomes dos comandos", new Achatador(m.caminhoArquivo(), "comandos.", Set.of(), "texto", true).de(secao(y, "comandos"))));
+            abas.add(aba("comandos", "Nomes dos comandos", new Achatador(m.caminhoArquivo(), "comandos.", Set.of("ajuda"), "texto", true).de(secao(y, "comandos"))));
             abas.add(aba("mensagens", "Mensagens", mensagensDoIdioma(lang, arqIdioma, m.id())));
             Map<String, Object> arq = arquivo(m.id(), m.nome(), m.caminhoArquivo(), m.ativo(), Documentacao.RESUMOS.getOrDefault(m.id(), ""), abas);
             arq.put("categoria", m.categoria().nome());
+            arq.put("categoriaId", m.categoria().name());
+            if (m instanceof br.com.cpessencial.modulos.vitrine.VitrineModulo v) d.put("vitrine", Map.of("icones", v.iconesParaPrevia()));
             arquivos.add(arq);
+            return mods.hasNext();
         }
-        d.put("arquivos", arquivos);
-        return d;
+
+        Map<String, Object> terminar() {
+            d.put("arquivos", arquivos);
+            conferirEscolhas();
+            return d;
+        }
     }
 
     /**
@@ -404,7 +642,12 @@ public final class Configurador {
          * @param rel     caminho relativo dentro da entrada ("" no topo dela)
          */
         void percorrer(ConfigurationSection s, String prefixo, Colecao col, String entrada, String rel) {
-            Set<String> chaves = new LinkedHashSet<>(s.getKeys(false));
+            // dentro de uma entrada de lista: todos os campos do modelo aparecem, na ordem dele, mesmo os que ainda não
+            // estão no arquivo (em branco); os que só existem no arquivo vêm depois
+            Map<?, ?> doModelo = col != null && col.campoDoModelo(rel) instanceof Map<?, ?> m ? m : Map.of();
+            Set<String> chaves = new LinkedHashSet<>();
+            for (Object k : doModelo.keySet()) chaves.add(String.valueOf(k));
+            chaves.addAll(s.getKeys(false));
             ConfigurationSection padrao = s.getDefaultSection();
             if (padrao != null) chaves.addAll(padrao.getKeys(false));
             for (String k : chaves) {
@@ -413,9 +656,24 @@ public final class Configurador {
                 String caminho = raiz + chave;
                 String relK = rel == null ? null : rel.isEmpty() ? k : rel + "." + k;
                 if (col != null && col.ocultos.contains(relK)) continue;
-                if (caminho.endsWith("email.senha")) continue; // senha do e-mail: só no arquivo, nunca na página
                 Object v = s.get(k);
+                if (v == null && doModelo.containsKey(k)) {
+                    Object m = doModelo.get(k);
+                    // subseção que falta (ex.: icone): aparece vazia e os campos dela vêm do modelo; opção com lista de
+                    // escolhas: o valor do modelo (vazio não é uma escolha válida)
+                    v = m instanceof Map<?, ?> ? new org.bukkit.configuration.MemoryConfiguration()
+                            : escolhas(arquivo, raiz + chave) != null ? m : Colecao.emBranco(m);
+                }
                 String desc = Documentacao.comentario(s, padrao, k, "\n");
+                if (Documentacao.segredo(caminho) && !(v instanceof ConfigurationSection)) {
+                    // segredo (senha do e-mail, token do Discord): a página só sabe se já tem valor; dá para trocar, não para ver
+                    Map<String, Object> o = base(caminho, chave, desc, entrada);
+                    o.put("tipo", "segredo");
+                    o.put("valor", "");
+                    o.put("definido", v != null && !String.valueOf(v).isBlank());
+                    saida.add(o);
+                    continue;
+                }
                 if (desc.isEmpty() && col != null) desc = col.campos.getOrDefault(relK, "");
 
                 Colecao lista = col == null && v instanceof ConfigurationSection ? colecao(arquivo, caminho) : null;
@@ -432,6 +690,15 @@ public final class Configurador {
                 }
                 valor(o, k, v, col != null && col.mensagens.contains(relK));
                 saida.add(o);
+            }
+            // listas de criações que ainda não têm nada (ex.: "aliases:" vazio nem vira chave no YAML): aparecem vazias,
+            // para dar para criar a primeira pela página
+            if (col != null) return;
+            for (Colecao c : colecoes()) {
+                if (!c.arquivo.equals(arquivo) || !c.caminho.startsWith(raiz + prefixo)) continue;
+                String resto = c.caminho.substring((raiz + prefixo).length());
+                if (resto.isEmpty() || resto.contains(".") || chaves.contains(resto)) continue;
+                lista(new org.bukkit.configuration.MemoryConfiguration(), prefixo + resto, c.caminho, "", c);
             }
         }
 
@@ -469,8 +736,14 @@ public final class Configurador {
         }
 
         private void valor(Map<String, Object> o, String k, Object v, boolean mensagem) {
-            List<String> escolhas = ESCOLHAS_POR_CAMINHO.get(arquivo + ":" + o.get("caminho"));
-            if (escolhas == null) escolhas = ESCOLHAS.get(k);
+            List<String> escolhas = escolhas(arquivo, String.valueOf(o.get("caminho")));
+            if (escolhas != null) {
+                // a chave da tabela que casou (para conferirEscolhas)
+                for (String ch : ESCOLHAS.keySet()) if (ESCOLHAS.get(ch) == escolhas && ch.startsWith(arquivo + ":")) escolhasUsadas.add(ch);
+                if (v != null && !escolhas.contains(String.valueOf(v))) {
+                    plugin.getLogger().warning("Configurador: " + arquivo + " > " + o.get("caminho") + " = \"" + v + "\" não está entre as escolhas " + escolhas + ".");
+                }
+            }
             if (k.equals("idioma") && arquivo.equals("config.yml")) {
                 // só os idiomas completos da pasta idiomas/ (os incompletos aparecem na explicação)
                 escolhas = new ArrayList<>();
@@ -569,7 +842,21 @@ public final class Configurador {
         boolean reiniciar;
 
         YamlConfiguration disco(String arquivo) {
-            return lidos.computeIfAbsent(arquivo, k -> YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), k)));
+            return lidos.computeIfAbsent(arquivo, k -> {
+                // com o banco de dados ligado, a versão certa dos dados é a do banco (outro servidor pode ter gravado por último)
+                br.com.cpessencial.core.Banco b = k.startsWith("dados/") ? br.com.cpessencial.core.Banco.atual() : null;
+                String texto = b == null ? null : b.ler(k);
+                if (texto != null) {
+                    YamlConfiguration y = new YamlConfiguration();
+                    try {
+                        y.loadFromString(texto);
+                        return y;
+                    } catch (org.bukkit.configuration.InvalidConfigurationException e) {
+                        plugin.getLogger().warning("Configurador: " + k + " no banco de dados está inválido; usando o arquivo local.");
+                    }
+                }
+                return YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), k));
+            });
         }
 
         /** Se a lista só existe no padrão do .jar, copia para o arquivo antes de mexer (senão as outras entradas sumiriam). */
@@ -705,6 +992,8 @@ public final class Configurador {
                     return;
                 }
                 atual = y.contains(caminho, true) ? y.get(caminho) : referencia.get(caminho);
+                // campo que a entrada ainda não tem (aparece em branco na página): o tipo vem do modelo da lista
+                if (atual == null && !(c.campoDoModelo(rel) instanceof Map<?, ?>)) atual = Colecao.emBranco(c.campoDoModelo(rel));
             } else if (arquivo.startsWith("dados/")) {
                 atual = null;
             } else {
@@ -756,6 +1045,8 @@ public final class Configurador {
     private void aplicar(File f) {
         String id = "?";
         Rodada r = new Rodada();
+        colecoesProntas = null;
+        br.com.cpessencial.core.ConfigArquivo.esperarPendentes(); // lê e grava os .yml só depois das gravações na fila
         try {
             JsonObject raiz = JsonParser.parseString(Files.readString(f.toPath(), StandardCharsets.UTF_8)).getAsJsonObject();
             id = raiz.has("id") ? raiz.get("id").getAsString() : "?";
@@ -785,6 +1076,12 @@ public final class Configurador {
                 }
                 r.lidos.get(arq).options().width(4096); // não quebra mensagens longas em várias linhas
                 r.lidos.get(arq).save(destino);
+                if (arq.startsWith("dados/")) {
+                    // com o banco de dados ligado, os dados são lidos de lá: a mesma versão vai para o banco (fora do tick),
+                    // antes do recarregar logo abaixo (que espera as gravações na fila antes de ler o banco de novo)
+                    String conteudo = r.lidos.get(arq).saveToString();
+                    br.com.cpessencial.core.ConfigArquivo.naFila(() -> br.com.cpessencial.core.ConfigArquivo.tambemNoBanco(arq, conteudo));
+                }
             }
         } catch (IOException | RuntimeException ex) {
             r.erros.add(erro("-", "-", tr("arquivo de alterações inválido: {erro}", "erro", ex.getMessage())));

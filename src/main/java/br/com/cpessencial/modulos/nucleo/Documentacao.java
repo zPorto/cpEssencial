@@ -64,11 +64,15 @@ public final class Documentacao {
             Map.entry("punicoes", "Kick, ban, tempban e ban de IP com telas personalizadas e modo silencioso."),
             Map.entry("inventario", "Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem."),
             Map.entry("playtime", "Tempo de jogo de cada jogador e ranking dos mais ativos."),
-            Map.entry("arvores", "Derruba a árvore inteira com um machado, entrega a madeira e replanta a muda (estilo TreeAssist)."),
+            Map.entry("cluster", "Quebra o veio de minério inteiro, a árvore inteira (com replantio) ou outros grupos de blocos de uma vez, com a ferramenta certa. Cada jogador escolhe no /cluster."),
+            Map.entry("vitrine", "Como o servidor aparece na lista de servidores: vários MOTDs centralizados, ícones, contagem personalizada, o popup ao passar o mouse na contagem (um texto com as informações do servidor ou a lista de quem está online, com apelidos, tags e ordem por grupo) e modo manutenção."),
             Map.entry("entidades", "Remove de uma vez mobs, itens no chão, xp, flechas, barcos… no mundo, num raio ou em todos os mundos, protegendo pets e mobs com nome."),
             Map.entry("spawn", "Spawn principal, de novatos e por grupo, com menu, o que fazer ao entrar e ao renascer e resgate do void."),
             Map.entry("cadeia", "Prenda jogadores em celas, com tempo, motivo, restrições configuráveis, histórico e menus para a equipe."),
-            Map.entry("nick", "Apelidos no chat e no TAB, com cores liberadas por permissão e regras contra nomes falsos ou proibidos."),
+            Map.entry("discord", "Liga o servidor a um Discord: chat dos dois lados (com a cabeça do jogador), entradas, saídas, mortes e conquistas no Discord, status do bot, comandos no Discord (/lista, /vincular, /executar), cópia do console e vínculo de contas com cargos."),
+            Map.entry("chat", "Ferramentas para organizar e acompanhar o chat, sem mudar o formato das mensagens (funciona com qualquer plugin de chat): limpar o chat (o seu ou o de todos), travar, chat lento, bloquear repetição, ver os comandos que os outros digitam e as últimas mensagens de um jogador."),
+            Map.entry("gestao", "Comandos da equipe para cuidar dos jogadores: invisível (/vanish), modo deus, voo, velocidade, modo de jogo, silenciar no chat, /visto, /info, /sudo, anúncios, tirar todos do servidor, jogadores por perto e mais."),
+            Map.entry("nick", "Apelidos no chat e no TAB: cores, hex, formatação e gradiente por permissão (até cor por cor), prefixo de apelido, regras contra nomes falsos ou proibidos e o apelido valendo nos comandos (/tp Pedrinho)."),
             Map.entry("kits", "Kits de itens com menu, tempo de espera, uso único e permissão própria por kit; admins montam os itens num editor dentro do jogo."),
             Map.entry("autenticacao", "Registro e login com senha para servidores offline-mode: tela de senha antes de entrar no mundo (ou dentro dele, com o jogador travado), sessão por IP, recuperação por e-mail e /contas para admins."),
             Map.entry("tutorial", "/ajuda com menu ou texto do jeito que você quiser e /tutorial: um passeio guiado com câmera pelos pontos do servidor."),
@@ -147,55 +151,113 @@ public final class Documentacao {
         return l;
     }
 
+    /** Montagem em andamento (uma por vez: um novo pedido cancela a anterior). */
+    private static br.com.cpessencial.core.Agenda.Tarefa montando;
+
+    /**
+     * Gera o DOCUMENTACAO.html. Os dados do plugin são lidos no tick do servidor, mas aos poucos (no máximo ~2 ms por
+     * tick: cabeçalho, um módulo por vez, permissões, pacotes); a tradução, a montagem e a gravação da página vão para
+     * fora do tick. Com o plugin desligando, faz tudo na hora.
+     */
     public static void gerar(CpEssencial plugin) {
         if (!plugin.configPrincipal().yaml().getBoolean("gerar-documentacao", true)) return;
         String recurso = PaginasIdioma.recurso(plugin, "docs/template", ".html"); // no idioma escolhido
-        try (InputStream in = plugin.getResource(recurso)) {
-            if (in == null) throw new IOException("modelo " + recurso + " não encontrado no .jar");
-            String modelo = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            StringBuilder json = new StringBuilder(64 * 1024);
-            escrever(PaginasIdioma.traduzir(plugin, new Documentacao(plugin).dados()), json);
-
-            Path pasta = plugin.getDataFolder().toPath();
-            Files.createDirectories(pasta);
-            Files.writeString(pasta.resolve(ARQUIVO), modelo.replace(MARCADOR, json), StandardCharsets.UTF_8);
-            Files.deleteIfExists(pasta.resolve(ARQUIVO_ANTIGO)); // versão antiga em texto
-        } catch (IOException | RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+        Map<String, Object> d = new LinkedHashMap<>();
+        java.util.Iterator<Runnable> passos = passos(plugin, d).iterator();
+        Runnable fim = () -> gravar(plugin, recurso, d);
+        if (montando != null) montando.cancel();
+        montando = null;
+        if (!plugin.isEnabled()) {
+            try {
+                while (passos.hasNext()) passos.next().run();
+                fim.run();
+            } catch (RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+            }
+            return;
         }
+        int[] etapa = {0};
+        br.com.cpessencial.core.Agenda.Tarefa[] tarefa = new br.com.cpessencial.core.Agenda.Tarefa[1];
+        tarefa[0] = br.com.cpessencial.core.Agenda.repetir(plugin, () -> {
+            long inicio = System.nanoTime();
+            try {
+                while (passos.hasNext()) {
+                    long p = System.nanoTime();
+                    passos.next().run();
+                    etapa[0]++;
+                    if (System.nanoTime() - p > 5_000_000L) br.com.cpessencial.core.Medidor.registrar("documentacao: etapa " + etapa[0], System.nanoTime() - p);
+                    if (System.nanoTime() - inicio > 2_000_000L) {
+                        br.com.cpessencial.core.Medidor.registrar("documentacao (parte)", System.nanoTime() - inicio);
+                        return; // continua no próximo tick
+                    }
+                }
+            } catch (RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+            }
+            tarefa[0].cancel();
+            if (montando == tarefa[0]) montando = null;
+            br.com.cpessencial.core.Medidor.registrar("documentacao (fim)", System.nanoTime() - inicio);
+            if (!passos.hasNext()) fim.run();
+        }, 1L, 1L);
+        montando = tarefa[0];
+    }
+
+    /** Tradução, montagem e gravação da página (centenas de KB): fora do tick do servidor. */
+    private static void gravar(CpEssencial plugin, String recurso, Map<String, Object> dados) {
+        Path pasta = plugin.getDataFolder().toPath();
+        br.com.cpessencial.core.ConfigArquivo.naFila(() -> {
+            try (InputStream in = plugin.getResource(recurso)) {
+                if (in == null) throw new IOException("modelo " + recurso + " não encontrado no .jar");
+                String modelo = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                StringBuilder json = new StringBuilder(64 * 1024);
+                escrever(PaginasIdioma.traduzir(plugin, dados), json);
+                Files.createDirectories(pasta);
+                Files.writeString(pasta.resolve(ARQUIVO), modelo.replace(MARCADOR, json), StandardCharsets.UTF_8);
+                Files.deleteIfExists(pasta.resolve(ARQUIVO_ANTIGO)); // versão antiga em texto
+            } catch (IOException | RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "Não foi possível gerar " + ARQUIVO, e);
+            }
+        });
     }
 
     // ------------------------------------------------------------------ dados
 
-    private Map<String, Object> dados() {
+    /** As etapas da leitura dos dados (cada uma pequena), que enchem o mapa d na ordem da página. */
+    private static List<Runnable> passos(CpEssencial plugin, Map<String, Object> d) {
         List<Modulo> modulos = new ArrayList<>();
         Modulo nucleo = null;
         for (Modulo m : plugin.modulos()) {
-            m.garantirComandos();
             if (m instanceof NucleoModulo) nucleo = m;
             else modulos.add(m);
         }
-        Set<String> usados = plugin.rotulosUsados();
-        Set<String> ids = new LinkedHashSet<>();
-        modulos.forEach(m -> ids.add(m.id()));
-
-        Map<String, Object> d = new LinkedHashMap<>();
-        d.put("versao", plugin.getPluginMeta().getVersion());
-        d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date()));
-        d.put("categorias", categorias());
-        d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
-        d.put("paleta", br.com.cpessencial.core.Texto.cores());
-        d.put("servidor", br.com.cpessencial.core.Texto.servidor());
-        d.put("idioma", plugin.idioma().codigo());
-        d.put("logo", logoPersonalizado(plugin)); // null = logo padrão do cpEssencial
-
+        Documentacao[] doc = new Documentacao[1];
         List<Object> lista = new ArrayList<>();
-        for (Modulo m : modulos) lista.add(modulo(m, usados));
-        if (nucleo != null) lista.add(geral(nucleo));
-        d.put("modulos", lista);
-        d.put("permissoes", permissoes(ids));
-        d.put("grupos", grupos());
-        return d;
+        Set<String> usados = new java.util.HashSet<>();
+        Set<String> ids = new LinkedHashSet<>();
+        List<Runnable> p = new ArrayList<>();
+        p.add(() -> {
+            for (Modulo m : plugin.modulos()) m.garantirComandos();
+            doc[0] = new Documentacao(plugin);
+            usados.addAll(plugin.rotulosUsados());
+            modulos.forEach(m -> ids.add(m.id()));
+            d.put("versao", plugin.getPluginMeta().getVersion());
+            d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date()));
+            d.put("categorias", categorias());
+            d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
+            d.put("paleta", br.com.cpessencial.core.Texto.cores());
+            d.put("servidor", br.com.cpessencial.core.Texto.servidor());
+            d.put("idioma", plugin.idioma().codigo());
+            d.put("logo", logoPersonalizado(plugin)); // null = logo padrão do cpEssencial
+            d.put("modulos", lista);
+        });
+        for (Modulo m : modulos) p.add(() -> lista.add(doc[0].modulo(m, usados)));
+        if (nucleo != null) {
+            Modulo n = nucleo;
+            p.add(() -> lista.add(doc[0].geral(n)));
+        }
+        p.add(() -> d.put("permissoes", doc[0].permissoes(ids)));
+        p.add(() -> d.put("grupos", doc[0].grupos()));
+        return p;
     }
 
     /** Categorias de módulos, na ordem (para agrupar o menu lateral das páginas). */
@@ -295,11 +357,17 @@ public final class Documentacao {
             o.put("caminho", raizCaminho + chave);
             o.put("secao", false);
             o.put("tipo", v instanceof Boolean ? "bool" : v instanceof Number ? "num" : v instanceof List<?> ? "lista" : "txt");
-            // senhas (ex.: a do e-mail da autenticação) nunca vão para a página
-            o.put("valor", (raizCaminho + chave).endsWith("email.senha") && !String.valueOf(v).isEmpty() ? "••••••••" : valor(v));
+            // segredos (senha do e-mail, token do Discord) nunca vão para a página
+            o.put("valor", segredo(raizCaminho + chave) && v != null && !String.valueOf(v).isEmpty() ? "••••••••" : valor(v));
             o.put("descricao", descricao);
             saida.add(o);
         }
+    }
+
+    /** Opções secretas (senha do e-mail, token do bot do Discord): o valor nunca aparece nas páginas. */
+    static boolean segredo(String caminho) {
+        return caminho.endsWith("email.senha") || caminho.endsWith("configuracoes.token")
+                || caminho.equals("banco-de-dados.senha") || caminho.equals("banco-de-dados.uri");
     }
 
     static String comentario(ConfigurationSection secao, ConfigurationSection padrao, String k) {
@@ -307,6 +375,9 @@ public final class Documentacao {
     }
 
     /** Comentário do .yml acima da chave (sem linhas decorativas), com as linhas unidas por {@code separador}. */
+    private static final java.util.regex.Pattern ENFEITE_INICIO = java.util.regex.Pattern.compile("^[═─=_*#-]{3,}\\s*");
+    private static final java.util.regex.Pattern ENFEITE_FIM = java.util.regex.Pattern.compile("\\s*[═─=_*#-]{3,}$");
+
     static String comentario(ConfigurationSection secao, ConfigurationSection padrao, String k, String separador) {
         List<String> linhas = secao.getComments(k);
         if ((linhas == null || linhas.isEmpty()) && padrao != null) linhas = padrao.getComments(k);
@@ -316,7 +387,7 @@ public final class Documentacao {
         for (String l : linhas) {
             if (l == null) continue;
             String t = l.trim();
-            t = t.replaceAll("^[═─=_*#-]{3,}\\s*", "").replaceAll("\\s*[═─=_*#-]{3,}$", "");
+            t = ENFEITE_FIM.matcher(ENFEITE_INICIO.matcher(t).replaceAll("")).replaceAll("");
             if (t.isEmpty() || t.chars().allMatch(ch -> "═─=-_*#".indexOf(ch) >= 0 || Character.isWhitespace(ch))) continue;
             uteis.add(t);
         }
@@ -414,6 +485,23 @@ public final class Documentacao {
             o.put("virtual", true);
             o.put("grupos", comWarps);
             lista.add(o);
+        }
+        if (ids.contains("nick")) {
+            // permissões de uma cor ou de um formato só
+            for (String[] v : new String[][]{
+                    {"cpessencial.nick.cor.<cor>", "Só uma cor no apelido (ex.: cpessencial.nick.cor.red, .gold, .aqua; os nomes das 16 cores do Minecraft)"},
+                    {"cpessencial.nick.formato.<formato>", "Só um formato no apelido: negrito, italico, sublinhado ou riscado (ex.: cpessencial.nick.formato.negrito)"}}) {
+                Map<String, Object> o = new LinkedHashMap<>();
+                o.put("nome", v[0]);
+                o.put("descricao", v[1]);
+                o.put("padrao", "");
+                o.put("grupo", null);
+                o.put("modulo", "nick");
+                o.put("curinga", false);
+                o.put("virtual", true);
+                o.put("grupos", List.of());
+                lista.add(o);
+            }
         }
         return lista;
     }

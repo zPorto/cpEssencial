@@ -17,8 +17,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /spawn ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [spawn]
   spawn: [spawn]
   setspawn: [setspawn, definirspawn]
   delspawn: [delspawn, apagarspawn]

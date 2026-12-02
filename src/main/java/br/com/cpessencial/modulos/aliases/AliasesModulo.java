@@ -43,14 +43,32 @@ import java.util.TreeSet;
  */
 public final class AliasesModulo extends Modulo {
 
-    /** Um alias. comandos = um ou mais comandos executados (sem a /). */
+    /**
+     * Um alias. comandos = um ou mais comandos executados (sem a /). abreviacoes = alternativas para o 1º argumento
+     * (ex.: 1 -> creative). nativo = vem com o plugin (o /gm): serve de exemplo e não pode ser alterado nem removido.
+     */
     record Alias(String nome, List<String> comandos, String descricao, String permissao, boolean sobrescrever,
-                 Map<String, String> trocarPrimeiro) {
+                 Map<String, String> abreviacoes, boolean nativo) {
 
         String destino() {
             return comandos.isEmpty() ? "" : comandos.getFirst();
         }
     }
+
+    /** O /gm nativo: /gm 1 ou /gm c = /gamemode creative. Fica no código, não no aliases.yml (não muda nem sai). */
+    private static final String GM = "gm";
+    private static final Map<String, String> GM_TROCAS = mapaDeTrocas(List.of("0, s -> survival", "1, c -> creative",
+            "2, a -> adventure", "3, sp -> spectator"));
+
+    /**
+     * Chave das abreviações no aliases.yml: palavras curtas que o jogador pode digitar logo depois do alias no lugar
+     * de uma palavra maior (ex.: "c -> creative" faz /gmo c funcionar como /gmo creative).
+     */
+    static final String TROCAS = "abreviacoes";
+    /** Nome antigo da mesma lista (até o 1.0-SNAPSHOT-b7): ainda é lido, e o arquivo passa para o nome novo. */
+    static final String TROCAS_ANTIGO = "trocar-primeiro-argumento";
+    /** Os campos de um alias completo (todos aparecem no arquivo e no configurador, mesmo vazios). */
+    private static final List<String> CAMPOS = List.of("comando", "descricao", "permissao", "sobrescrever", TROCAS);
 
     enum Estado { ATIVO, CONFLITO, SOBRESCREVENDO }
 
@@ -81,27 +99,82 @@ public final class AliasesModulo extends Modulo {
 
     private void carregar() {
         aliases.clear();
+        aliases.put(GM, new Alias(GM, List.of("gamemode {args}"), bruto("alias-gm-descricao"), "", false, GM_TROCAS, true));
         ConfigurationSection s = conf().getConfigurationSection("aliases");
         if (s == null) return;
+        boolean completou = false;
         for (String chave : s.getKeys(false)) {
             String nome = chave.toLowerCase(Locale.ROOT).replace("/", "");
+            if (aliases.containsKey(nome)) continue; // o nativo (/gm) não é trocado pelo arquivo
             Alias a = ler(nome, s, chave);
-            if (a != null && !a.comandos().isEmpty()) aliases.put(nome, a);
+            if (a == null || a.comandos().isEmpty()) continue;
+            aliases.put(nome, a);
+            if (chave.equals(nome) && incompleto(s, chave)) {
+                // forma curta ou campos faltando: grava a forma completa, para todos os campos aparecerem no configurador
+                escrever(a);
+                completou = true;
+            }
         }
+        if (completou) arquivo().salvar();
     }
 
-    /** Aceita a forma curta (gm: "gamemode {args}"), lista de comandos, ou a forma completa (seção). */
+    /** O alias está na forma curta, sem algum campo, ou ainda com o nome antigo das abreviações? */
+    private static boolean incompleto(ConfigurationSection s, String chave) {
+        ConfigurationSection a = s.getConfigurationSection(chave);
+        if (a == null || a.isSet(TROCAS_ANTIGO)) return true;
+        for (String campo : CAMPOS) if (!a.isSet(campo)) return true;
+        return false;
+    }
+
+    /** Aceita a forma curta (gmc: "gamemode creative {args}"), lista de comandos, ou a forma completa (seção). */
     private static Alias ler(String nome, ConfigurationSection s, String chave) {
-        if (s.isString(chave)) return new Alias(nome, List.of(limpar(s.getString(chave))), "", "", false, Map.of());
-        if (s.isList(chave)) return new Alias(nome, s.getStringList(chave).stream().map(AliasesModulo::limpar).toList(), "", "", false, Map.of());
+        if (s.isString(chave)) return new Alias(nome, List.of(limpar(s.getString(chave))), "", "", false, Map.of(), false);
+        if (s.isList(chave)) return new Alias(nome, s.getStringList(chave).stream().map(AliasesModulo::limpar).toList(), "", "", false, Map.of(), false);
         ConfigurationSection a = s.getConfigurationSection(chave);
         if (a == null) return null;
         List<String> cmds = a.isList("comando") ? a.getStringList("comando") : List.of(a.getString("comando", ""));
-        Map<String, String> trocar = new LinkedHashMap<>();
-        ConfigurationSection t = a.getConfigurationSection("trocar-primeiro-argumento");
-        if (t != null) for (String k : t.getKeys(false)) trocar.put(k.toLowerCase(Locale.ROOT), t.getString(k, k));
         return new Alias(nome, cmds.stream().map(AliasesModulo::limpar).filter(c -> !c.isEmpty()).toList(),
-                a.getString("descricao", ""), a.getString("permissao", ""), a.getBoolean("sobrescrever", false), trocar);
+                a.getString("descricao", ""), a.getString("permissao", ""), a.getBoolean("sobrescrever", false), lerTrocas(a), false);
+    }
+
+    /**
+     * Abreviações: uma lista de linhas "curta -> completa" (várias curtas separadas por vírgula, ex.:
+     * "1, c -> creative"). O nome antigo da lista e a forma antiga, um mapa ("1": creative), também são lidos.
+     */
+    static Map<String, String> lerTrocas(ConfigurationSection a) {
+        String chave = a.isSet(TROCAS) || !a.isSet(TROCAS_ANTIGO) ? TROCAS : TROCAS_ANTIGO;
+        if (a.isList(chave)) return mapaDeTrocas(a.getStringList(chave));
+        Map<String, String> m = new LinkedHashMap<>();
+        ConfigurationSection t = a.getConfigurationSection(chave);
+        if (t != null) for (String k : t.getKeys(false)) {
+            String para = t.getString(k, "").trim();
+            if (!para.isEmpty()) m.put(k.trim().toLowerCase(Locale.ROOT), para);
+        }
+        return m;
+    }
+
+    static Map<String, String> mapaDeTrocas(List<String> linhas) {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (String linha : linhas) {
+            int i = linha == null ? -1 : linha.indexOf("->");
+            if (i < 0) continue;
+            String para = linha.substring(i + 2).trim();
+            if (para.isEmpty()) continue;
+            for (String de : linha.substring(0, i).split(",")) {
+                String d = de.trim().toLowerCase(Locale.ROOT);
+                if (!d.isEmpty() && !d.contains(" ")) m.put(d, para);
+            }
+        }
+        return m;
+    }
+
+    /** As alternativas como linhas "de -> para" (as que vão para o mesmo destino ficam juntas: "0, s -> survival"). */
+    static List<String> linhasDeTrocas(Map<String, String> trocas) {
+        Map<String, List<String>> porDestino = new LinkedHashMap<>();
+        trocas.forEach((de, para) -> porDestino.computeIfAbsent(para, k -> new ArrayList<>()).add(de));
+        List<String> l = new ArrayList<>();
+        porDestino.forEach((para, des) -> l.add(String.join(", ", des) + " -> " + para));
+        return l;
     }
 
     private static String limpar(String c) {
@@ -129,7 +202,10 @@ public final class AliasesModulo extends Modulo {
             Set<String> donos = donosExternos(a.nome());
             Estado e = donos.isEmpty() ? Estado.ATIVO : a.sobrescrever() ? Estado.SOBRESCREVENDO : Estado.CONFLITO;
             situacoes.put(a.nome(), new Situacao(e, donos));
-            if (avisar && e == Estado.CONFLITO) {
+            if (avisar && e == Estado.CONFLITO && a.nativo()) {
+                // o nativo nunca toma o lugar de comando de outro plugin
+                plugin.getLogger().info("Alias nativo /" + a.nome() + " desativado: o nome já é usado por " + String.join(", ", donos) + ".");
+            } else if (avisar && e == Estado.CONFLITO) {
                 plugin.getLogger().warning("Alias /" + a.nome() + " desativado: o nome já é usado por " + String.join(", ", donos)
                         + ". Use 'sobrescrever: true' no aliases.yml (ou /aliases forcar " + a.nome() + ") para substituir.");
             }
@@ -161,8 +237,8 @@ public final class AliasesModulo extends Modulo {
     /** Monta os comandos finais (sem a /). Placeholders: {args}, {1}..{9}, {jogador}. */
     static List<String> expandir(Alias a, String[] args, CommandSender s) {
         String[] arg = args.clone();
-        if (arg.length > 0 && !a.trocarPrimeiro().isEmpty()) {
-            String troca = a.trocarPrimeiro().get(arg[0].toLowerCase(Locale.ROOT));
+        if (arg.length > 0 && !a.abreviacoes().isEmpty()) {
+            String troca = a.abreviacoes().get(arg[0].toLowerCase(Locale.ROOT));
             if (troca != null) arg[0] = troca;
         }
         List<String> r = new ArrayList<>();
@@ -192,12 +268,13 @@ public final class AliasesModulo extends Modulo {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void aoDigitar(PlayerCommandPreprocessEvent e) {
         String msg = e.getMessage();
-        if (msg.length() < 2 || msg.charAt(0) != '/') return;
-        String[] partes = msg.substring(1).trim().split("\\s+");
-        String nome = partes[0].toLowerCase(Locale.ROOT);
+        if (msg.length() < 2 || msg.charAt(0) != '/' || aliases.isEmpty()) return;
+        // só a primeira palavra, sem regex: isto roda para todo comando digitado
+        String nome = primeiraPalavra(msg, 1).toLowerCase(Locale.ROOT);
         if (nome.startsWith(plugin.getName().toLowerCase(Locale.ROOT) + ":")) nome = nome.substring(nome.indexOf(':') + 1);
         Alias a = ativo(nome);
         if (a == null) return;
+        String[] partes = msg.substring(1).trim().split("\\s+");
         if (!podeUsar(e.getPlayer(), a)) {
             e.setCancelled(true);
             msg(e.getPlayer(), "sem-permissao");
@@ -212,13 +289,26 @@ public final class AliasesModulo extends Modulo {
         for (String c : cmds) e.getPlayer().performCommand(c);
     }
 
+    /** A primeira palavra do texto a partir de {@code inicio} (sem os espaços). */
+    private static String primeiraPalavra(String s, int inicio) {
+        int i = inicio, n = s.length();
+        while (i < n && Character.isWhitespace(s.charAt(i))) i++;
+        int j = i;
+        while (j < n && !Character.isWhitespace(s.charAt(j))) j++;
+        return s.substring(i, j);
+    }
+
     /** Mesmo para o console e blocos de comando. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void aoDigitarConsole(ServerCommandEvent e) {
-        String[] partes = e.getCommand().trim().replaceFirst("^/", "").split("\\s+");
-        if (partes.length == 0 || partes[0].isEmpty()) return;
-        Alias a = ativo(partes[0].toLowerCase(Locale.ROOT));
+        if (aliases.isEmpty()) return;
+        String cmd = e.getCommand();
+        // só a primeira palavra, sem regex: blocos de comando podem chamar isto a cada tick
+        String nome = primeiraPalavra(cmd, cmd.startsWith("/") ? 1 : 0);
+        if (nome.isEmpty()) return;
+        Alias a = ativo(nome.toLowerCase(Locale.ROOT));
         if (a == null || !podeUsar(e.getSender(), a)) return;
+        String[] partes = cmd.trim().replaceFirst("^/", "").split("\\s+");
         List<String> cmds = expandir(a, Arrays.copyOfRange(partes, 1, partes.length), e.getSender());
         if (cmds.size() == 1) {
             e.setCommand(cmds.getFirst());
@@ -301,11 +391,12 @@ public final class AliasesModulo extends Modulo {
 
     @Override
     protected void registrarComandos() {
-        comando("aliases", Permissoes.ALIASES_GERENCIAR, "[lista|criar|remover|forcar|verificar|info] [nome] [comando]", c -> {
+        comando("aliases", Permissoes.ALIASES_GERENCIAR, "[lista|criar|editar|remover|forcar|verificar|info] [nome] [comando]", c -> {
             String acao = c.arg(0) == null ? "lista" : c.arg(0).toLowerCase(Locale.ROOT);
             switch (acao) {
                 case "lista", "listar" -> listar(c);
                 case "criar", "add" -> criar(c);
+                case "editar", "edit", "mudar" -> editar(c);
                 case "remover", "apagar" -> remover(c);
                 case "forcar", "forçar", "sobrescrever" -> forcar(c);
                 case "verificar", "checar" -> verificar(c);
@@ -314,19 +405,152 @@ public final class AliasesModulo extends Modulo {
             }
         }, "aliases", "atalhos").descricao("Cria e gerencia atalhos para qualquer comando do servidor")
                 .sugestoes(c -> switch (c.digitando()) {
-                    case 0 -> List.of("lista", "criar", "remover", "forcar", "verificar", "info");
+                    case 0 -> List.of("lista", "criar", "editar", "remover", "forcar", "verificar", "info");
                     case 1 -> switch (c.arg(0).toLowerCase(Locale.ROOT)) {
-                        case "remover", "forcar" -> new ArrayList<>(aliases.keySet());
+                        case "remover", "forcar", "editar" -> editaveis();
                         case "info" -> nomesConhecidos();
                         default -> List.of();
                     };
                     case 2 -> switch (c.arg(0).toLowerCase(Locale.ROOT)) {
                         case "criar" -> nomesConhecidos();
                         case "forcar" -> List.of("sim", "nao");
+                        case "editar" -> List.of("info", "comando", "descricao", "permissao", "abreviacao");
                         default -> List.of();
                     };
+                    case 3 -> {
+                        if (!c.arg(0).equalsIgnoreCase("editar")) yield List.of();
+                        yield switch (c.arg(2).toLowerCase(Locale.ROOT)) {
+                            case "abreviacao", "abreviação", "trocar" -> List.of("remover", "limpar");
+                            case "descricao" -> List.of("limpar");
+                            case "permissao" -> List.of("nenhuma");
+                            default -> List.of();
+                        };
+                    }
+                    case 4 -> {
+                        // /aliases editar <nome> abreviacao remover <curta>: as abreviações que o alias tem
+                        if (!c.arg(0).equalsIgnoreCase("editar") || !c.arg(3).equalsIgnoreCase("remover")) yield List.of();
+                        Alias a = aliases.get(c.arg(1).toLowerCase(Locale.ROOT));
+                        yield a == null ? List.of() : new ArrayList<>(a.abreviacoes().keySet());
+                    }
                     default -> List.of();
                 });
+    }
+
+    /** Aliases que o dono do servidor pode mudar (todos menos o nativo). */
+    private List<String> editaveis() {
+        List<String> l = new ArrayList<>();
+        for (Alias a : aliases.values()) if (!a.nativo()) l.add(a.nome());
+        return l;
+    }
+
+    /** O alias pedido, que precisa existir e não ser o nativo. */
+    private Alias editavel(String nome) {
+        Alias a = aliases.get(nome);
+        if (a == null) throw Falha.msg("alias-nao-existe", "nome", nome);
+        if (a.nativo()) throw Falha.msg("alias-nativo", "nome", nome);
+        return a;
+    }
+
+    /** Grava o alias na forma completa (comando, descrição, permissão, sobrescrever e as abreviações) e já passa a valer. */
+    private void salvar(Alias a) {
+        escrever(a);
+        arquivo().salvar();
+        aliases.put(a.nome(), a);
+        situacoes.remove(a.nome());
+    }
+
+    /** Põe o alias no arquivo (ainda sem salvar) com TODOS os campos, mesmo os vazios: assim todos aparecem no configurador. */
+    private void escrever(Alias a) {
+        String b = "aliases." + a.nome();
+        conf().set(b, null);
+        conf().set(b + ".comando", a.comandos().size() == 1 ? a.destino() : a.comandos());
+        conf().set(b + ".descricao", a.descricao());
+        conf().set(b + ".permissao", a.permissao());
+        conf().set(b + ".sobrescrever", a.sobrescrever());
+        conf().set(b + "." + TROCAS, linhasDeTrocas(a.abreviacoes()));
+    }
+
+    /**
+     * /aliases editar &lt;nome&gt; [info|comando|descricao|permissao|abreviacao] [valor]: muda um alias no jogo.
+     * abreviacao &lt;curta&gt; &lt;completa&gt; cria uma abreviação (várias curtas com vírgula: 1,c creative);
+     * abreviacao remover &lt;curta&gt; tira uma; abreviacao limpar tira todas.
+     */
+    private void editar(Ctx c) {
+        String uso = "editar <nome> <info|comando|descricao|permissao|abreviacao> [valor]";
+        String nome = c.argObrigatorio(1, uso).toLowerCase(Locale.ROOT).replace("/", "");
+        Alias a = editavel(nome);
+        String campo = c.arg(2) == null ? "info" : c.arg(2).toLowerCase(Locale.ROOT);
+        String valor = c.resto(3).trim();
+        switch (campo) {
+            case "info", "ver" -> mostrar(c, a);
+            case "comando" -> {
+                String destino = limpar(valor);
+                if (destino.isEmpty()) throw Falha.uso(uso);
+                if (destino.split("\\s+")[0].equalsIgnoreCase(nome)) throw Falha.msg("alias-circular", "nome", nome);
+                salvar(new Alias(nome, List.of(destino), a.descricao(), a.permissao(), a.sobrescrever(), a.abreviacoes(), false));
+                c.msg("alias-editado", "nome", nome, "campo", campo, "valor", "/" + destino);
+            }
+            case "descricao", "descrição" -> {
+                String d = valor.equalsIgnoreCase("limpar") ? "" : valor;
+                salvar(new Alias(nome, a.comandos(), d, a.permissao(), a.sobrescrever(), a.abreviacoes(), false));
+                c.msg("alias-editado", "nome", nome, "campo", campo, "valor", d.isEmpty() ? "-" : d);
+            }
+            case "permissao", "permissão" -> {
+                String p = valor.equalsIgnoreCase("nenhuma") || valor.equalsIgnoreCase("none") ? "" : valor.toLowerCase(Locale.ROOT);
+                if (!p.isEmpty() && !p.matches("[a-z0-9_.*\\-]{1,100}")) throw Falha.msg("alias-permissao-invalida", "valor", p);
+                salvar(new Alias(nome, a.comandos(), a.descricao(), p, a.sobrescrever(), a.abreviacoes(), false));
+                c.msg("alias-editado", "nome", nome, "campo", campo, "valor", p.isEmpty() ? Texto.limpo(bruto("texto-sem-permissao-extra")) : p);
+            }
+            // "trocar" era o nome antigo (até o 1.0-SNAPSHOT-b7): continua aceito
+            case "abreviacao", "abreviação", "abreviacoes", "abreviações", "trocar" -> abreviacao(c, a, valor);
+            default -> throw Falha.uso(uso);
+        }
+    }
+
+    /**
+     * /aliases editar &lt;nome&gt; abreviacao &lt;curta&gt; &lt;completa&gt; | remover &lt;curta&gt; | limpar.
+     * Ex.: abreviacao c creative faz /gmo c funcionar como /gmo creative.
+     */
+    private void abreviacao(Ctx c, Alias a, String valor) {
+        String uso = "editar <nome> abreviacao <curta> <completa>";
+        String[] p = valor.isEmpty() ? new String[0] : valor.split("\\s+", 2);
+        if (p.length == 0) throw Falha.uso(uso);
+        Map<String, String> trocas = new LinkedHashMap<>(a.abreviacoes());
+        if (p.length == 1 && p[0].equalsIgnoreCase("limpar")) {
+            trocas.clear();
+            salvar(new Alias(a.nome(), a.comandos(), a.descricao(), a.permissao(), a.sobrescrever(), trocas, false));
+            c.msg("alias-trocas-limpas", "nome", a.nome());
+            return;
+        }
+        boolean remover = p[0].equalsIgnoreCase("remover") || p[0].equalsIgnoreCase("tirar");
+        if (remover) {
+            if (p.length < 2) throw Falha.uso("editar <nome> abreviacao remover <curta>");
+            p = new String[] {p[1].trim()};
+        }
+        List<String> des = new ArrayList<>();
+        for (String d : p[0].split(",")) if (!d.isBlank()) des.add(d.trim().toLowerCase(Locale.ROOT));
+        if (des.isEmpty()) throw Falha.uso(uso);
+        if (p.length == 1) { // "remover <curta>" (ou a forma antiga, só a curta): tira
+            boolean tirou = false;
+            for (String d : des) tirou |= trocas.remove(d) != null;
+            if (!tirou) throw Falha.msg("alias-troca-nao-existe", "nome", a.nome(), "de", String.join(", ", des));
+            salvar(new Alias(a.nome(), a.comandos(), a.descricao(), a.permissao(), a.sobrescrever(), trocas, false));
+            c.msg("alias-troca-removida", "nome", a.nome(), "de", String.join(", ", des));
+            return;
+        }
+        String para = p[1].trim();
+        for (String d : des) trocas.put(d, para);
+        salvar(new Alias(a.nome(), a.comandos(), a.descricao(), a.permissao(), a.sobrescrever(), trocas, false));
+        c.msg("alias-troca-adicionada", "nome", a.nome(), "de", String.join(", ", des), "para", para, "exemplo", des.getFirst());
+    }
+
+    /** Os detalhes de um alias, com as alternativas do 1º argumento. */
+    private void mostrar(Ctx c, Alias a) {
+        Situacao s = situacao(a.nome());
+        c.msg("alias-detalhes", "nome", a.nome(), "estado", estadoTexto(s), "comandos", "/" + String.join("  /", a.comandos()),
+                "descricao", a.descricao().isEmpty() ? "-" : a.descricao(),
+                "permissao", a.permissao().isEmpty() ? Texto.limpo(bruto("texto-sem-permissao-extra")) : a.permissao(),
+                "trocas", a.abreviacoes().isEmpty() ? Texto.limpo(bruto("texto-sem-trocas")) : String.join("  ·  ", linhasDeTrocas(a.abreviacoes())));
     }
 
     private List<String> nomesConhecidos() {
@@ -356,6 +580,7 @@ public final class AliasesModulo extends Modulo {
     private void listar(Ctx c) {
         if (aliases.isEmpty()) throw Falha.msg("aliases-vazio");
         c.msg("aliases-cabecalho", "quantidade", aliases.size());
+        linhaVazia(c.sender);
         for (Alias a : aliases.values()) {
             Situacao s = situacao(a.nome());
             c.msg("aliases-linha", "nome", a.nome(), "destino", a.destino() + (a.comandos().size() > 1 ? " (+" + (a.comandos().size() - 1) + ")" : ""),
@@ -363,21 +588,22 @@ public final class AliasesModulo extends Modulo {
                     "permissao", a.permissao().isEmpty() ? Texto.limpo(bruto("texto-sem-permissao-extra")) : a.permissao(),
                     "estado", estadoTexto(s), "detalhe", detalhe(a.nome(), s));
         }
+        linhaVazia(c.sender);
         c.msg("aliases-rodape");
     }
 
     private void criar(Ctx c) {
         String nome = c.argObrigatorio(1, "criar <nome> <comando>").toLowerCase(Locale.ROOT).replace("/", "");
         if (!nome.matches("[a-z0-9_.\\-]{1,32}")) throw Falha.msg("alias-nome-invalido", "nome", nome);
-        if (aliases.containsKey(nome)) throw Falha.msg("alias-ja-existe", "nome", nome);
+        Alias existente = aliases.get(nome);
+        if (existente != null && existente.nativo()) throw Falha.msg("alias-nativo", "nome", nome);
+        if (existente != null) throw Falha.msg("alias-ja-existe", "nome", nome);
         String destino = limpar(c.resto(2));
         if (destino.isEmpty()) throw Falha.uso("criar <nome> <comando>");
         if (destino.split("\\s+")[0].equalsIgnoreCase(nome)) throw Falha.msg("alias-circular", "nome", nome);
 
-        conf().set("aliases." + nome + ".comando", destino);
-        arquivo().salvar();
-        aliases.put(nome, new Alias(nome, List.of(destino), "", "", false, Map.of()));
-        situacoes.remove(nome);
+        // todos os campos vão para o arquivo (os que não foram informados ficam vazios), para aparecerem no configurador
+        salvar(new Alias(nome, List.of(destino), "", "", false, Map.of(), false));
 
         Situacao s = situacao(nome);
         if (s.estado() == Estado.CONFLITO) c.msg("alias-criado-conflito", "nome", nome, "destino", destino, "donos", String.join(", ", s.donos()));
@@ -386,7 +612,8 @@ public final class AliasesModulo extends Modulo {
 
     private void remover(Ctx c) {
         String nome = c.argObrigatorio(1, "remover <nome>").toLowerCase(Locale.ROOT).replace("/", "");
-        if (aliases.remove(nome) == null) throw Falha.msg("alias-nao-existe", "nome", nome);
+        editavel(nome);
+        aliases.remove(nome);
         conf().set("aliases." + nome, null);
         arquivo().salvar();
         situacoes.remove(nome);
@@ -395,19 +622,10 @@ public final class AliasesModulo extends Modulo {
 
     private void forcar(Ctx c) {
         String nome = c.argObrigatorio(1, "forcar <nome> [sim|nao]").toLowerCase(Locale.ROOT).replace("/", "");
-        Alias a = aliases.get(nome);
-        if (a == null) throw Falha.msg("alias-nao-existe", "nome", nome);
+        Alias a = editavel(nome);
         boolean sim = c.arg(2) == null || c.arg(2).equalsIgnoreCase("sim") || c.arg(2).equalsIgnoreCase("true");
-        // se estava na forma curta, converte para a forma completa para guardar a opção
-        conf().set("aliases." + nome, null);
-        conf().set("aliases." + nome + ".comando", a.comandos().size() == 1 ? a.destino() : a.comandos());
-        if (!a.descricao().isEmpty()) conf().set("aliases." + nome + ".descricao", a.descricao());
-        if (!a.permissao().isEmpty()) conf().set("aliases." + nome + ".permissao", a.permissao());
-        conf().set("aliases." + nome + ".sobrescrever", sim);
-        if (!a.trocarPrimeiro().isEmpty()) conf().set("aliases." + nome + ".trocar-primeiro-argumento", a.trocarPrimeiro());
-        arquivo().salvar();
-        aliases.put(nome, new Alias(nome, a.comandos(), a.descricao(), a.permissao(), sim, a.trocarPrimeiro()));
-        situacoes.remove(nome);
+        // grava na forma completa (se estava na curta) para guardar a opção
+        salvar(new Alias(nome, a.comandos(), a.descricao(), a.permissao(), sim, a.abreviacoes(), false));
         c.msg(sim ? "alias-forcado" : "alias-nao-forcado", "nome", nome);
     }
 
@@ -447,9 +665,11 @@ public final class AliasesModulo extends Modulo {
             if (alvo.contains(":")) alvo = alvo.substring(alvo.indexOf(':') + 1);
             if (registro.principal(alvo).equals(principal)) nossos.add(a.nome());
         }
+        c.separador();
         c.msg("info-cabecalho", "comando", principal, "donos", donos.isEmpty() ? "?" : String.join(", ", donos));
         if (!principal.equals(nome)) c.msg("info-alias-de", "comando", nome, "principal", principal);
         c.msg("info-nativos", "nomes", nativos.isEmpty() ? "-" : "/" + String.join("  /", nativos));
         c.msg("info-nossos", "nomes", nossos.isEmpty() ? "-" : "/" + String.join("  /", nossos));
+        c.separador();
     }
 }

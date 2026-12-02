@@ -109,6 +109,27 @@ final class Colecao {
         return o;
     }
 
+    /**
+     * O que o modelo tem neste caminho dentro de uma entrada ("" = a entrada toda; "icone.slot" = um campo de uma
+     * subseção), ou null. Usado para mostrar no configurador TODOS os campos de uma entrada, mesmo os que ainda não
+     * estão no arquivo (ex.: um alias criado no jogo só com o comando).
+     */
+    Object campoDoModelo(String rel) {
+        Object o = modelo;
+        if (rel != null && !rel.isEmpty()) for (String parte : rel.split("\\.")) {
+            if (!(o instanceof Map<?, ?> m)) return null;
+            o = m.get(parte);
+        }
+        return o;
+    }
+
+    /** Um campo que falta na entrada aparece em branco: texto vazio, lista vazia (ligado/desligado e números: o do modelo). */
+    static Object emBranco(Object doModelo) {
+        if (doModelo instanceof String) return "";
+        if (doModelo instanceof List<?>) return new ArrayList<>();
+        return doModelo;
+    }
+
     /** Dados para a página. */
     Map<String, Object> json() {
         Map<String, Object> m = new LinkedHashMap<>();

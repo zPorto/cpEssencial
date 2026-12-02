@@ -54,11 +54,16 @@ public final class Idioma {
         File[] existentes = new File(plugin.getDataFolder(), PASTA).listFiles((d, n) -> n.endsWith(".yml"));
         if (existentes != null) {
             for (File e : existentes) {
+                // as arrumações de versões antigas só olham de novo um arquivo que mudou desde a última vez
+                String marca = marca(e);
+                if (marca.equals(conferidos.get(e.getName()))) continue;
                 String c = e.getName().substring(0, e.getName().length() - 4);
                 reorganizar(e, c);
                 atualizarTextosAntigos(e, c);
+                conferidos.put(e.getName(), marca(e));
             }
         }
+        String anteriorCodigo = codigo;
         codigo =escolhido == null || escolhido.isBlank() ? PADRAO : escolhido.trim();
         File f = arquivo(codigo);
         if (!f.isFile()) {
@@ -67,12 +72,27 @@ public final class Idioma {
             f = arquivo(codigo);
         }
         levarPersonalizadas(codigo);
+        // o mesmo idioma, com o arquivo sem mudanças: aproveita o que já foi lido (recarregar fica leve)
+        String marcaAtual = marca(f);
+        if (yaml != null && codigo.equals(anteriorCodigo) && marcaAtual.equals(marcaDoLido)) {
+            atual = this;
+            return;
+        }
         yaml = YamlConfiguration.loadConfiguration(f);
+        marcaDoLido = marcaAtual;
         // o que faltar: primeiro o mesmo idioma do .jar, depois o português
         YamlConfiguration padroes = DO_JAR.contains(codigo) ? doJar(codigo) : new YamlConfiguration();
         if (padroes != base) padroes.setDefaults(base);
         yaml.setDefaults(padroes);
         atual = this;
+        geracao++;
+    }
+
+    /** Muda a cada idioma lido de novo: quem guarda textos traduzidos (ex.: os comandos) sabe quando refazer. */
+    private static volatile int geracao;
+
+    public static int geracao() {
+        return geracao;
     }
 
     /** Texto do idioma atual no caminho (ex.: "categorias.jogador.nome"), ou o padrão se não houver. */
@@ -267,10 +287,29 @@ public final class Idioma {
         return new File(new File(plugin.getDataFolder(), PASTA), c + ".yml");
     }
 
+    /**
+     * Um idioma de dentro do .jar (só leitura). Lido uma vez e guardado: o .jar não muda com o servidor ligado, e
+     * ler esses arquivos grandes a cada /cpe recarregar pesava.
+     */
     private YamlConfiguration doJar(String c) {
-        InputStream in = plugin.getResource(PASTA + "/" + c + ".yml");
-        if (in == null) return new YamlConfiguration();
-        return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        return DO_JAR_LIDOS.computeIfAbsent(c, k -> {
+            InputStream in = plugin.getResource(PASTA + "/" + k + ".yml");
+            if (in == null) return new YamlConfiguration();
+            try (InputStreamReader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                return YamlConfiguration.loadConfiguration(r);
+            } catch (IOException e) {
+                return new YamlConfiguration();
+            }
+        });
+    }
+
+    private final Map<String, YamlConfiguration> DO_JAR_LIDOS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Arquivos da pasta idiomas/ já conferidos (nome -> data e tamanho de quando foram conferidos). */
+    private final Map<String, String> conferidos = new java.util.HashMap<>();
+    private String marcaDoLido;
+
+    private static String marca(File f) {
+        return f.lastModified() + ":" + f.length();
     }
 
     // ------------------------------------------------------------------ idiomas disponíveis
@@ -284,14 +323,28 @@ public final class Idioma {
         java.util.Arrays.sort(fs);
         for (File f : fs) {
             String c = f.getName().substring(0, f.getName().length() - 4);
+            // ler e conferir um idioma inteiro pesa: só refaz quando o arquivo (ou o idioma base) mudou
+            String marca = f.lastModified() + ":" + f.length() + ":" + chaves.size();
+            Info pronto = lidos.get(f.getName());
+            if (pronto != null && marca.equals(marcas.get(f.getName()))) {
+                l.add(pronto);
+                continue;
+            }
             YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
             Set<String> tem = folhas(y);
             int faltando = 0;
             for (String k : chaves) if (!tem.contains(k)) faltando++;
-            l.add(new Info(c, y.getString("idioma.nome", c), faltando == 0, faltando));
+            Info info = new Info(c, y.getString("idioma.nome", c), faltando == 0, faltando);
+            lidos.put(f.getName(), info);
+            marcas.put(f.getName(), marca);
+            l.add(info);
         }
         return l;
     }
+
+    /** Resultado de {@link #disponiveis} por arquivo, com a marca (data e tamanho) do arquivo lido. */
+    private final Map<String, Info> lidos = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, String> marcas = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static Set<String> folhas(ConfigurationSection y) {
         Set<String> r = new LinkedHashSet<>();

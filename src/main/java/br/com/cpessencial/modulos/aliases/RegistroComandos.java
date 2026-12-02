@@ -75,7 +75,7 @@ final class RegistroComandos {
         Map<String, String> aliasDe = new HashMap<>();
         Set<String> nomes = new TreeSet<>();
 
-        // 1) mapa de comandos do Bukkit: "minecraft:gamemode", "essentials:gm", "gm"...
+        // 1) mapa de comandos do Bukkit: "minecraft:gamemode", "outroplugin:gm", "gm"...
         for (Map.Entry<String, Command> e : Bukkit.getCommandMap().getKnownCommands().entrySet()) {
             String chave = e.getKey().toLowerCase(Locale.ROOT);
             Command c = e.getValue();
@@ -130,7 +130,7 @@ final class RegistroComandos {
         return r;
     }
 
-    /** "minecraft" -> "Minecraft", "essentials" -> "Essentials" (nome real do plugin), etc. */
+    /** "minecraft" -> "Minecraft", "outroplugin" -> "OutroPlugin" (nome real do plugin), etc. */
     private static String nomeDono(String ns) {
         return switch (ns) {
             case "minecraft" -> "Minecraft";

@@ -169,6 +169,13 @@ $listaBase = Join-Path $build 'fontes-base.txt'
 $listaModerno = Join-Path $build 'fontes-moderno.txt'
 $qtdBase = Write-ListaFontes 'src\main\java' $listaBase
 $qtdModerno = Write-ListaFontes 'src\moderno\java' $listaModerno
+# Integrações com plugins opcionais (ex.: PlaceholderAPI): compiladas contra cascas das APIs deles
+# (src\integracoes\stubs, que NÃO entram no .jar) e carregadas só quando o plugin existe no servidor.
+$listaIntegracoes = Join-Path $build 'fontes-integracoes.txt'
+$listaCascas = Join-Path $build 'fontes-cascas.txt'
+$qtdIntegracoes = Write-ListaFontes 'src\integracoes\java' $listaIntegracoes
+$qtdCascas = Write-ListaFontes 'src\integracoes\stubs' $listaCascas
+$cascas = Join-Path $build 'cascas'
 
 function Invoke-Javac([string]$classpath, [string]$destino, [string]$lista) {
     # Os erros do javac saem no stderr; sem isto o PowerShell os trata como exceção e para no primeiro.
@@ -183,8 +190,33 @@ function Invoke-Compilar([string]$libsBase, $libsModerno, [string]$destino) {
     if (Test-Path $destino) { Remove-Item -Recurse -Force $destino }
     New-Item -ItemType Directory -Force $destino | Out-Null
     if (-not (Invoke-Javac "$libsBase\*" $destino $listaBase)) { return $false }
+    if ($qtdIntegracoes -gt 0) {
+        if (Test-Path $cascas) { Remove-Item -Recurse -Force $cascas }
+        New-Item -ItemType Directory -Force $cascas | Out-Null
+        if ($qtdCascas -gt 0 -and -not (Invoke-Javac "$libsBase\*" $cascas $listaCascas)) { return $false }
+        if (-not (Invoke-Javac "$destino;$cascas;$libsBase\*" $destino $listaIntegracoes)) { return $false }
+    }
     if ($null -eq $libsModerno -or $qtdModerno -eq 0) { return $true }
     return (Invoke-Javac "$destino;$libsModerno\*" $destino $listaModerno)
+}
+
+# Confere a organização dos menus (GUIs) com as classes compiladas; para o build se algo estiver fora do lugar.
+function Invoke-VerificarMenus([string]$classesDir, [string]$libsDir) {
+    Write-Host "Conferindo a organização dos menus..."
+    $java = Find-JdkTool 'java'
+    $ErrorActionPreference = 'Continue'
+    & $java '-Dstdout.encoding=UTF-8' -cp "$classesDir;$libsDir\*" (Join-Path $raiz 'ferramentas\VerificarMenus.java') 2>&1 | ForEach-Object { "  $_" } | Out-Host
+    $ok = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = 'Stop'
+    if (-not $ok) { throw "Menus desorganizados (veja acima). Corrija antes de gerar o .jar." }
+}
+
+# Classes de src\integracoes\java (falam com plugins opcionais): o verificador não as confere contra o Paper.
+function Get-ClassesIntegracoes {
+    $raizI = Join-Path $raiz 'src\integracoes\java'
+    Get-ChildItem $raizI -Recurse -Filter *.java -ErrorAction SilentlyContinue | ForEach-Object {
+        $_.FullName.Substring($raizI.Length + 1) -replace '\\', '/' -replace '\.java$', ''
+    }
 }
 
 # Classes que vêm de src\moderno\java (nomes internos), para o verificador não conferir nas versões antigas.
@@ -207,8 +239,11 @@ if ($Verificar) {
     # 2) o .jar de verdade (base $paperBase + moderno $paperModerno) liga com a API de cada versão?
     $final = Join-Path $build 'verificar\final'
     if (-not (Invoke-Compilar (Get-LibsPaper $base) (Get-LibsPaper $moderno) $final)) { throw "Falha na compilação." }
+    Invoke-VerificarMenus $final (Get-LibsPaper $base)
     $ignorar = Join-Path $build 'verificar\modernas.txt'
-    [System.IO.File]::WriteAllLines($ignorar, [string[]]@(Get-ClassesModernas))
+    [System.IO.File]::WriteAllLines($ignorar, [string[]]@(@(Get-ClassesModernas) + @(Get-ClassesIntegracoes)))
+    $ignorarIntegracoes = Join-Path $build 'verificar\integracoes.txt'
+    [System.IO.File]::WriteAllLines($ignorarIntegracoes, [string[]]@(Get-ClassesIntegracoes))
     $java = Find-JdkTool 'java'
     $verificador = Join-Path $raiz 'ferramentas\VerificarLigacoes.java'
     $resultado = foreach ($p in $jarsPaper) {
@@ -218,7 +253,7 @@ if ($Verificar) {
         $ok = Invoke-Compilar $libsV $(if ($temModerno) { $libsV } else { $null }) (Join-Path $build "verificar\$($p.Versao)")
         Write-Host "Ligações do .jar com a API $($p.Versao):"
         $argsV = @("$verificador", "$libsV", "$final")
-        if (-not $temModerno) { $argsV += "$ignorar" }
+        if (-not $temModerno) { $argsV += "$ignorar" } else { $argsV += "$ignorarIntegracoes" }
         $ErrorActionPreference = 'Continue'
         & $java '-Dstdout.encoding=UTF-8' @argsV 2>&1 | ForEach-Object { "$_" } | Out-Host
         $liga = ($LASTEXITCODE -eq 0)
@@ -237,6 +272,7 @@ if ($Verificar) {
 # ---------------------------------------------------------------- compilar
 Write-Host "Compilando $qtdBase arquivos contra o Paper $paperBase e $qtdModerno contra o Paper $paperModerno (Java $javaAlvo)..."
 if (-not (Invoke-Compilar (Get-LibsPaper $base) (Get-LibsPaper $moderno) $classes)) { throw "Falha na compilação." }
+Invoke-VerificarMenus $classes (Get-LibsPaper $base)
 
 # ---------------------------------------------------------------- versão final (snapshot só conta se compilou)
 $versaoFinal = $versao

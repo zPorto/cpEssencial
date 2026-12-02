@@ -134,7 +134,11 @@ final class MensagensDeMorte {
         Component msg = montar(sortear(opcoes), vitima, quem, arma, vitima.getLocation(), seq);
 
         boolean silencioso = vitima.hasPermission(Permissoes.EVENTOS_SILENCIOSO);
-        if (!silencioso) enviar(msg, vitima, assassino);
+        if (!silencioso) {
+            enviar(msg, vitima, assassino);
+            var gancho = br.com.cpessencial.core.Modulo.aoMorrer; // ex.: o módulo Discord recebe a mesma mensagem
+            if (gancho != null) gancho.accept(vitima, msg);
+        }
         if (conf().getBoolean("mostrar-na-tela-de-morte", true)) Compat.telaDeMorte(e, msg);
         localDaMorte(vitima);
 
@@ -234,6 +238,7 @@ final class MensagensDeMorte {
 
     /** /msgeventos testar mortes: uma variação de cada causa, com você como vítima e assassino. */
     void previa(Player p) {
+        mod.separador(p);
         mod.msg(p, "es-mortes-previa");
         ItemStack mao = p.getInventory().getItemInMainHand();
         Component arma = mao.getType() == Material.AIR ? null : mao.displayName();
@@ -249,5 +254,6 @@ final class MensagensDeMorte {
         if (mobs != null && !mobs.getKeys(false).isEmpty()) {
             mod.msg(p, "es-mortes-previa-mobs", "mobs", String.join(", ", mobs.getKeys(false)));
         }
+        mod.separador(p);
     }
 }

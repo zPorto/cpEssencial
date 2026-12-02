@@ -34,7 +34,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -94,7 +93,7 @@ final class Autenticador implements Listener {
         boolean travou;
         /** Já recebeu o aviso sobre e-mail/recuperação de senha (só uma vez por espera). */
         boolean avisouEmail;
-        BukkitTask tarefa;
+        br.com.cpessencial.core.Agenda.Tarefa tarefa;
     }
 
     private final AutenticacaoModulo mod;
@@ -340,9 +339,9 @@ final class Autenticador implements Listener {
         return Texto.componente(mod.bruto(chave), kv);
     }
 
-    /** Roda o trabalho em segundo plano e volta para a thread principal com o resultado. */
-    void emSegundoPlano(Supplier<Resultado> trabalho, Consumer<Resultado> depois) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+    /** Roda o trabalho em segundo plano e volta para a thread do jogador com o resultado (se ele ainda estiver online). */
+    void emSegundoPlano(org.bukkit.command.CommandSender p, Supplier<Resultado> trabalho, Consumer<Resultado> depois) {
+        br.com.cpessencial.core.Agenda.assincrono(plugin, () -> {
             Resultado r;
             try {
                 r = trabalho.get();
@@ -351,7 +350,8 @@ final class Autenticador implements Listener {
                 r = Resultado.erro("erro-interno");
             }
             Resultado fr = r;
-            Bukkit.getScheduler().runTask(plugin, () -> depois.accept(fr));
+            if (p instanceof Player j) br.com.cpessencial.core.Agenda.noJogador(plugin, j, () -> depois.accept(fr));
+            else br.com.cpessencial.core.Agenda.tarefa(plugin, () -> depois.accept(fr)); // console
         });
     }
 
@@ -425,28 +425,32 @@ final class Autenticador implements Listener {
         ConfigurationSection nj = conf().getConfigurationSection("no-jogo");
         boolean travar = nj == null || nj.getBoolean("travar-no-local-de-espera", true);
         // um tick depois: outros plugins podem teleportar o jogador ao entrar (ex.: spawn ao entrar)
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
             if (!p.isOnline() || esperando.get(id) != esp) return;
             Location pendente = contas.pendente(p.getName());
             esp.ultima = pendente != null ? pendente : ultimaConhecida != null ? ultimaConhecida : p.getLocation().clone();
             if (travar) {
                 esp.travou = true;
                 contas.definirPendente(p.getName(), esp.ultima);
-                p.teleport(localDeEspera());
+                br.com.cpessencial.core.Agenda.teleportar(p, localDeEspera());
             }
             if (nj == null || nj.getBoolean("cegueira", true)) {
                 p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, PotionEffect.INFINITE_DURATION, 0, false, false, false));
                 esp.cegou = true;
             }
             if (nj == null || nj.getBoolean("esconder-dos-outros", true)) {
-                for (Player o : Bukkit.getOnlinePlayers()) if (o != p) o.hidePlayer(plugin, p);
+                for (Player o : Bukkit.getOnlinePlayers()) if (o != p) br.com.cpessencial.core.Agenda.noJogador(plugin, o, () -> o.hidePlayer(plugin, p));
                 esp.escondido = true;
             }
             p.updateCommands();
             mostrarTela(p, esp, null);
             lembrar(p, esp);
-        });
-        esp.tarefa = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(p, esp), 20L, 20L);
+        }, 1L);
+        esp.tarefa = br.com.cpessencial.core.Agenda.noJogadorRepetir(plugin, p, () -> {
+            long t = System.nanoTime();
+            tick(p, esp);
+            br.com.cpessencial.core.Medidor.registrar("login: contador", System.nanoTime() - t);
+        }, 20L, 20L);
     }
 
     private void tick(Player p, Espera esp) {
@@ -528,10 +532,10 @@ final class Autenticador implements Listener {
         if (esp == null) return;
         if (esp.tarefa != null) esp.tarefa.cancel();
         if (esp.cegou) p.removePotionEffect(PotionEffectType.BLINDNESS);
-        if (esp.escondido) for (Player o : Bukkit.getOnlinePlayers()) if (o != p) o.showPlayer(plugin, p);
+        if (esp.escondido) for (Player o : Bukkit.getOnlinePlayers()) if (o != p) br.com.cpessencial.core.Agenda.noJogador(plugin, o, () -> o.showPlayer(plugin, p));
         if (voltar && esp.travou && esp.ultima != null && esp.ultima.getWorld() != null) {
             try {
-                p.teleport(esp.ultima); // ao sair: a posição salva pelo Minecraft é a de antes da espera
+                br.com.cpessencial.core.Agenda.teleportar(p, esp.ultima); // ao sair: a posição salva pelo Minecraft é a de antes da espera
             } catch (RuntimeException ignorado) {
                 // a posição continua guardada em dados/autenticacao.yml (pendentes)
             }
@@ -549,7 +553,7 @@ final class Autenticador implements Listener {
             ConfigurationSection nj = conf().getConfigurationSection("no-jogo");
             if (esp.travou && esp.ultima != null && esp.ultima.getWorld() != null
                     && (nj == null || nj.getBoolean("voltar-para-ultima-localizacao", true))) {
-                p.teleportAsync(esp.ultima);
+                br.com.cpessencial.core.Agenda.teleportarAssincrono(plugin, p, esp.ultima);
             }
             contas.definirPendente(p.getName(), null);
         }
@@ -611,12 +615,12 @@ final class Autenticador implements Listener {
                 if (esp.ocupado) return;
                 esp.ocupado = true;
                 switch (acao) {
-                    case "registrar" -> emSegundoPlano(() -> registrar(nome, p.getUniqueId(), ip, senha, confirmar, campos.get(Telas.CAMPO_EMAIL)),
+                    case "registrar" -> emSegundoPlano(p, () -> registrar(nome, p.getUniqueId(), ip, senha, confirmar, campos.get(Telas.CAMPO_EMAIL)),
                             r -> depoisDaTentativa(p, esp, r, "registrado", false));
-                    case "entrar" -> emSegundoPlano(() -> entrar(nome, ip, senha), r -> depoisDaTentativa(p, esp, r, "logado", true));
-                    case "recuperar" -> emSegundoPlano(() -> recuperar(nome, ip, campos.get(Telas.CAMPO_CODIGO), senha, confirmar),
+                    case "entrar" -> emSegundoPlano(p, () -> entrar(nome, ip, senha), r -> depoisDaTentativa(p, esp, r, "logado", true));
+                    case "recuperar" -> emSegundoPlano(p, () -> recuperar(nome, ip, campos.get(Telas.CAMPO_CODIGO), senha, confirmar),
                             r -> depoisDaTentativa(p, esp, r, "senha-recuperada", false));
-                    default -> emSegundoPlano(() -> pedirCodigo(nome), r -> {
+                    default -> emSegundoPlano(p, () -> pedirCodigo(nome), r -> {
                         esp.ocupado = false;
                         if (!p.isOnline() || esperando.get(p.getUniqueId()) != esp) return;
                         if (r.certo()) esp.tela = Telas.Tipo.RECUPERAR;
@@ -642,8 +646,8 @@ final class Autenticador implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void aoMover(PlayerMoveEvent e) {
-        if (!preso(e.getPlayer())) return;
-        if (e.hasChangedPosition()) e.setCancelled(true); // olhar em volta pode
+        if (esperando.isEmpty() || !e.hasChangedPosition()) return; // olhar em volta pode
+        if (preso(e.getPlayer())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

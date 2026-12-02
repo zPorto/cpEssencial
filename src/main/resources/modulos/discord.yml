@@ -1,0 +1,189 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: DISCORD  (/discord, /vincular, /desvincular)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Liga o servidor do Minecraft a um servidor do Discord: o chat dos dois lados, entradas, saídas, mortes e
+#   conquistas no Discord, o status do bot, comandos no Discord (/lista, /vincular, /executar), uma cópia do
+#   console e o vínculo de contas (com cargos do Discord e grupos do Minecraft).
+#
+#   COMO CONFIGURAR (uma vez só):
+#     1. Abra https://discord.com/developers/applications e clique em "New Application" (dê um nome, ex.: o do
+#        seu servidor).
+#     2. Na aba "Bot", clique em "Reset Token" e copie o token para a opção "token" abaixo.
+#        O TOKEN É UMA SENHA: não mostre para ninguém. O plugin nunca mostra o token no console nem nas páginas.
+#     3. Ainda na aba "Bot", ligue "MESSAGE CONTENT INTENT" (para o chat do Discord chegar ao jogo).
+#     4. Na aba "OAuth2" > "URL Generator", marque "bot" e "applications.commands". Nas permissões, marque:
+#        View Channels, Send Messages, Read Message History, Manage Webhooks (avatar dos jogadores no chat) e,
+#        só se for usar o vínculo de contas com cargos/apelidos: Manage Roles e Manage Nicknames.
+#        Abra o link gerado no fim da página e adicione o bot ao seu servidor do Discord.
+#     5. No Discord, ligue o "Modo de desenvolvedor" (Configurações > Avançado). Agora, clicando com o botão
+#        direito num servidor, canal ou cargo aparece "Copiar ID". Ponha o ID do servidor em "servidor-id" e os
+#        dos canais em "canais".
+#     6. Ligue o módulo em config.yml (modulos: discord: true) e reinicie o servidor.
+#
+#   No jogo:  /discord (link do Discord)   /vincular (código para vincular a conta)   /desvincular
+#   No Discord:  /lista   /vincular codigo   /desvincular   /executar comando (só cargos liberados, vem desligado)
+
+versao-do-arquivo: 1
+
+comandos:
+  discord: [discord]
+  vincular: [vincular, link]
+  desvincular: [desvincular, unlink]
+
+configuracoes:
+  # O token do bot (passo 2 acima). É uma senha: nunca aparece no console nem nas páginas do plugin.
+  token: ""
+  # O ID do seu servidor do Discord (passo 5 acima).
+  servidor-id: ""
+  # O link de convite do seu Discord, mostrado no /discord (ex.: https://discord.gg/seuservidor). "" = nenhum.
+  convite: ""
+
+  # ── CANAIS ──
+  # Dê um nome para cada canal do Discord que o plugin usa e cole o ID dele. Os nomes são usados nas opções
+  # abaixo (ex.: chat: principal). Pode criar outros nomes à vontade.
+  canais:
+    principal: ""
+    equipe: ""
+    console: ""
+
+  # ── DO MINECRAFT PARA O DISCORD ──
+  # Para qual canal (um nome de "canais") vai cada coisa que acontece no jogo. "" = não envia.
+  enviar:
+    # O chat do jogo.
+    chat: principal
+    # Alguém entrou ou saiu do servidor.
+    entrada: principal
+    saida: principal
+    # Alguém entrou pela primeira vez.
+    primeira-entrada: principal
+    # Mensagens de morte.
+    morte: principal
+    # Conquistas (as que o Minecraft anuncia no chat).
+    conquista: principal
+    # O servidor ligou ou desligou.
+    servidor-ligou: principal
+    servidor-desligou: principal
+    # Anúncios do plugin para todos: punições, cadeia, /anunciar...
+    anuncios: principal
+    # Anúncios do plugin só para a equipe.
+    anuncios-da-equipe: equipe
+
+  # Como cada coisa aparece no Discord. Aceita o jeito de escrever do Discord (**negrito**, *itálico*).
+  # Variáveis: {jogador} nome · {apelido} apelido (módulo Nick) · {mensagem} o texto · {conquista} nome da
+  # conquista · {online} jogadores online · {max} máximo. Ninguém consegue marcar @everyone, @here nem cargos.
+  formatos:
+    chat: "**{jogador}** » {mensagem}"
+    entrada: "🟢 **{jogador}** entrou no servidor"
+    saida: "🔴 **{jogador}** saiu do servidor"
+    primeira-entrada: "🎉 **{jogador}** entrou pela primeira vez! Boas-vindas!"
+    morte: "💀 {mensagem}"
+    conquista: "🏆 **{jogador}** conquistou **{conquista}**"
+    servidor-ligou: "✅ O servidor está online!"
+    servidor-desligou: "⛔ O servidor desligou."
+    anuncio: "📢 {mensagem}"
+
+  # O chat do jogo no Discord com o nome e a cabeça do jogador (como se fosse ele falando). Precisa da permissão
+  # Manage Webhooks no canal; sem ela, o chat vai como mensagem do bot (formato "chat" acima).
+  webhook:
+    usar: true
+    # Nome mostrado no Discord. {jogador} nome · {apelido} apelido.
+    nome: "{jogador}"
+    # Imagem mostrada no Discord. {jogador} nome · {uuid} identificador do jogador.
+    avatar: "https://mc-heads.net/avatar/{jogador}/128"
+    # O texto da mensagem ({mensagem}).
+    formato: "{mensagem}"
+
+  # Alguns plugins de chat cancelam a mensagem do jogo e enviam do jeito deles. true = essas também vão para o
+  # Discord (nunca as de quem está silenciado no módulo Gestão). false = só as que nenhum plugin cancelou.
+  incluir-chat-cancelado: true
+
+  # ── DO DISCORD PARA O MINECRAFT ──
+  do-discord:
+    # Canais (nomes de "canais") cujas mensagens aparecem no jogo. [] = nenhum.
+    canais:
+      - principal
+    # Como aparece no jogo. {nome} nome no Discord · {cargo} cargo mais alto · {cor} cor desse cargo ·
+    # {mensagem} o texto (cores e formatação digitadas no Discord não valem no jogo).
+    formato: "<#5865F2>[Discord]</#5865F2> <color:{cor}>{nome}</color><dark_gray> » </dark_gray><white>{mensagem}"
+    # Cor do nome de quem não tem cargo colorido.
+    cor-padrao: "#FFFFFF"
+    # Converte **negrito**, *itálico*, __sublinhado__ e ~~riscado~~ do Discord para o jogo.
+    converter-formatacao: true
+    # Tamanho máximo da mensagem no jogo (o resto é cortado).
+    tamanho-maximo: 256
+    # Mostra [anexo] (clicável) quando a mensagem tem imagem ou arquivo.
+    anexos: true
+    # true = ignora mensagens de outros bots.
+    ignorar-bots: true
+    # true = só aparece no jogo quem vinculou a conta (/vincular).
+    so-vinculados: false
+    # IDs de cargos: só quem tem um deles aparece no jogo. [] = todos.
+    cargos-permitidos: []
+
+  # ── STATUS DO BOT ──
+  status:
+    ligado: true
+    # O que aparece embaixo do nome do bot:
+    #   jogando = "Jogando" + o texto
+    #   ouvindo = "Ouvindo" + o texto
+    #   assistindo = "Assistindo" + o texto
+    #   competindo = "Competindo em" + o texto
+    #   personalizado = só o texto, sem nada na frente
+    tipo: jogando
+    # Texto do status. {online} jogadores online · {max} máximo.
+    texto: "{online}/{max} jogadores online"
+
+  # ── COMANDOS NO DISCORD ──
+  comandos-do-discord:
+    # /lista: quem está online (todos podem usar).
+    lista: true
+    # /vincular e /desvincular: vínculo de contas (veja "vinculo" abaixo).
+    vincular: true
+    # /executar comando: roda um comando no console do servidor. Só quem tem um dos cargos abaixo.
+    executar: false
+    # IDs dos cargos que podem usar /executar.
+    cargos-do-executar: []
+
+  # ── CONSOLE ──
+  console:
+    # Canal (nome de "canais") que recebe uma cópia do console. "" = desligado.
+    canal: ""
+    # Esconde os IPs que aparecem no console (ex.: quando alguém entra).
+    esconder-ips: true
+    # true = mensagens escritas nesse canal viram comandos do console (só de quem tem um dos cargos abaixo).
+    executar-comandos: false
+    # IDs dos cargos que podem mandar comandos pelo canal do console.
+    cargos: []
+
+  # Comandos que nunca rodam pelo Discord (/executar e canal do console), sem a barra.
+  comandos-bloqueados:
+    - stop
+    - restart
+    - reload
+    - op
+    - deop
+
+  # ── VÍNCULO DE CONTAS ──
+  # O jogador usa /vincular no jogo e recebe um código; no Discord, usa /vincular com o código.
+  vinculo:
+    ligado: true
+    # Minutos que o código vale.
+    codigo-expira-minutos: 10
+    # true = só entra no servidor quem vinculou a conta (quem não vinculou vê o código na tela). Quem tem
+    # cpessencial.discord.sem-vinculo (ou é OP) entra mesmo sem vínculo.
+    exigir-para-entrar: false
+    # ID de um cargo do Discord dado a quem vincula a conta. "" = nenhum.
+    cargo-de-vinculado: ""
+    # Muda o apelido da pessoa no Discord para o nome dela no Minecraft (precisa de Manage Nicknames).
+    apelido-no-discord: false
+    # Permissão no Minecraft -> cargo no Discord: quem tem a permissão ganha o cargo (e perde quando perde).
+    # Um por linha, no formato "permissão -> ID do cargo". Ex.: "cpessencial.pacote.vip -> 123456789012345678"
+    # (com o LuckPerms, todo grupo dá a permissão group.<nome>, ex.: "group.vip -> 1234..."). Confere ao entrar.
+    cargos-do-minecraft: []
+    # Cargo no Discord -> grupo no Minecraft: quem tem o cargo ganha o grupo (e perde quando perde).
+    # Um por linha, no formato "ID do cargo -> grupo". Ex.: "123456789012345678 -> vip". Confere ao entrar.
+    cargos-do-discord: []
+    # Comandos do console que dão e tiram o grupo ({jogador} nome · {grupo} o grupo). O padrão é do LuckPerms.
+    dar-grupo: "lp user {jogador} parent add {grupo}"
+    tirar-grupo: "lp user {jogador} parent remove {grupo}"

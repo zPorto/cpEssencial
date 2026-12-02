@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════
-#   Módulo: ENTIDADES  (/remover — o /killall do cpEssencial)
+#   Módulo: ENTIDADES  (/remover: limpa mobs, itens no chão, xp...)
 # ═══════════════════════════════════════════════════════════════════
 #
 #   /remover <tipo> [raio|mundo|todos]
@@ -30,9 +30,7 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /entidades ?
-  ajuda: [entidades]
-  remover: [remover, killall, eliminar]
+  remover: [remover, eliminar, killall]
 
 configuracoes:
   # O que fica protegido mesmo quando o tipo pedido os incluiria (ex.: /remover mobs).

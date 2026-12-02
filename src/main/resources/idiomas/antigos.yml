@@ -113,6 +113,26 @@ variantes:
 # exatamente um destes textos no arquivo de idioma do servidor passa a usar o texto novo; personalizados ficam.
 mensagens:
   pt_BR:
+    # até o 1.0-SNAPSHOT-b6 (o /nick passou a ser /nick [jogador] <apelido|off>; o Árvores virou o Cluster)
+    categorias:
+      servidor:
+        descricao: "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos e o próprio plugin."
+      identidade:
+        descricao: "A cara do servidor na lista de servidores do Minecraft: MOTD, ícone, contagem e o popup de jogadores."
+      mundo:
+        descricao: "Mexem no mundo: horário e clima, warps, árvores e entidades."
+    comandos:
+      vitrine:
+        vitrine:
+          descricao: "Mostra no chat os MOTDs e o popup da contagem como estão configurados (a prévia exata fica no configurador)"
+      nick:
+        nick:
+          uso: "<apelido|off> [jogador]"
+          partes:
+            - uso: "<apelido|off>"
+              descricao: "Muda o seu nome no chat e na lista do TAB (off = volta ao normal)"
+            - uso: "<apelido|off> <jogador>"
+              descricao: "Muda o apelido de outro jogador"
     autenticacao:
       tela-registro-texto:
         - "<normal>Olá, <secundaria>{jogador}</secundaria>! Este nome ainda não tem conta aqui."
@@ -128,7 +148,40 @@ mensagens:
         - "<normal>Olá, <secundaria>{jogador}</secundaria>! Digite a sua senha para entrar."
         - ""
         - "<suave>Esqueceu a senha? Use o botão <destaque>Esqueci a senha</destaque> (se tiver um e-mail vinculado) ou fale com a equipe."
+    # até o 1.0-SNAPSHOT-b7 (as "trocas do 1º argumento" viraram abreviações: /aliases editar <nome> abreviacao)
+    interface:
+      aliases:
+        alias-troca-adicionada: "{prefixo}<sucesso>/{nome} <destaque>{de}</destaque> agora vira <destaque>{para}</destaque>."
+        alias-troca-removida: "{prefixo}<sucesso>/{nome}: a troca de <destaque>{de}</destaque> foi tirada."
+        alias-trocas-limpas: "{prefixo}<sucesso>/{nome} não troca mais nenhum argumento."
+        alias-troca-nao-existe: "{prefixo}<erro>/{nome} não troca <destaque>{de}</destaque>."
+        alias-detalhes:
+          - "{prefixo}<primaria><bold>/{nome}</bold></primaria> {estado}"
+          - "  <normal>Executa: <destaque>{comandos}</destaque>"
+          - "  <normal>Descrição: <destaque>{descricao}</destaque>"
+          - "  <normal>Permissão: <destaque>{permissao}</destaque>"
+          - "  <normal>Troca o 1º argumento: <destaque>{trocas}</destaque>"
+          - "  <suave>Mude com /aliases editar {nome} \\<comando|descricao|permissao|trocar> \\<valor>"
   en_US:
+    categorias:
+      servidor:
+        descricao: "Login, spawn, help, tutorial, join, quit and death messages, shortcuts and the plugin itself."
+      identidade:
+        descricao: "How the server looks in Minecraft's server list: MOTD, icon, player count and the player popup."
+      mundo:
+        descricao: "They change the world: time and weather, warps, trees and entities."
+    comandos:
+      vitrine:
+        vitrine:
+          descricao: "Shows the MOTDs and the player count popup in chat as they are set up (the exact preview is in the configurator)"
+      nick:
+        nick:
+          uso: "<nickname|off> [player]"
+          partes:
+            - uso: "<nickname|off>"
+              descricao: "Changes your name in chat and in the TAB list (off = back to normal)"
+            - uso: "<nickname|off> <player>"
+              descricao: "Changes another player's nickname"
     autenticacao:
       tela-registro-texto:
         - "<normal>Hi, <secundaria>{jogador}</secundaria>! This name has no account here yet."
@@ -144,3 +197,16 @@ mensagens:
         - "<normal>Hi, <secundaria>{jogador}</secundaria>! Type your password to join."
         - ""
         - "<suave>Forgot your password? Use the <destaque>Forgot password</destaque> button (if you linked an e-mail) or talk to the staff."
+    interface:
+      aliases:
+        alias-troca-adicionada: "{prefixo}<sucesso>/{nome} <destaque>{de}</destaque> now becomes <destaque>{para}</destaque>."
+        alias-troca-removida: "{prefixo}<sucesso>/{nome}: the replacement for <destaque>{de}</destaque> was removed."
+        alias-trocas-limpas: "{prefixo}<sucesso>/{nome} no longer replaces any argument."
+        alias-troca-nao-existe: "{prefixo}<erro>/{nome} does not replace <destaque>{de}</destaque>."
+        alias-detalhes:
+          - "{prefixo}<primaria><bold>/{nome}</bold></primaria> {estado}"
+          - "  <normal>Runs: <destaque>{comandos}</destaque>"
+          - "  <normal>Description: <destaque>{descricao}</destaque>"
+          - "  <normal>Permission: <destaque>{permissao}</destaque>"
+          - "  <normal>Replaces the 1st argument: <destaque>{trocas}</destaque>"
+          - "  <suave>Change it with /aliases editar {nome} \\<comando|descricao|permissao|trocar> \\<valor>"

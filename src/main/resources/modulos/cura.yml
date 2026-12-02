@@ -6,8 +6,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /cura ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [cura]
   curar: [curar, heal]
   alimentar: [alimentar, comer, feed]
 

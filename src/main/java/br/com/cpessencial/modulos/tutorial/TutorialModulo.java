@@ -464,7 +464,7 @@ public final class TutorialModulo extends Modulo {
                 if (cena.ponto() == null) throw Falha.msg("tutorial-cena-mundo", "numero", n);
                 // coloca os OLHOS de quem está editando exatamente onde a câmera fica
                 Player p = c.jogador();
-                p.teleport(cena.ponto().clone().subtract(0, p.getEyeHeight(), 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+                br.com.cpessencial.core.Agenda.teleportar(p, cena.ponto().clone().subtract(0, p.getEyeHeight(), 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
                 c.msg("tutorial-cena-teleportado", "numero", n);
             }
             case "mover" -> {
@@ -487,6 +487,7 @@ public final class TutorialModulo extends Modulo {
             case "lista" -> {
                 List<Integer> nums = numerosDasCenas();
                 if (nums.isEmpty()) throw Falha.msg("tutorial-sem-cenas");
+                c.separador();
                 c.msg("tutorial-cena-lista-cabecalho", "quantidade", nums.size());
                 for (int n : nums) {
                     ConfigurationSection s = conf().getConfigurationSection("tutorial.cenas." + n);
@@ -495,6 +496,7 @@ public final class TutorialModulo extends Modulo {
                             "local", l == null ? Texto.limpo(bruto("texto-mundo-nao-carregado")) : l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ(),
                             "transicao", s.getString("transicao", "deslizar"), "segundos", s.getDouble("segundos-na-cena", 6));
                 }
+                c.separador();
             }
             default -> throw Falha.uso(USO_CENA);
         }
@@ -568,7 +570,7 @@ public final class TutorialModulo extends Modulo {
         String origem = p.getPersistentDataContainer().get(chaveOrigem, PersistentDataType.STRING);
         if (origem != null && !sessoes.containsKey(p.getUniqueId())) {
             String modo = p.getPersistentDataContainer().get(chaveModo, PersistentDataType.STRING);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
                 if (!p.isOnline()) return;
                 try {
                     p.setGameMode(GameMode.valueOf(modo));
@@ -576,7 +578,7 @@ public final class TutorialModulo extends Modulo {
                     p.setGameMode(Bukkit.getDefaultGameMode());
                 }
                 Location l = local(origem);
-                if (l != null) p.teleport(l, PlayerTeleportEvent.TeleportCause.PLUGIN);
+                if (l != null) br.com.cpessencial.core.Agenda.teleportar(p, l, PlayerTeleportEvent.TeleportCause.PLUGIN);
                 p.getPersistentDataContainer().remove(chaveOrigem);
                 p.getPersistentDataContainer().remove(chaveModo);
                 msg(p, "tutorial-restaurado");
@@ -585,7 +587,7 @@ public final class TutorialModulo extends Modulo {
         }
         if (!p.hasPlayedBefore() && conf().getBoolean("tutorial.iniciar-na-primeira-entrada", false)) {
             long atraso = Math.max(1, conf().getLong("tutorial.atraso-primeira-entrada-segundos", 3)) * 20;
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
                 if (!p.isOnline()) return;
                 try {
                     iniciar(p);

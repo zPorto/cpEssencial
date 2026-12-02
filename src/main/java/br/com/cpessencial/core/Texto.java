@@ -30,6 +30,14 @@ public final class Texto {
     public static final Map<String, String> CORES_PADRAO = mapaPadrao();
 
     private static MiniMessage MM = MiniMessage.miniMessage();
+    /**
+     * Textos já convertidos (MiniMessage -> componente). Converter é a parte cara de mostrar uma mensagem e os
+     * mesmos textos se repetem muito (menus, ajuda, avisos). Componentes não mudam, então podem ser reaproveitados
+     * por qualquer thread. Esvazia ao trocar a identidade visual e quando passa do limite.
+     */
+    private static final Map<String, Component> CONVERTIDOS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAXIMO_CONVERTIDOS = 4096;
+    private static volatile Map<String, Component> ANTIGOS = Map.of();
     private static final Map<String, String> cores = new LinkedHashMap<>(CORES_PADRAO);
     private static String servidor = "cpEssencial";
     private static final Pattern HEX = Pattern.compile("&#([0-9a-fA-F]{6})");
@@ -91,6 +99,8 @@ public final class Texto {
             b.resolver(Placeholder.styling(e.getKey(), c));
         }
         MM = MiniMessage.builder().tags(b.build()).build();
+        CONVERTIDOS.clear();
+        ANTIGOS = Map.of(); // cores novas: nada convertido antes vale mais
     }
 
     /** "#FFAA00", "FFAA00" ou nome de cor ("gold"); null se inválido. */
@@ -108,6 +118,13 @@ public final class Texto {
 
     public static String servidor() {
         return servidor;
+    }
+
+    /** Só para o aquecimento (thread à parte, ver {@link Aquecimento}): converte sem usar o cache nem as cores atuais. */
+    static void aquecer(String template) {
+        String s = legado(template);
+        MM.escapeTags(s);
+        MM.deserialize(s);
     }
 
     /** Converte &a, &l, &#RRGGBB para tags MiniMessage. */
@@ -155,7 +172,25 @@ public final class Texto {
     }
 
     public static Component componente(String template, Object... kv) {
-        return MM.deserialize(aplicar(template, kv));
+        String s = aplicar(template, kv);
+        Component c = CONVERTIDOS.get(s);
+        if (c == null) {
+            // o que ainda está em uso volta para o cache atual quando o antigo for descartado
+            c = ANTIGOS.get(s);
+            if (c != null) CONVERTIDOS.put(s, c);
+        }
+        if (c != null) return c;
+        c = MM.deserialize(s);
+        if (s.length() <= 4096) {
+            if (CONVERTIDOS.size() >= MAXIMO_CONVERTIDOS) {
+                // duas gerações: as conversões usadas com frequência sobrevivem (esvaziar tudo fazia o menu e as
+                // listas de comandos serem convertidos de novo depois de muito chat)
+                ANTIGOS = new java.util.concurrent.ConcurrentHashMap<>(CONVERTIDOS);
+                CONVERTIDOS.clear();
+            }
+            CONVERTIDOS.put(s, c);
+        }
+        return c;
     }
 
     /** Para nomes e lores de itens: remove o itálico padrão do Minecraft. */
@@ -170,8 +205,20 @@ public final class Texto {
      * &lt;obrigatório&gt; em amarelo, [opcional] em azul-claro e as opções separadas por " | ".
      * Ex.: "&lt;sol|chuva&gt; [mundo]" -> &lt;sol | chuva&gt; [mundo], com cores.
      */
+    /** Sintaxes já coloridas: são poucas e fixas (as dos comandos), e as listas de ajuda pedem as mesmas toda vez. */
+    private static final Map<String, Formatado> USOS = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static Formatado uso(String uso) {
         if (uso == null || uso.isBlank()) return fmt("");
+        Formatado pronto = USOS.get(uso);
+        if (pronto != null) return pronto;
+        Formatado novo = colorirUso(uso);
+        if (USOS.size() >= 1024) USOS.clear();
+        USOS.put(uso, novo);
+        return novo;
+    }
+
+    private static Formatado colorirUso(String uso) {
         StringBuilder sb = new StringBuilder();
         Matcher m = ARGUMENTO.matcher(uso);
         int fim = 0;

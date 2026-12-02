@@ -6,3 +6,7 @@
 target/
 # os jars do servidor Paper usados para compilar (baixe em papermc.io; não podem ser redistribuídos)
 paper/
+# os jars de outros servidores baixados pelo ferramentas/baixar-jars.ps1 (também não podem ser redistribuídos;
+# o script acrescenta aqui a pasta de cada tipo novo)
+purpur/
+folia/

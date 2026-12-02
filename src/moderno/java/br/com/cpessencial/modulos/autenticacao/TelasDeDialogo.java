@@ -97,7 +97,7 @@ final class TelasDeDialogo implements Dialogos, Listener {
         } else if (con instanceof PlayerGameConnection gc) {
             Player p = gc.getPlayer();
             if (Bukkit.isPrimaryThread()) aut.respostaNoJogo(p, acao, campos);
-            else Bukkit.getScheduler().runTask(plugin, () -> aut.respostaNoJogo(p, acao, campos));
+            else br.com.cpessencial.core.Agenda.tarefa(plugin, () -> aut.respostaNoJogo(p, acao, campos));
         }
     }
 

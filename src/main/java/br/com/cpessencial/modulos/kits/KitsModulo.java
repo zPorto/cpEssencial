@@ -72,11 +72,29 @@ public final class KitsModulo extends Modulo {
 
     @Override
     protected void aoAtivar() {
+        aquecerConversor();
         boolean primeiraVez = !new File(plugin.getDataFolder(), "dados/kits.yml").exists();
         dados = new ConfigArquivo(plugin, "dados/kits.yml", false);
         usos = new ConfigArquivo(plugin, "dados/kits-usos.yml", false);
         carregar();
         if (primeiraVez && conf().getBoolean("criar-kit-de-exemplo", true)) criarExemplo();
+    }
+
+    /**
+     * O primeiro item lido de um kit faz o Paper preparar o conversor de dados dele (~200 ms, uma vez só, na thread
+     * principal). Isso é adiantado numa thread à parte ao ligar o módulo; se a classe não existir (outra versão), nada muda.
+     */
+    private static void aquecerConversor() {
+        Thread t = new Thread(() -> {
+            try {
+                Class.forName("ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry", true,
+                        Bukkit.getServer().getClass().getClassLoader());
+            } catch (Throwable ignorado) {
+                // versão sem esse conversor: o primeiro kit lido prepara o que precisar
+            }
+        }, "cpEssencial-kits-aquecer");
+        t.setDaemon(true);
+        t.start();
     }
 
     @Override
@@ -365,9 +383,11 @@ public final class KitsModulo extends Modulo {
     }
 
     private void info(Ctx c, Kit k) {
+        c.separador();
         c.msg("kit-info", "kit", k.nome, "exibicao", Texto.fmt(k.exibicao), "icone", k.icone.name().toLowerCase(Locale.ROOT),
                 "itens", k.itens.size(), "espera", textoEspera(k), "uso-unico", bruto(k.usoUnico ? "texto-sim" : "texto-nao"),
                 "permissao", textoPermissao(k));
+        c.separador();
     }
 
     private String textoEspera(Kit k) {
@@ -429,7 +449,7 @@ public final class KitsModulo extends Modulo {
         List<Kit> nesta = lista.subList(pg * POR_PAGINA, Math.min(lista.size(), (pg + 1) * POR_PAGINA));
         int linhas = paginas > 1 ? 6 : Menu.linhasPara(nesta.size());
         Menu m = new Menu(linhas, bruto("menu-titulo"), "pagina", pg + 1, "paginas", paginas);
-        List<Integer> slots = Menu.internos(linhas);
+        List<Integer> slots = Menu.posicoes(nesta.size(), linhas);
         for (int i = 0; i < nesta.size() && i < slots.size(); i++) {
             Kit k = nesta.get(i);
             m.item(slots.get(i), iconeNoMenu(p, k), e -> {
@@ -552,7 +572,7 @@ public final class KitsModulo extends Modulo {
 
     private void clicarBotao(KitEditor ed, Player p, int slot, InventoryClickEvent e) {
         switch (slot) {
-            case KitEditor.SALVAR -> Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
+            case KitEditor.SALVAR -> br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> p.closeInventory(), 1L);
             case KitEditor.CANCELAR -> {
                 List<ItemStack> devolver = ed.colocadosPeloAdmin();
                 ed.cancelado = true;
@@ -560,7 +580,7 @@ public final class KitsModulo extends Modulo {
                 for (ItemStack sobra : p.getInventory().addItem(devolver.toArray(new ItemStack[0])).values()) {
                     p.getWorld().dropItemNaturally(p.getLocation(), sobra);
                 }
-                Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
+                br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> p.closeInventory(), 1L);
                 msg(p, "kit-edicao-cancelada", "kit", Texto.fmt(ed.kit.exibicao), "devolvidos", devolver.size());
             }
             case KitEditor.ICONE -> {
@@ -609,7 +629,7 @@ public final class KitsModulo extends Modulo {
             plugin.getLogger().warning("kits.yml > kit-primeira-entrada: o kit '" + nome + "' não existe.");
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
             if (!p.isOnline()) return;
             try {
                 entregar(p, k);

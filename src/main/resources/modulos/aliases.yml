@@ -5,42 +5,51 @@
 #   Funciona com comandos do Minecraft, do Paper e de qualquer outro plugin.
 #
 #   No jogo (permissão cpessencial.aliases.gerenciar):
-#     /aliases                      -> lista seus aliases e se estão ativos
+#     /aliases                              -> lista seus aliases e se estão ativos
 #     /aliases criar dia time set day
+#     /aliases editar dia                   -> mostra os detalhes do alias
+#     /aliases editar dia comando time set noon
+#     /aliases editar dia descricao Vira dia
+#     /aliases editar dia permissao cpessencial.vip   (ou "nenhuma")
+#     /aliases editar gmo abreviacao c creative           -> /gmo c passa a funcionar como /gmo creative
+#     /aliases editar gmo abreviacao 1,c creative         -> o mesmo para /gmo 1 e /gmo c (várias de uma vez)
+#     /aliases editar gmo abreviacao remover c            -> tira a abreviação "c" ("abreviacao limpar" tira todas)
 #     /aliases remover dia
 #     /aliases verificar gm         -> diz se o nome está livre ou quem já usa (Minecraft, Paper, plugin...)
 #     /aliases info gamemode        -> mostra o dono do comando e os aliases que ele JÁ tem nativamente
-#     /aliases forcar gm            -> usa o alias mesmo se o nome já existir (substitui o original)
+#     /aliases forcar dia           -> usa o alias mesmo se o nome já existir (substitui o original)
 #
-#   Aliases criados no jogo funcionam na hora. O Tab passa a completar os argumentos
+#   Aliases criados ou mudados no jogo funcionam na hora. O Tab passa a completar os argumentos
 #   deles depois de reiniciar o servidor.
 #
-#   CONFLITOS: se o nome do alias já existir no servidor (ex.: outro plugin tem /gm), o alias
+#   O /gm (/gm 1, /gm c... = /gamemode creative) vem com o plugin como exemplo: ele é NATIVO, não fica
+#   neste arquivo e não pode ser alterado nem removido. Se outro plugin já tiver o /gm, ele fica desativado.
+#
+#   CONFLITOS: se o nome do alias já existir no servidor (ex.: outro plugin tem o mesmo comando), o alias
 #   fica DESATIVADO e aparece um aviso no console, para não quebrar o comando do outro plugin.
 #   Para substituir mesmo assim, use "sobrescrever: true".
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 3
 
 comandos:
-  # Ajuda do módulo: /aliases ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [aliases]
   aliases: [aliases, atalhos]
 
 configuracoes:
-  # Cada alias pode ser escrito de 3 jeitos:
+  # Cada alias tem estes campos (os vazios podem ficar assim):
   #
-  #   1) Curto:       nome: "comando"
-  #   2) Vários:      nome: ["comando 1", "comando 2"]     (executa todos, em ordem)
-  #   3) Completo:
-  #        nome:
-  #          comando: "comando de destino"   (ou uma lista)
-  #          descricao: "texto mostrado na ajuda"
-  #          permissao: ""                   (vazio = sem permissão extra; o comando de destino
-  #                                           continua conferindo a permissão dele)
-  #          sobrescrever: false             (true = substitui um comando que já exista com esse nome)
-  #          trocar-primeiro-argumento:      (troca o 1º argumento digitado, ex.: 1 -> creative)
-  #            "1": creative
+  #   nome:
+  #     comando: "comando de destino"   (ou uma lista: executa todos, em ordem)
+  #     descricao: "texto mostrado na ajuda"
+  #     permissao: ""                   (vazio = sem permissão extra; o comando de destino
+  #                                      continua conferindo a permissão dele)
+  #     sobrescrever: false             (true = substitui um comando que já exista com esse nome)
+  #     abreviacoes:                    (palavras curtas que o jogador pode digitar logo depois do alias,
+  #       - "c -> creative"              no lugar de uma maior: com esta linha, /gmo c = /gmo creative.
+  #       - "1, s -> survival"           Várias curtas para a mesma palavra: separe com vírgula)
+  #
+  #   Também vale escrever só o comando (nome: "comando") ou uma lista (nome: ["comando 1", "comando 2"]):
+  #   o plugin completa o alias com os outros campos vazios ao carregar.
   #
   #   No comando de destino você pode usar:
   #     {args}     tudo o que o jogador digitou depois do alias
@@ -48,29 +57,20 @@ configuracoes:
   #     {jogador}  o nome de quem usou
   #   Se não usar nenhum desses, o que for digitado é colocado no final automaticamente.
   aliases:
-    gm:
-      comando: "gamemode {args}"
-      descricao: "Atalho para /gamemode (aceita 0-3, s, c, a, sp)"
-      trocar-primeiro-argumento:
-        "0": survival
-        "1": creative
-        "2": adventure
-        "3": spectator
-        s: survival
-        c: creative
-        a: adventure
-        sp: spectator
 
     # Exemplos (tire o # para ativar):
     # gmc: "gamemode creative {args}"
-    # gms: "gamemode survival {args}"
-    # gma: "gamemode adventure {args}"
-    # gmsp: "gamemode spectator {args}"
     # lixeira: "limpar"
     # anunciar: "say [Anúncio] {args}"
     # inicio:
     #   comando: ["warp spawn", "curar"]
     #   descricao: "Vai para o spawn e se cura"
+    # hora:
+    #   comando: "time set {args}"
+    #   descricao: "Muda o horário: /hora d (dia) ou /hora n (noite)"
+    #   abreviacoes:
+    #     - "d, dia -> day"
+    #     - "n, noite -> night"
 
 # As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "aliases:"
 # (idioma escolhido em config.yml > idioma; padrão: pt_BR).

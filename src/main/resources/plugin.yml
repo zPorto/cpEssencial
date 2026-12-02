@@ -4,6 +4,10 @@ main: br.com.cpessencial.CpEssencial
 api-version: '1.21'
 description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 1.21.1 até 26.3.
 authors: [zPorto]
+# Roda também no Folia (cada região do mundo numa thread): as tarefas usam os agendadores por região do Paper.
+folia-supported: true
+# Opcionais: com eles, o cpEssencial registra os placeholders %cpessencial_...% e lê as tags do LuckPerms.
+softdepend: [PlaceholderAPI, LuckPerms]
 
 # Os comandos são registrados pelo próprio plugin (API do Paper), por isso não aparecem aqui.
 # Os nomes/apelidos de cada comando ficam em plugins/cpEssencial/modulos/<modulo>.yml
@@ -35,14 +39,18 @@ permissions:
       cpessencial.inventario.*: true
       cpessencial.playtime.*: true
       cpessencial.aliases.*: true
-      cpessencial.arvores.*: true
+      cpessencial.cluster.*: true
       cpessencial.entidades.*: true
       cpessencial.cadeia.*: true
+      cpessencial.gestao.*: true
       cpessencial.spawn.*: true
       cpessencial.nick.*: true
       cpessencial.tutorial.*: true
       cpessencial.kits.*: true
       cpessencial.autenticacao.*: true
+      cpessencial.vitrine.*: true
+      cpessencial.discord.*: true
+      cpessencial.chat.*: true
 
   cpessencial.admin:
     description: /cpessencial recarregar, modulos, pacotes e versao (e ver todos os comandos nas listas)
@@ -200,6 +208,15 @@ permissions:
       cpessencial.inventario.imune: true
       cpessencial.inventario.reparar: true
       cpessencial.inventario.reparar.todos: true
+      cpessencial.inventario.bancada: true
+      cpessencial.inventario.bigorna: true
+      cpessencial.inventario.encantamento: true
+      cpessencial.inventario.rebolo: true
+      cpessencial.inventario.cortador: true
+      cpessencial.inventario.tear: true
+      cpessencial.inventario.cartografia: true
+      cpessencial.inventario.ferraria: true
+      cpessencial.inventario.virtual.outros: true
       cpessencial.inventario.dar: true
       cpessencial.inventario.item: true
       cpessencial.inventario.encantar: true
@@ -251,21 +268,85 @@ permissions:
       cpessencial.aliases.gerenciar: true
   cpessencial.aliases.gerenciar: {description: '/aliases (listar, criar, remover, forçar, verificar nomes e ver aliases nativos)', default: op}
 
-  # ---------------------------------------------------------------- ÁRVORES
-  cpessencial.arvores.*:
-    description: Tudo do módulo de árvores
+  # ---------------------------------------------------------------- CLUSTER (o antigo módulo Árvores)
+  # (as antigas cpessencial.arvores.usar e .quebrar-mudas continuam valendo: o plugin as registra sozinho)
+  cpessencial.cluster.*:
+    description: Tudo do módulo Cluster
     default: op
     children:
-      cpessencial.arvores.usar: true
-      cpessencial.arvores.quebrar-mudas: true
-  cpessencial.arvores.usar: {description: 'Derrubar a árvore inteira quebrando o tronco da base com um machado', default: op}
-  cpessencial.arvores.quebrar-mudas: {description: 'Quebrar as mudas replantadas pelo módulo de árvores (quando estão protegidas)', default: op}
+      cpessencial.cluster.usar: true
+      cpessencial.cluster.quebrar-mudas: true
+  cpessencial.cluster.usar: {description: 'Quebrar o veio de minério ou a árvore inteira de uma vez (Cluster) e usar o /cluster', default: op}
+  cpessencial.cluster.quebrar-mudas: {description: 'Quebrar as mudas replantadas pelo Cluster (quando estão protegidas)', default: op}
+
+  # ---------------------------------------------------------------- VITRINE (MOTD e popup da lista de servidores)
+  cpessencial.vitrine.*:
+    description: Tudo do módulo Vitrine
+    default: op
+    children:
+      cpessencial.vitrine.gerenciar: true
+      cpessencial.vitrine.manutencao: true
+      cpessencial.vitrine.manutencao.entrar: true
+      cpessencial.vitrine.equipe: true
+  cpessencial.vitrine.gerenciar: {description: '/vitrine: menu com a prévia dos MOTDs, do popup e da manutenção', default: op}
+  cpessencial.vitrine.manutencao: {description: '/manutencao: ligar e desligar o modo manutenção', default: op}
+  cpessencial.vitrine.manutencao.entrar: {description: 'Entrar no servidor durante a manutenção', default: op}
+  cpessencial.vitrine.equipe: {description: 'Conta como equipe no {equipe} do popup da lista de servidores', default: op}
+
+  # ---------------------------------------------------------------- DISCORD
+  cpessencial.discord.*:
+    description: Tudo do módulo Discord
+    default: op
+    children:
+      cpessencial.discord.ver: true
+      cpessencial.discord.vincular: true
+      cpessencial.discord.desvincular.outros: true
+      cpessencial.discord.sem-vinculo: true
+  cpessencial.discord.ver: {description: '/discord: ver o link do Discord do servidor', default: op}
+  cpessencial.discord.vincular: {description: '/vincular e /desvincular: vincular a própria conta ao Discord', default: op}
+  cpessencial.discord.desvincular.outros: {description: '/desvincular <jogador>: desfazer o vínculo de outro jogador', default: op}
+  cpessencial.discord.sem-vinculo: {description: 'Entrar no servidor sem vincular a conta (quando o vínculo é exigido)', default: op}
+  cpessencial.inventario.bancada: {description: '/bancada: abre uma mesa de trabalho em qualquer lugar', default: op}
+  cpessencial.inventario.bigorna: {description: '/bigorna: abre uma bigorna em qualquer lugar', default: op}
+  cpessencial.inventario.encantamento: {description: '/encantamento: abre uma mesa de encantamento em qualquer lugar', default: op}
+  cpessencial.inventario.rebolo: {description: '/rebolo: abre um rebolo em qualquer lugar', default: op}
+  cpessencial.inventario.cortador: {description: '/cortador: abre um cortador de pedras em qualquer lugar', default: op}
+  cpessencial.inventario.tear: {description: '/tear: abre um tear em qualquer lugar', default: op}
+  cpessencial.inventario.cartografia: {description: '/cartografia: abre uma mesa de cartografia em qualquer lugar', default: op}
+  cpessencial.inventario.ferraria: {description: '/ferraria: abre uma mesa de ferraria em qualquer lugar', default: op}
+  cpessencial.inventario.virtual.outros: {description: 'Abrir uma bancada, bigorna... para outro jogador (/bigorna Steve)', default: op}
+
+  # ---------------------------------------------------------------- CHAT
+  cpessencial.chat.*:
+    description: Todos os comandos do chat
+    default: op
+    children:
+      cpessencial.chat.limpar: true
+      cpessencial.chat.limpar.todos: true
+      cpessencial.chat.limpar.imune: true
+      cpessencial.chat.travar: true
+      cpessencial.chat.falar-travado: true
+      cpessencial.chat.lento: true
+      cpessencial.chat.bypass: true
+      cpessencial.chat.espiar: true
+      cpessencial.chat.espiar.imune: true
+      cpessencial.chat.historico: true
+  cpessencial.chat.limpar: {description: '/limparchat: limpar o próprio chat', default: op}
+  cpessencial.chat.limpar.todos: {description: '/limparchat todos: limpar o chat de todos', default: op}
+  cpessencial.chat.limpar.imune: {description: 'Não perde o chat quando alguém limpa o de todos', default: op}
+  cpessencial.chat.travar: {description: '/travarchat: travar e destravar o chat', default: op}
+  cpessencial.chat.falar-travado: {description: 'Falar mesmo com o chat travado', default: op}
+  cpessencial.chat.lento: {description: '/chatlento: ligar e desligar o chat lento', default: op}
+  cpessencial.chat.bypass: {description: 'Ignora o chat lento e o bloqueio de repetição', default: op}
+  cpessencial.chat.espiar: {description: '/espiarcomandos: ver os comandos que os outros digitam', default: op}
+  cpessencial.chat.espiar.imune: {description: 'Os seus comandos não aparecem para quem espia', default: op}
+  cpessencial.chat.historico: {description: '/historicochat: ver as últimas mensagens de um jogador', default: op}
   cpessencial.entidades.*:
     description: Todos os comandos do módulo de entidades
     default: op
     children:
       cpessencial.entidades.remover: true
-  cpessencial.entidades.remover: {description: '/remover: remove mobs, itens no chão, xp... (estilo /killall)', default: op}
+  cpessencial.entidades.remover: {description: '/remover: remove mobs, itens no chão, xp...', default: op}
 
   # ---------------------------------------------------------------- TUTORIAL E AJUDA
   cpessencial.tutorial.*:
@@ -280,6 +361,70 @@ permissions:
   cpessencial.tutorial.ver: {description: '/tutorial (assistir) e /pulartutorial', default: op}
   cpessencial.tutorial.outros: {description: '/tutorial iniciar <jogador> (mostrar o tutorial para outro jogador)', default: op}
   cpessencial.tutorial.editar: {description: '/tutorial cena ... e /tutorial fim ... (criar e ajustar as cenas)', default: op}
+
+  # ---------------------------------------------------------------- GESTÃO (moderação dentro do jogo)
+  cpessencial.gestao.*:
+    description: Todos os comandos do módulo Gestão
+    default: op
+    children:
+      cpessencial.gestao.vanish: true
+      cpessencial.gestao.vanish.outros: true
+      cpessencial.gestao.vanish.ver: true
+      cpessencial.gestao.deus: true
+      cpessencial.gestao.deus.outros: true
+      cpessencial.gestao.voar: true
+      cpessencial.gestao.voar.outros: true
+      cpessencial.gestao.velocidade: true
+      cpessencial.gestao.velocidade.outros: true
+      cpessencial.gestao.modojogo: true
+      cpessencial.gestao.modojogo.outros: true
+      cpessencial.gestao.silenciar: true
+      cpessencial.gestao.silenciar.imune: true
+      cpessencial.gestao.visto: true
+      cpessencial.gestao.info: true
+      cpessencial.gestao.info.ip: true
+      cpessencial.gestao.sudo: true
+      cpessencial.gestao.sudo.imune: true
+      cpessencial.gestao.anunciar: true
+      cpessencial.gestao.expulsartodos: true
+      cpessencial.gestao.expulsartodos.imune: true
+      cpessencial.gestao.perto: true
+      cpessencial.gestao.perto.sem-limite: true
+      cpessencial.gestao.posicao: true
+      cpessencial.gestao.posicao.outros: true
+      cpessencial.gestao.apagarfogo: true
+      cpessencial.gestao.apagarfogo.outros: true
+      cpessencial.gestao.queimar: true
+      cpessencial.gestao.relampago: true
+  cpessencial.gestao.vanish: {description: '/vanish: ficar invisível', default: op}
+  cpessencial.gestao.vanish.outros: {description: '/vanish <jogador>: deixar outro jogador invisível', default: op}
+  cpessencial.gestao.vanish.ver: {description: 'Ver os jogadores invisíveis', default: op}
+  cpessencial.gestao.deus: {description: '/deus: não levar dano nem sentir fome', default: op}
+  cpessencial.gestao.deus.outros: {description: '/deus <jogador>', default: op}
+  cpessencial.gestao.voar: {description: '/voar: voar no modo sobrevivência', default: op}
+  cpessencial.gestao.voar.outros: {description: '/voar <jogador>', default: op}
+  cpessencial.gestao.velocidade: {description: '/velocidade: mudar a velocidade de voo e de andar', default: op}
+  cpessencial.gestao.velocidade.outros: {description: '/velocidade ... <jogador>', default: op}
+  cpessencial.gestao.modojogo: {description: '/modojogo: trocar o modo de jogo', default: op}
+  cpessencial.gestao.modojogo.outros: {description: '/modojogo <modo> <jogador>', default: op}
+  cpessencial.gestao.silenciar: {description: '/silenciar e /dessilenciar', default: op}
+  cpessencial.gestao.silenciar.imune: {description: 'Não pode ser silenciado', default: op}
+  cpessencial.gestao.visto: {description: '/visto: quando o jogador foi visto pela última vez', default: op}
+  cpessencial.gestao.info: {description: '/info: tudo sobre um jogador online', default: op}
+  cpessencial.gestao.info.ip: {description: 'Ver o IP no /info', default: op}
+  cpessencial.gestao.sudo: {description: '/sudo: fazer um jogador usar um comando ou falar no chat', default: op}
+  cpessencial.gestao.sudo.imune: {description: 'Não pode ser alvo do /sudo', default: op}
+  cpessencial.gestao.anunciar: {description: '/anunciar: anúncio para todo o servidor', default: op}
+  cpessencial.gestao.expulsartodos: {description: '/expulsartodos: tirar todos do servidor', default: op}
+  cpessencial.gestao.expulsartodos.imune: {description: 'Não é tirado pelo /expulsartodos', default: op}
+  cpessencial.gestao.perto: {description: '/perto: jogadores perto de você', default: op}
+  cpessencial.gestao.perto.sem-limite: {description: '/perto com qualquer raio', default: op}
+  cpessencial.gestao.posicao: {description: '/posicao: as próprias coordenadas', default: op}
+  cpessencial.gestao.posicao.outros: {description: '/posicao <jogador>', default: op}
+  cpessencial.gestao.apagarfogo: {description: '/apagarfogo: apagar o próprio fogo', default: op}
+  cpessencial.gestao.apagarfogo.outros: {description: '/apagarfogo <jogador>', default: op}
+  cpessencial.gestao.queimar: {description: '/queimar: pôr fogo num jogador', default: op}
+  cpessencial.gestao.relampago: {description: '/relampago: fazer cair um raio', default: op}
 
   # ---------------------------------------------------------------- CADEIA
   cpessencial.cadeia.*:
@@ -325,10 +470,22 @@ permissions:
       cpessencial.nick.gradiente: true
       cpessencial.nick.livre: true
       cpessencial.nick.nomereal: true
+      cpessencial.nick.so-cores: true
+      cpessencial.nick.sem-prefixo: true
+      cpessencial.nick.caracteres-livres: true
+      cpessencial.nick.ignorar-proibidas: true
+      cpessencial.nick.hex: true
+      cpessencial.nick.magico: true
   cpessencial.nick.usar: {description: '/nick (o próprio apelido)', default: op}
-  cpessencial.nick.outros: {description: '/nick <apelido> <jogador>', default: op}
-  cpessencial.nick.cores: {description: 'Cores no apelido (&a, <red>, <#FF8800>)', default: op}
-  cpessencial.nick.formatacao: {description: 'Negrito, itálico, sublinhado... no apelido', default: op}
+  cpessencial.nick.outros: {description: '/nick <jogador> <apelido> (o apelido de outro jogador)', default: op}
+  cpessencial.nick.so-cores: {description: '/nick só para mudar as cores do próprio nome (sem trocar as letras)', default: op}
+  cpessencial.nick.cores: {description: 'Todas as cores no apelido (&a, <red>, <#FF8800>). Uma cor só: cpessencial.nick.cor.<cor>', default: op}
+  cpessencial.nick.hex: {description: 'Cores hex no apelido (&#FF8800, <#FF8800>)', default: op}
+  cpessencial.nick.formatacao: {description: 'Negrito, itálico, sublinhado e riscado no apelido. Um só: cpessencial.nick.formato.<formato>', default: op}
+  cpessencial.nick.magico: {description: 'Letras embaralhadas (&k, <obfuscated>) no apelido', default: op}
+  cpessencial.nick.sem-prefixo: {description: 'O apelido aparece sem o prefixo-de-apelido (o "~")', default: op}
+  cpessencial.nick.caracteres-livres: {description: 'Ignora caracteres-permitidos (acentos, símbolos...) no apelido', default: op}
+  cpessencial.nick.ignorar-proibidas: {description: 'Ignora as palavras-proibidas no apelido', default: op}
   cpessencial.nick.gradiente: {description: 'Gradiente e arco-íris no apelido', default: op}
   cpessencial.nick.livre: {description: 'Ignora as regras de caracteres, palavras proibidas e nomes repetidos', default: op}
   cpessencial.nick.nomereal: {description: '/nomereal e /nicks', default: op}

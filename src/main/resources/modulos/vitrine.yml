@@ -1,0 +1,182 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: VITRINE  (como o servidor aparece na lista de servidores)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   Tudo o que o jogador vê na lista de servidores do Minecraft ANTES de entrar: o MOTD (as 2 linhas
+#   embaixo do nome), o ícone, a contagem de jogadores e o POPUP que aparece ao passar o mouse na
+#   contagem. Inclui o modo manutenção.
+#
+#   ★ PRÉVIA: como fica de verdade (1:1, com a largura das letras do Minecraft) só dá para ver no
+#     configurador: abra o CONFIGURADOR.html > Identidade visual > Vitrine. Este arquivo serve para
+#     escrever os textos à mão, mas sem prévia; no jogo, /vitrine abre um menu com a prévia de cada um.
+#
+#   Textos: cores e formatação do MiniMessage (<red>, <bold>, <gradient:#FF0000:#FFAA00>...), &a,
+#   &#FF8800 e as cores da identidade visual (<primaria> <secundaria> <normal> <suave> <destaque>
+#   <sucesso> <erro> <info>, ou {cor-primaria}... dentro de um degradê).
+#
+#   Variáveis (escreva no texto e o plugin troca pelo valor):
+#     {servidor} nome do servidor          {online} jogadores online     {max} máximo de jogadores
+#     {versao}   versão do Minecraft       {data} data de hoje           {hora} hora agora
+#     {jogador}  o nome de quem já entrou por aquele IP (o plugin lembra), ou o texto de motd.visitante
+#     {equipe}   quantos da equipe estão online (quem tem cpessencial.vitrine.equipe e não está invisível)
+#     {contagem-regressiva}  quanto falta para a data de contagem-regressiva (ex.: "3d 4h 12min")
+#
+#   /vitrine                     menu com a prévia dos MOTDs, do popup e da manutenção (cpessencial.vitrine.gerenciar)
+#   /manutencao [ligar|desligar] liga/desliga o modo manutenção (cpessencial.vitrine.manutencao)
+#   Quem pode entrar na manutenção: cpessencial.vitrine.manutencao.entrar, OPs e manutencao.liberados.
+
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 2
+
+comandos:
+  vitrine: [vitrine, motd]
+  manutencao: [manutencao, maintenance]
+
+configuracoes:
+  # ── MOTD ─────────────────────────────────────────────────────────
+  motd:
+    # Troca o MOTD (o texto de 2 linhas embaixo do nome do servidor). false = vale o do server.properties.
+    ativado: true
+    # Quando há mais de um MOTD na lista: aleatorio (um sorteado a cada atualização) ou em-ordem (um de cada vez).
+    escolha: aleatorio
+    # Centraliza as duas linhas sozinho (o plugin mede a largura das letras do Minecraft).
+    centralizar: true
+    # O {jogador} para quem ainda não entrou no servidor por aquele IP.
+    visitante: "visitante"
+    # Ícone padrão (64x64): o nome de um PNG da pasta plugins/cpEssencial/icones/ (de qualquer tamanho:
+    # o plugin ajusta para 64x64). "" = o server-icon.png do servidor.
+    icone: ""
+    # Os MOTDs. Cada um:
+    #   ativado   liga/desliga este MOTD
+    #   para      quem vê: todos, conhecidos (quem já entrou por aquele IP) ou visitantes (quem nunca entrou)
+    #   linha-1   primeira linha
+    #   linha-2   segunda linha
+    #   icone     ícone só deste MOTD ("" = o motd.icone)
+    #   popup     linhas próprias do popup quando este MOTD aparece ([] = o popup normal, abaixo)
+    lista:
+      principal:
+        ativado: true
+        para: todos
+        linha-1: "<gradient:{cor-primaria}:{cor-secundaria}><bold>{servidor}</bold></gradient> <suave>• <normal>Minecraft {versao}"
+        linha-2: "<normal>Olá, <destaque>{jogador}</destaque>! <secundaria>Venha jogar com a gente."
+        icone: ""
+        popup: []
+      novidades:
+        ativado: true
+        para: todos
+        linha-1: "<gradient:{cor-primaria}:{cor-secundaria}><bold>{servidor}</bold></gradient> <suave>• <normal>Minecraft {versao}"
+        linha-2: "<secundaria>✦</secundaria> <normal>Kits, warps, casas e muito mais <secundaria>✦"
+        icone: ""
+        popup: []
+
+  # ── CONTAGEM DE JOGADORES ────────────────────────────────────────
+  # O número que aparece à direita do nome do servidor, como "12/100" (online/máximo).
+  contagem-de-jogadores:
+    # O número da direita (o máximo): "" = o do server.properties; um número (ex.: 500);
+    # ou +1 = sempre um a mais que os online (ex.: 12/13), para parecer que sempre cabe mais um.
+    maximo: ""
+    # Esconde os números (aparece ??? no lugar, e o popup também some).
+    esconder: false
+    # Um texto no lugar dos números (ex.: "<sucesso>● Aberto"). "" = os números normais.
+    # Para isso, o Minecraft mostra um X vermelho no lugar das barrinhas de sinal (mas todos entram normalmente).
+    texto: ""
+
+  # ── POPUP DA CONTAGEM (ao passar o mouse na quantidade de jogadores) ──
+  # Um texto que aparece ao passar o mouse na quantidade de jogadores, na lista de servidores. De cima para baixo:
+  # cabecalho, corpo e rodape. Use as variáveis para mostrar informações do servidor:
+  #   {servidor} nome do servidor · {online} jogadores online · {max} máximo · {equipe} equipe online
+  #   {jogador} nome de quem está olhando (se já entrou antes) · {versao} versão do Minecraft
+  #   {data} data de hoje · {hora} hora de agora · {contagem-regressiva} tempo até a data da contagem regressiva (abaixo)
+  # Aqui só valem as 16 cores básicas do Minecraft: cores #hex e degradês viram a cor básica mais próxima.
+  # Se o popup tiver menos linhas que jogadores online, o próprio Minecraft acrescenta "... e mais X" no fim
+  # (X = online menos as linhas do popup), no idioma de cada jogador.
+  popup:
+    # false = o popup do Minecraft (só os nomes de quem está online).
+    ativado: true
+    # Centraliza as linhas umas em relação às outras.
+    centralizar: true
+    # Linhas de cima.
+    cabecalho:
+      - "<gold><bold>{servidor}</bold>"
+      - "<dark_gray>▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"
+    # O meio do popup: as informações que você quiser mostrar, com as variáveis acima.
+    corpo:
+      - "<gray>Jogadores online: <green>{online}</green><dark_gray>/</dark_gray><gray>{max}"
+      - "<gray>Equipe online: <aqua>{equipe}"
+      - "<gray>Versão: <white>{versao}"
+      - ""
+      - "<yellow>Venha jogar com a gente!"
+    # Linhas de baixo.
+    rodape:
+      - "<dark_gray>▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"
+      - "<gray>{data} <dark_gray>•</dark_gray> <gray>{hora}"
+
+    # ── LISTA DE JOGADORES (opcional) ──
+    # Em vez do corpo, mostra a lista de quem está online (o cabeçalho e o rodapé continuam).
+    jogadores:
+      # true = troca o corpo pela lista de quem está online. false = mostra o corpo (texto).
+      mostrar: false
+      # Como cada jogador aparece. {jogador} = o nome mostrado (o apelido, se tiver), {nome} = o nome real,
+      # {tag}/{sufixo} = prefixo/sufixo do LuckPerms.
+      formato: "<dark_gray>• </dark_gray>{tag}<white>{jogador}"
+      # Quantos nomes no máximo.
+      maximo: 8
+      # Linha própria depois dos nomes quando passou do máximo ({resto} = quantos ficaram de fora). "" = nenhuma.
+      # Atenção: o Minecraft já acrescenta sozinho "... e mais X" no fim quando o popup tem menos linhas que
+      # jogadores online; com esta linha ligada, as duas podem aparecer.
+      e-mais: ""
+      # No lugar da lista quando ninguém está online ([] = só o cabeçalho e o rodapé).
+      ninguem-online:
+        - "<gray>Ninguém online agora."
+        - "<yellow>Seja o primeiro a entrar!"
+      # Mostra o apelido (módulo Nick) no lugar do nome real.
+      usar-apelido: true
+      # Esconde quem está invisível por um plugin de vanish.
+      esconder-invisiveis: true
+      # Ordem: quem tem a PRIMEIRA permissão aparece primeiro, depois a segunda... e então em ordem alfabética.
+      # Com o LuckPerms, todo grupo dá a permissão group.<nome> (ex.: group.admin).
+      ordem:
+        - group.dono
+        - group.admin
+        - group.moderador
+        - group.vip
+
+  # ── CONTAGEM REGRESSIVA ──────────────────────────────────────────
+  # Um contador de tempo até uma data: abertura do servidor, nova temporada, um evento...
+  # Como usar: ponha a data abaixo e escreva {contagem-regressiva} em qualquer texto (MOTD ou popup).
+  # Ex.: data "2026-12-25 20:00" e o MOTD "<secundaria>Natal em {contagem-regressiva}" mostram
+  #      "Natal em 3d 4h 12min" (e o número vai diminuindo sozinho).
+  contagem-regressiva:
+    # A data e a hora, no formato ANO-MÊS-DIA HORA:MINUTO. "" = sem contagem.
+    data: ""
+    # O que aparece no lugar de {contagem-regressiva} depois que a data passou.
+    quando-acabar: "<sucesso>já começou!"
+
+  # ── MANUTENÇÃO (/manutencao) ─────────────────────────────────────
+  manutencao:
+    # Ligada = só a equipe entra e a lista de servidores mostra o MOTD abaixo. Mude com /manutencao.
+    ligada: false
+    # Ao ligar, tira do servidor quem não pode estar na manutenção.
+    expulsar-ao-ligar: true
+    # Nomes (ou UUIDs) que podem entrar, além de quem tem cpessencial.vitrine.manutencao.entrar e dos OPs.
+    liberados: []
+    linha-1: "<erro><bold>⚠ EM MANUTENÇÃO ⚠</bold>"
+    linha-2: "<normal>Voltamos logo! <suave>Estamos deixando tudo melhor."
+    # Ícone durante a manutenção ("" = o motd.icone).
+    icone: ""
+    # Texto no lugar dos números da contagem de jogadores ("" = os números normais).
+    texto-da-contagem: "<erro>Manutenção"
+    # Popup durante a manutenção ([] = o popup normal).
+    popup:
+      - "<red><bold>Servidor em manutenção</bold>"
+      - ""
+      - "<gray>Voltamos em breve!"
+    # Tela de quem tenta entrar (ou é tirado ao ligar a manutenção).
+    tela:
+      - "<erro><bold>Servidor em manutenção</bold>"
+      - ""
+      - "<normal>Estamos deixando tudo melhor para você."
+      - "<normal>Volte em alguns minutos!"
+
+# As mensagens dos comandos deste módulo ficam em idiomas/<idioma>.yml, na seção "vitrine:".
+# Os textos da lista de servidores ficam aqui mesmo, neste arquivo.

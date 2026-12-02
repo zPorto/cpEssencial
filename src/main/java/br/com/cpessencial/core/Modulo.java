@@ -37,6 +37,8 @@ public abstract class Modulo implements Listener {
         this.arquivo = new ConfigArquivo(plugin, "modulos/" + id + ".yml");
         // arquivo de uma versão antiga do plugin: ganha as opções novas e a versão atual (core/VersaoArquivos)
         VersaoArquivos.atualizar(plugin, "modulos/" + id + ".yml");
+        // a lista de comandos do módulo (/<modulo> ?) tem nome fixo: some o comandos.ajuda de versões antigas
+        VersaoArquivos.tirarNomeDaAjuda(plugin, "modulos/" + id + ".yml");
         arquivo.recarregar();
         textosDasOpcoes();
     }
@@ -166,6 +168,7 @@ public abstract class Modulo implements Listener {
 
     /** Apelidos configurados para um comando (primeiro = nome principal). */
     public List<String> apelidos(Comando c) {
+        if (c == ajuda) return c.apelidosPadrao(); // a lista de comandos do módulo não muda de nome
         String caminho = "comandos." + c.id();
         if (!arquivo.yaml().contains(caminho)) return c.apelidosPadrao();
         List<String> lista = new ArrayList<>();
@@ -181,12 +184,17 @@ public abstract class Modulo implements Listener {
     private Comando ajuda;
 
     /**
-     * Comando automático de ajuda do módulo. O nome padrão é o id do módulo (ex.: /teleporte)
-     * e pode ser mudado em comandos.ajuda no .yml. Não entra na lista comandos().
+     * Nome da lista de comandos do módulo (/<nome> ?). É fixo (não aparece nos .yml nem no configurador): todo
+     * módulo tem a sua. O padrão é o id do módulo; quem tem um comando com o mesmo nome escolhe outro.
      */
+    protected String nomeDaAjuda() {
+        return id;
+    }
+
+    /** Comando automático de ajuda do módulo (/<modulo> ?, também /cpessencial <modulo>). Não entra na lista comandos(). */
     public Comando comandoAjuda() {
         if (ajuda == null) {
-            ajuda = new Comando(this, "ajuda", null, "[?]", List.of(id), c -> mostrarAjuda(c.sender))
+            ajuda = new Comando(this, "ajuda", null, "[?]", List.of(nomeDaAjuda()), c -> mostrarAjuda(c.sender))
                     .descricao("Lista os comandos do módulo " + nome)
                     .sugestoes(c -> c.digitando() == 0 ? List.of("?") : List.of());
         }
@@ -233,19 +241,30 @@ public abstract class Modulo implements Listener {
             msg(s, "ajuda-vazio", "modulo", nome);
             return;
         }
-        int fixas = linhasDe("ajuda-cabecalho") + linhasDe("ajuda-rodape");
+        // cabeçalho, linha vazia, lista, linha vazia, [troca de página, linha vazia], dica e rodapé
+        int fixas = linhasDe("ajuda-cabecalho") + linhasDe("ajuda-rodape") + 2;
         int limite = limiteChat();
-        int porPagina = fixas + linhas.size() <= limite ? linhas.size() : Math.max(3, limite - fixas - 1);
+        int porPagina = fixas + linhas.size() <= limite ? linhas.size() : Math.max(3, limite - fixas - LINHAS_DA_NAVEGACAO);
         int paginas = (linhas.size() + porPagina - 1) / porPagina;
         if (pagina < 1 || pagina > paginas) {
             msg(s, "comandos-pagina-invalida", "paginas", paginas);
             return;
         }
         msg(s, "ajuda-cabecalho", "modulo", nome, "quantidade", linhas.size());
+        linhaVazia(s);
         for (int i = (pagina - 1) * porPagina; i < Math.min(linhas.size(), pagina * porPagina); i++) msg(s, "ajuda-linha", linhas.get(i));
         String ajuda = plugin.comandoAjuda(this);
         if (paginas > 1 && ajuda != null) navegacao(s, pagina, paginas, ajuda + " ");
+        linhaVazia(s);
         msg(s, "ajuda-rodape", "modulo", nome);
+    }
+
+    /** Linhas que a troca de página ocupa no chat: uma vazia antes e a dos botões. */
+    public static final int LINHAS_DA_NAVEGACAO = 2;
+
+    /** Uma linha vazia no chat: isola a lista da troca de página e das dicas (não polui o chat). */
+    public void linhaVazia(CommandSender para) {
+        para.sendMessage(net.kyori.adventure.text.Component.empty());
     }
 
     /** Quantas linhas uma mensagem ocupa no chat. */
@@ -259,8 +278,12 @@ public abstract class Modulo implements Listener {
         return Math.max(8, plugin.configPrincipal().yaml().getInt("lista-de-comandos.linhas-do-chat", 20));
     }
 
-    /** Linha "[« Anterior]  Página X de Y  [Próxima »]"; base = comando sem o número (ex.: "/cpe comandos "). */
+    /**
+     * Linha "[« Anterior]  Página X de Y  [Próxima »]", com uma linha vazia antes (separada da lista);
+     * base = comando sem o número (ex.: "/cpe comandos "). Ocupa {@link #LINHAS_DA_NAVEGACAO} linhas.
+     */
     public void navegacao(CommandSender s, int pagina, int paginas, String base) {
+        linhaVazia(s);
         Object anterior = pagina > 1 ? Texto.fmt(bruto("comandos-botao-anterior").replace("{comando}", base + (pagina - 1)))
                 : Texto.fmt(bruto("comandos-botao-anterior-off"));
         Object proxima = pagina < paginas ? Texto.fmt(bruto("comandos-botao-proxima").replace("{comando}", base + (pagina + 1)))
@@ -285,6 +308,14 @@ public abstract class Modulo implements Listener {
         para.sendMessage(Texto.componente(t, kv));
     }
 
+    /**
+     * Linha que separa do resto do chat um bloco de várias mensagens (listas, informações, prévias): vai antes e
+     * depois do bloco. O texto fica no idioma (interface.geral.separador; vazio = sem linha).
+     */
+    public void separador(CommandSender para) {
+        msg(para, "separador");
+    }
+
     /** Envia para todos os jogadores (ou só quem tem a permissão, se não for nula) e para o console. */
     public void anunciar(String chave, String permissao, Object... kv) {
         String t = bruto(chave);
@@ -294,7 +325,21 @@ public abstract class Modulo implements Listener {
             if (permissao == null || p.hasPermission(permissao)) p.sendMessage(comp);
         }
         Bukkit.getConsoleSender().sendMessage(comp);
+        var gancho = aoAnunciar;
+        if (gancho != null) gancho.accept(comp, permissao != null);
     }
+
+    /**
+     * Recebe os anúncios do plugin (punições, cadeia, /anunciar...): o texto e se é só para a equipe (com permissão).
+     * Usado pelo módulo Discord; null = ninguém escutando. Só repassa: quem usa não deve travar o tick.
+     */
+    public static volatile java.util.function.BiConsumer<net.kyori.adventure.text.Component, Boolean> aoAnunciar;
+
+    /**
+     * Recebe as mensagens de morte próprias do plugin (módulo Eventos), que substituem a do Minecraft: quem morreu e
+     * a mensagem mostrada a todos. Usado pelo módulo Discord; null = ninguém escutando.
+     */
+    public static volatile java.util.function.BiConsumer<Player, net.kyori.adventure.text.Component> aoMorrer;
 
     // ------------------------------------------------------------------ cooldown
 

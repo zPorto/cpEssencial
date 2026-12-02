@@ -14,7 +14,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,7 +37,7 @@ public final class PlaytimeModulo extends Modulo {
     /** Início da sessão atual (ms) de quem está online. */
     private final Map<UUID, Long> sessoes = new HashMap<>();
     private ConfigArquivo dados;
-    private BukkitTask autoSalvar;
+    private br.com.cpessencial.core.Agenda.Tarefa autoSalvar;
 
     public PlaytimeModulo(CpEssencial plugin) {
         super(plugin, "playtime", "Tempo de Jogo");
@@ -61,7 +60,7 @@ public final class PlaytimeModulo extends Modulo {
         }
         for (Player p : Bukkit.getOnlinePlayers()) iniciarSessao(p); // caso de /reload
         long intervalo = Math.max(1, conf().getLong("salvar-a-cada-minutos", 5)) * 60 * 20;
-        autoSalvar = Bukkit.getScheduler().runTaskTimer(plugin, this::salvar, intervalo, intervalo);
+        autoSalvar = br.com.cpessencial.core.Agenda.repetir(plugin, this::salvar, intervalo, intervalo);
     }
 
     @Override
@@ -168,6 +167,7 @@ public final class PlaytimeModulo extends Modulo {
         ordem.sort((a, b) -> Long.compare(total(b), total(a)));
         int paginas = Math.max(1, (ordem.size() + porPagina - 1) / porPagina);
         pagina = Math.min(pagina, paginas);
+        separador(s);
         msg(s, "top-cabecalho", "pagina", pagina, "paginas", paginas);
         int inicio = (pagina - 1) * porPagina;
         for (int i = inicio; i < Math.min(ordem.size(), inicio + porPagina); i++) {
@@ -175,5 +175,6 @@ public final class PlaytimeModulo extends Modulo {
             msg(s, "top-linha", "posicao", i + 1, "jogador", registros.get(id).nome, "tempo", Tempo.formatar(total(id)));
         }
         if (ordem.isEmpty()) msg(s, "top-vazio");
+        separador(s);
     }
 }

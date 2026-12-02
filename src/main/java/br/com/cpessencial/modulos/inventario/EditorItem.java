@@ -191,8 +191,12 @@ final class EditorItem {
             case "cabeca" -> {
                 if (!(meta instanceof SkullMeta s)) throw Falha.msg("nao-suporta", "propriedade", prop);
                 if (v == null) throw Falha.uso("cabeca <jogador>");
-                var dono = Bukkit.getOfflinePlayer(v);
-                s.setOwningPlayer(dono);
+                // nunca pergunta à Mojang no tick (getOfflinePlayer(nome) pode travar o servidor): online, depois o
+                // cache do servidor; senão só o nome, e o Paper busca a pele em segundo plano
+                org.bukkit.OfflinePlayer dono = Bukkit.getPlayerExact(v);
+                if (dono == null) dono = Bukkit.getOfflinePlayerIfCached(v);
+                if (dono != null) s.setOwningPlayer(dono);
+                else s.setPlayerProfile(Bukkit.createProfile(v));
                 yield v;
             }
             default -> throw Falha.msg("propriedade-invalida", "propriedade", prop, "lista", String.join(", ", PROPRIEDADES));
@@ -363,6 +367,7 @@ final class EditorItem {
             extras.add(mod.bruto("info-cabeca") + " " + s.getOwningPlayer().getName());
         }
 
+        c.separador();
         c.msg("item-info", "item", LeitorItem.nome(it), "material", it.getType().getKey().getKey(),
                 "quantidade", it.getAmount(), "monte", it.getMaxStackSize(),
                 "nome", Texto.fmt(nome),
@@ -380,6 +385,7 @@ final class EditorItem {
                     .clickEvent(ClickEvent.copyToClipboard(comando))
                     .hoverEvent(HoverEvent.showText(Component.text(comando))));
         }
+        c.separador();
     }
 
     private String textoFlags(ItemMeta m) {

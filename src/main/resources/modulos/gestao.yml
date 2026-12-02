@@ -1,0 +1,88 @@
+# ═══════════════════════════════════════════════════════════════════
+#   Módulo: GESTÃO  (comandos da equipe para cuidar dos jogadores)
+# ═══════════════════════════════════════════════════════════════════
+#
+#   /vanish [jogador]                       fica invisível (a equipe com cpessencial.gestao.vanish.ver vê)
+#   /deus [jogador]                         modo deus: não leva dano nem sente fome
+#   /voar [jogador]                         liga/desliga o voo
+#   /velocidade <1-10|padrao> [voo|andar] [jogador]   velocidade de voo ou de andar
+#   /modojogo <modo> [jogador]              criativo, sobrevivencia, aventura ou espectador (ou 0-3, c, s, a, sp)
+#   /silenciar <jogador> [tempo] [motivo]   tira o chat do jogador (ex.: /silenciar Steve 30m Spam)
+#   /dessilenciar <jogador>                 devolve o chat
+#   /visto <jogador>                        quando o jogador foi visto pela última vez
+#   /info <jogador>                         tudo sobre um jogador online (vida, posição, modo, voo...)
+#   /sudo <jogador> <comando|c:mensagem>    faz o jogador usar um comando (ou falar no chat, com c:)
+#   /anunciar <mensagem>                    anúncio para todo o servidor (aceita cores)
+#   /expulsartodos [motivo]                 tira todos do servidor (menos você e a equipe)
+#   /perto [raio]                           jogadores perto de você
+#   /posicao [jogador]                      coordenadas
+#   /apagarfogo [jogador]                   apaga o fogo
+#   /queimar <jogador> [segundos]           põe fogo
+#   /relampago [jogador]                    um raio no jogador (ou onde você está olhando)
+#
+#   Cada comando tem a sua permissão (cpessencial.gestao.<comando>; ".outros" = usar em outro jogador).
+#   A lista completa está no DOCUMENTACAO.html (página "Todas as permissões").
+
+# Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
+versao-do-arquivo: 1
+
+comandos:
+  vanish: [vanish, v, sumir, invisivel]
+  deus: [deus, god, godmode]
+  voar: [voar, fly]
+  velocidade: [velocidade, speed]
+  modojogo: [modojogo, modo]
+  silenciar: [silenciar, mute, mutar]
+  dessilenciar: [dessilenciar, unmute, desmutar]
+  visto: [visto, seen]
+  info: [info, whois]
+  sudo: [sudo]
+  anunciar: [anunciar, broadcast, bc]
+  expulsartodos: [expulsartodos, kickall]
+  perto: [perto, near]
+  posicao: [posicao, getpos, coords]
+  apagarfogo: [apagarfogo, ext, extinguish]
+  queimar: [queimar, burn]
+  relampago: [relampago, smite, raio]
+
+configuracoes:
+  vanish:
+    # Quem estava invisível continua invisível ao entrar de novo no servidor (se ainda tiver a permissão).
+    continuar-ao-voltar: true
+    # Quem está invisível pode pegar itens do chão? (false = não pega, para não denunciar onde está)
+    pegar-itens: false
+    # Mostra "Você está invisível" na tela (acima da barra de itens) enquanto o jogador estiver invisível.
+    lembrete-na-tela: true
+
+  velocidade:
+    # O maior número aceito no /velocidade (de 1 a 10; 10 = o máximo do Minecraft).
+    maxima: 10
+
+  silenciar:
+    # Comandos que quem está silenciado também não pode usar (mensagens privadas e parecidos), sem a barra.
+    comandos-bloqueados:
+      - msg
+      - tell
+      - w
+      - whisper
+      - r
+      - reply
+      - me
+      - mail
+      - say
+
+  perto:
+    # Raio do /perto quando o jogador não informa um número.
+    raio-padrao: 100
+    # Raio máximo (quem tem cpessencial.gestao.perto.sem-limite pode passar disso).
+    raio-maximo: 500
+
+  relampago:
+    # Até quantos blocos de distância o /relampago (sem jogador) alcança onde você está olhando.
+    distancia-maxima: 100
+
+  # Formato das datas do /visto e do /info.
+  formato-data: "dd/MM/yyyy HH:mm"
+
+# As mensagens deste módulo ficam em idiomas/<idioma>.yml, na seção "gestao:"
+# (idioma escolhido em config.yml > idioma; padrão: pt_BR).

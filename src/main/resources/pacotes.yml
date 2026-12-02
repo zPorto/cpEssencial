@@ -50,7 +50,7 @@ pacotes:
       - cpessencial.playtime.ver
       - cpessencial.playtime.ver.outros
       - cpessencial.playtime.top
-      - cpessencial.arvores.usar
+      - cpessencial.cluster.usar
       - cpessencial.tutorial.ajuda
       - cpessencial.tutorial.ver
       - cpessencial.teleporte.casa
@@ -60,6 +60,9 @@ pacotes:
       - cpessencial.kits.usar
       - cpessencial.kits.kit.inicial
       - cpessencial.autenticacao.conta
+      - cpessencial.discord.ver
+      - cpessencial.discord.vincular
+      - cpessencial.chat.limpar
 
   vip:
     nome: "VIP"
@@ -75,6 +78,7 @@ pacotes:
       - cpessencial.teleporte.casas.vip
       - cpessencial.nick.usar
       - cpessencial.nick.cores
+      - cpessencial.inventario.bancada
 
   moderador:
     nome: "Moderador"
@@ -83,6 +87,15 @@ pacotes:
     grupo-no-servidor: moderador
     herda: [vip]
     permissoes:
+      - cpessencial.discord.sem-vinculo        # entra mesmo quando o vínculo com o Discord é exigido
+      - cpessencial.chat.limpar.todos
+      - cpessencial.chat.limpar.imune
+      - cpessencial.chat.travar
+      - cpessencial.chat.falar-travado
+      - cpessencial.chat.lento
+      - cpessencial.chat.bypass
+      - cpessencial.chat.espiar
+      - cpessencial.chat.historico
       - cpessencial.teleporte.tp
       - cpessencial.teleporte.tphere
       - cpessencial.teleporte.tppos
@@ -109,6 +122,22 @@ pacotes:
       - cpessencial.cadeia.notificar
       - cpessencial.nick.formatacao
       - cpessencial.kits.dar
+      - cpessencial.vitrine.manutencao.entrar   # entra no servidor durante a manutenção
+      - cpessencial.vitrine.equipe              # conta no {equipe} do popup da lista de servidores
+      - cpessencial.gestao.vanish
+      - cpessencial.gestao.vanish.ver
+      - cpessencial.gestao.voar
+      - cpessencial.gestao.silenciar
+      - cpessencial.gestao.silenciar.imune
+      - cpessencial.gestao.visto
+      - cpessencial.gestao.info
+      - cpessencial.gestao.perto
+      - cpessencial.gestao.posicao
+      - cpessencial.gestao.posicao.outros
+      - cpessencial.gestao.apagarfogo
+      - cpessencial.gestao.apagarfogo.outros
+      - cpessencial.gestao.expulsartodos.imune
+      - cpessencial.gestao.sudo.imune
 
   admin:
     nome: "Admin"

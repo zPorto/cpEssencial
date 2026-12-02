@@ -16,8 +16,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /inventario ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [inventario]
   invsee: [invsee, verinv]
   endersee: [endersee, verender]
   enderchest: [enderchest, ec, bau]

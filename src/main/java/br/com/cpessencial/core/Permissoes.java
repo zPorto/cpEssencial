@@ -86,8 +86,19 @@ public final class Permissoes {
     public static final String INV_LIMPAR = R + "inventario.limpar";
     public static final String INV_LIMPAR_OUTROS = R + "inventario.limpar.outros";
     public static final String INV_IMUNE = R + "inventario.imune";
+    // containers virtuais (abrem sem o bloco): /bancada, /bigorna, /encantamento, /rebolo, /cortador, /tear, /cartografia, /ferraria
+    public static final String INV_BANCADA = R + "inventario.bancada";
+    public static final String INV_BIGORNA = R + "inventario.bigorna";
+    public static final String INV_ENCANTAMENTO = R + "inventario.encantamento";
+    public static final String INV_REBOLO = R + "inventario.rebolo";
+    public static final String INV_CORTADOR = R + "inventario.cortador";
+    public static final String INV_TEAR = R + "inventario.tear";
+    public static final String INV_CARTOGRAFIA = R + "inventario.cartografia";
+    public static final String INV_FERRARIA = R + "inventario.ferraria";
+    /** Abrir um container virtual para outro jogador (/bigorna Steve). */
+    public static final String INV_VIRTUAL_OUTROS = R + "inventario.virtual.outros";
 
-    // ---- árvores (TreeAssist)
+    // ---- árvores
     // ---- cadeia
     public static final String CADEIA_PRENDER = R + "cadeia.prender";
     public static final String CADEIA_SOLTAR = R + "cadeia.soltar";
@@ -110,12 +121,83 @@ public final class Permissoes {
     public static final String NICK_GRADIENTE = R + "nick.gradiente";
     public static final String NICK_LIVRE = R + "nick.livre";
     public static final String NICK_NOMEREAL = R + "nick.nomereal";
+    public static final String NICK_SO_CORES = R + "nick.so-cores";
+    public static final String NICK_SEM_PREFIXO = R + "nick.sem-prefixo";
+    public static final String NICK_CARACTERES_LIVRES = R + "nick.caracteres-livres";
+    public static final String NICK_IGNORAR_PROIBIDAS = R + "nick.ignorar-proibidas";
+    public static final String NICK_HEX = R + "nick.hex";
+    public static final String NICK_MAGICO = R + "nick.magico";
+    /** + nome da cor (red, gold...): só aquela cor. */
+    public static final String NICK_COR = R + "nick.cor.";
+    /** + negrito, italico, sublinhado ou riscado: só aquele formato. */
+    public static final String NICK_FORMATO = R + "nick.formato.";
 
     // ---- entidades
     public static final String ENTIDADES_REMOVER = R + "entidades.remover";
 
-    public static final String ARVORES_USAR = R + "arvores.usar";
-    public static final String ARVORES_QUEBRAR_MUDAS = R + "arvores.quebrar-mudas";
+    // ---- gestão (comandos da equipe para cuidar dos jogadores)
+    public static final String GESTAO_VANISH = R + "gestao.vanish";
+    public static final String GESTAO_VANISH_OUTROS = R + "gestao.vanish.outros";
+    public static final String GESTAO_VANISH_VER = R + "gestao.vanish.ver";
+    public static final String GESTAO_DEUS = R + "gestao.deus";
+    public static final String GESTAO_DEUS_OUTROS = R + "gestao.deus.outros";
+    public static final String GESTAO_VOAR = R + "gestao.voar";
+    public static final String GESTAO_VOAR_OUTROS = R + "gestao.voar.outros";
+    public static final String GESTAO_VELOCIDADE = R + "gestao.velocidade";
+    public static final String GESTAO_VELOCIDADE_OUTROS = R + "gestao.velocidade.outros";
+    public static final String GESTAO_MODOJOGO = R + "gestao.modojogo";
+    public static final String GESTAO_MODOJOGO_OUTROS = R + "gestao.modojogo.outros";
+    public static final String GESTAO_SILENCIAR = R + "gestao.silenciar";
+    public static final String GESTAO_SILENCIAR_IMUNE = R + "gestao.silenciar.imune";
+    public static final String GESTAO_VISTO = R + "gestao.visto";
+    public static final String GESTAO_INFO = R + "gestao.info";
+    public static final String GESTAO_INFO_IP = R + "gestao.info.ip";
+    public static final String GESTAO_SUDO = R + "gestao.sudo";
+    public static final String GESTAO_SUDO_IMUNE = R + "gestao.sudo.imune";
+    public static final String GESTAO_ANUNCIAR = R + "gestao.anunciar";
+    public static final String GESTAO_EXPULSAR_TODOS = R + "gestao.expulsartodos";
+    public static final String GESTAO_EXPULSAR_TODOS_IMUNE = R + "gestao.expulsartodos.imune";
+    public static final String GESTAO_PERTO = R + "gestao.perto";
+    public static final String GESTAO_PERTO_SEM_LIMITE = R + "gestao.perto.sem-limite";
+    public static final String GESTAO_POSICAO = R + "gestao.posicao";
+    public static final String GESTAO_POSICAO_OUTROS = R + "gestao.posicao.outros";
+    public static final String GESTAO_APAGAR_FOGO = R + "gestao.apagarfogo";
+    public static final String GESTAO_APAGAR_FOGO_OUTROS = R + "gestao.apagarfogo.outros";
+    public static final String GESTAO_QUEIMAR = R + "gestao.queimar";
+    public static final String GESTAO_RELAMPAGO = R + "gestao.relampago";
+
+    // ---- cluster (o antigo módulo Árvores; cpessencial.arvores.* continua valendo pelo plugin.yml)
+    public static final String CLUSTER_USAR = R + "cluster.usar";
+    public static final String CLUSTER_QUEBRAR_MUDAS = R + "cluster.quebrar-mudas";
+
+    // ---- vitrine (MOTD e popup da lista de servidores)
+    public static final String VITRINE_GERENCIAR = R + "vitrine.gerenciar";
+    public static final String VITRINE_MANUTENCAO = R + "vitrine.manutencao";
+    public static final String VITRINE_ENTRAR_NA_MANUTENCAO = R + "vitrine.manutencao.entrar";
+    /** Conta como equipe no {equipe} do popup da lista de servidores. */
+    public static final String VITRINE_EQUIPE = R + "vitrine.equipe";
+
+    // Discord
+    public static final String DISCORD_VER = R + "discord.ver";
+    public static final String DISCORD_VINCULAR = R + "discord.vincular";
+    public static final String DISCORD_DESVINCULAR_OUTROS = R + "discord.desvincular.outros";
+    public static final String DISCORD_SEM_VINCULO = R + "discord.sem-vinculo";
+
+    // ---- chat
+    public static final String CHAT_LIMPAR = R + "chat.limpar";
+    public static final String CHAT_LIMPAR_TODOS = R + "chat.limpar.todos";
+    /** Não perde o chat quando alguém limpa o de todos. */
+    public static final String CHAT_LIMPAR_IMUNE = R + "chat.limpar.imune";
+    public static final String CHAT_TRAVAR = R + "chat.travar";
+    /** Fala mesmo com o chat travado. */
+    public static final String CHAT_FALAR_TRAVADO = R + "chat.falar-travado";
+    public static final String CHAT_LENTO = R + "chat.lento";
+    /** Ignora o chat lento e o bloqueio de repetição. */
+    public static final String CHAT_BYPASS = R + "chat.bypass";
+    public static final String CHAT_ESPIAR = R + "chat.espiar";
+    /** Os comandos desta pessoa não aparecem para quem espia. */
+    public static final String CHAT_ESPIAR_IMUNE = R + "chat.espiar.imune";
+    public static final String CHAT_HISTORICO = R + "chat.historico";
 
     // ---- tutorial e ajuda
     public static final String TUTORIAL_AJUDA = R + "tutorial.ajuda";

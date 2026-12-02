@@ -173,7 +173,7 @@ public final class AutenticacaoModulo extends Modulo {
             if (e.ocupado) return;
             e.ocupado = true;
             String ip = Autenticador.ip(p);
-            aut.emSegundoPlano(() -> aut.entrar(p.getName(), ip, senha), r -> aut.depoisDaTentativa(p, e, r, "logado", true));
+            aut.emSegundoPlano(p, () -> aut.entrar(p.getName(), ip, senha), r -> aut.depoisDaTentativa(p, e, r, "logado", true));
         }, "login", "logar", "l").descricao("Entra na sua conta com a sua senha");
 
         cRegistrar = comando("registrar", null, "<senha> <senha>", c -> {
@@ -185,7 +185,7 @@ public final class AutenticacaoModulo extends Modulo {
             if (e.ocupado) return;
             e.ocupado = true;
             String ip = Autenticador.ip(p);
-            aut.emSegundoPlano(() -> aut.registrar(p.getName(), p.getUniqueId(), ip, senha, confirmar, null),
+            aut.emSegundoPlano(p, () -> aut.registrar(p.getName(), p.getUniqueId(), ip, senha, confirmar, null),
                     r -> aut.depoisDaTentativa(p, e, r, "registrado", false));
         }, "registrar", "register", "reg").descricao("Cria a sua conta no servidor (digite a senha duas vezes)");
 
@@ -195,7 +195,7 @@ public final class AutenticacaoModulo extends Modulo {
             Autenticador.Espera e = aut.espera(p);
             if (e == null) throw Falha.msg("recuperar-logado");
             if (c.n() == 0) {
-                aut.emSegundoPlano(() -> aut.pedirCodigo(p.getName()), r -> {
+                aut.emSegundoPlano(p, () -> aut.pedirCodigo(p.getName()), r -> {
                     if (r.certo()) msg(p, "codigo-enviado-comando", r.kv());
                     else msg(p, r.erro(), r.kv());
                 });
@@ -206,14 +206,14 @@ public final class AutenticacaoModulo extends Modulo {
             if (e.ocupado) return;
             e.ocupado = true;
             String ip = Autenticador.ip(p);
-            aut.emSegundoPlano(() -> aut.recuperar(p.getName(), ip, codigo, nova, nova), r -> aut.depoisDaTentativa(p, e, r, "senha-recuperada", false));
+            aut.emSegundoPlano(p, () -> aut.recuperar(p.getName(), ip, codigo, nova, nova), r -> aut.depoisDaTentativa(p, e, r, "senha-recuperada", false));
         }, "recuperarsenha", "recuperar", "esqueciasenha").descricao("Recupera a senha com um código enviado ao seu e-mail");
 
         cTrocar = comando("trocarsenha", PERM_CONTA, "<senha-atual> <nova-senha>", c -> {
             Player p = logadoOuFalha(c);
             String atual = c.argObrigatorio(0);
             String nova = c.argObrigatorio(1);
-            aut.emSegundoPlano(() -> aut.trocarSenha(p.getName(), atual, nova), r -> responder(p, r));
+            aut.emSegundoPlano(p, () -> aut.trocarSenha(p.getName(), atual, nova), r -> responder(p, r));
         }, "trocarsenha", "mudarsenha", "changepassword").descricao("Troca a sua senha");
 
         cEmail = comando("email", PERM_CONTA, "[vincular|confirmar|remover] [email|codigo]", this::email, "email")
@@ -288,7 +288,7 @@ public final class AutenticacaoModulo extends Modulo {
             }
             case "vincular" -> {
                 String e = c.argObrigatorio(1, "vincular <email>").trim();
-                aut.emSegundoPlano(() -> aut.vincularEmail(conta, e), r -> responder(p, r));
+                aut.emSegundoPlano(p, () -> aut.vincularEmail(conta, e), r -> responder(p, r));
             }
             case "confirmar" -> {
                 String codigo = c.argObrigatorio(1, "confirmar <codigo>");
@@ -324,7 +324,7 @@ public final class AutenticacaoModulo extends Modulo {
                 int minimo = Math.max(1, conf().getInt("senha.minimo", 6));
                 if (nova.length() < minimo) throw Falha.msg("senha-curta", "minimo", minimo, "maximo", conf().getInt("senha.maximo", 32));
                 var quem = c.sender;
-                aut.emSegundoPlano(() -> {
+                aut.emSegundoPlano(quem, () -> {
                     contas.definirSenha(conta, Senhas.hash(nova));
                     return Autenticador.Resultado.aviso("admin-senha-definida", "jogador", conta.nome);
                 }, r -> responder(quem, r));
@@ -353,11 +353,13 @@ public final class AutenticacaoModulo extends Modulo {
                 Contas.Conta conta = contaOuFalha(c.argObrigatorio(1, "info <jogador>"));
                 Player online = Bukkit.getPlayerExact(conta.nome);
                 String estado = online == null ? bruto("estado-offline") : aut.logado(online.getUniqueId()) ? bruto("estado-logado") : bruto("estado-esperando");
+                c.separador();
                 c.msg("admin-info", "jogador", conta.nome, "registrado", data(conta.registradoEm), "ultimo-login", data(conta.ultimoLogin),
                         "ip", conta.ultimoIp == null ? "-" : conta.ultimoIp, "ip-registro", conta.ipRegistro == null ? "-" : conta.ipRegistro,
                         "email", conta.email == null ? "-" : conta.email, "falhas", conta.falhas,
                         "contas", conta.ultimoIp == null ? 0 : contas.doIp(conta.ultimoIp).size(),
                         "estado", br.com.cpessencial.core.Texto.fmt(estado));
+                c.separador();
             }
             case "ip" -> {
                 String alvo = c.argObrigatorio(1, "ip <jogador|ip>");

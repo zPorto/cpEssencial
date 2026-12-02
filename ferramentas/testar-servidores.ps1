@@ -6,10 +6,14 @@
     .\ferramentas\testar-servidores.ps1 -AceitarEula                      todas as versões, com o .jar mais novo de target\
     .\ferramentas\testar-servidores.ps1 -AceitarEula -Versoes 1.21.1,26.3 só essas versões
     .\ferramentas\testar-servidores.ps1 -AceitarEula -Jar target\cpEssencial-1.0.jar
+    .\ferramentas\testar-servidores.ps1 -AceitarEula -Tipo purpur         Purpur (pasta purpur)
+    .\ferramentas\testar-servidores.ps1 -AceitarEula -Tipo folia          Folia (pasta folia)
+
+  Os jars do Purpur, do Folia e de outros servidores são baixados pelo ferramentas\baixar-jars.ps1.
 
   -AceitarEula é obrigatório: subir um servidor exige aceitar a EULA do Minecraft (https://aka.ms/MinecraftEULA).
 
-  Os servidores ficam em .build\servidores\<versão> (o mundo é reaproveitado entre execuções; o
+  Os servidores ficam em .build\servidores\<versão> (Paper) ou <tipo>-<versão> (o mundo é reaproveitado entre execuções; o
   plugin e a pasta plugins\cpEssencial são recriados a cada vez). O módulo de autenticação é ligado
   no teste. O teste não substitui jogar: comandos que precisam de um jogador só mostram o aviso de
   "só jogadores".
@@ -17,6 +21,8 @@
 param(
     [string[]]$Versoes = @(),
     [string]$Jar = '',
+    # paper, purpur, folia... (a pasta com o mesmo nome)
+    [string]$Tipo = 'paper',
     [int]$TempoLimiteSegundos = 240,
     # Rodar um servidor exige aceitar a EULA do Minecraft (https://aka.ms/MinecraftEULA).
     # O script só a aceita (eula=true) se você passar esta opção.
@@ -47,8 +53,10 @@ if (-not $Jar) {
 if (-not $Jar -or -not (Test-Path $Jar)) { throw 'Nenhum .jar do cpEssencial em target\ (rode o build.ps1 antes).' }
 Write-Host "Plugin: $Jar"
 
-$jars = Get-ChildItem (Join-Path $raiz 'paper\paper-*.jar') | ForEach-Object {
-    if ($_.Name -match '^paper-(.+)-(\d+)\.jar$') { [pscustomobject]@{ Versao = $Matches[1]; Arquivo = $_ } }
+$Tipo = $Tipo.ToLowerInvariant()
+$pastaJars = Join-Path $raiz $Tipo
+$jars = Get-ChildItem (Join-Path $pastaJars "$Tipo-*.jar") -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.Name -match "^$Tipo-(.+)-(\d+)\.jar$") { [pscustomobject]@{ Versao = $Matches[1]; Arquivo = $_ } }
 } | Sort-Object { [version]($_.Versao -replace '^(\d+\.\d+)$', '$1.0') }
 if ($Versoes.Count -gt 0) { $jars = $jars | Where-Object { $Versoes -contains $_.Versao } }
 
@@ -66,14 +74,20 @@ $comandos = @(
     'prender TesteCpe', 'presos TesteCpe', 'soltar TesteCpe',
     'contas info TesteCpe', 'contas ip 127.0.0.1',
     'dar todos diamond 1', 'curar TesteCpe', 'ajuda', 'nomereal TesteCpe',
-    'cpessencial recarregar'
+    'cpessencial comandos gestao', 'anunciar &aTeste de anúncio', 'visto TesteCpe', 'info TesteCpe',
+    'silenciar TesteCpe 1m teste', 'dessilenciar TesteCpe', 'expulsartodos teste', 'perto',
+    'limparchat todos', 'travarchat teste', 'travarchat', 'chatlento 5', 'chatlento desligar', 'historicochat TesteCpe',
+    'bigorna TesteCpe', 'bancada',
+    'mspt', 'cpessencial recarregar',
+    # desempenho (só leitura local, nada é enviado): tempo de cada tick e TPS
+    'mspt', 'spark tps'
 )
 
 $porta = 25600
 $resumo = foreach ($v in $jars) {
     $porta++
-    $dir = Join-Path $pastaServidores $v.Versao
-    Write-Host "`n=== Paper $($v.Versao) (porta $porta) ===" -ForegroundColor Cyan
+    $dir = if ($Tipo -eq 'paper') { Join-Path $pastaServidores $v.Versao } else { Join-Path $pastaServidores "$Tipo-$($v.Versao)" }
+    Write-Host "`n=== $Tipo $($v.Versao) (porta $porta) ===" -ForegroundColor Cyan
     New-Item -ItemType Directory -Force $dir | Out-Null
     $plugins = Join-Path $dir 'plugins'
     if (Test-Path $plugins) {

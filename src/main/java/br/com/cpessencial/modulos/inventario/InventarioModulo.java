@@ -75,6 +75,22 @@ public final class InventarioModulo extends Modulo {
             eu.openInventory(eu.getEnderChest());
         }, "enderchest", "ec", "bau").descricao("Abre o seu baú do fim");
 
+        // containers virtuais: abrem sem o bloco por perto (o "true" do Paper dispensa o bloco)
+        virtual("bancada", Permissoes.INV_BANCADA, "Abre uma mesa de trabalho", p -> p.openWorkbench(null, true),
+                "bancada", "workbench", "wb", "craft");
+        virtual("bigorna", Permissoes.INV_BIGORNA, "Abre uma bigorna", p -> p.openAnvil(null, true), "bigorna", "anvil");
+        virtual("encantamento", Permissoes.INV_ENCANTAMENTO, "Abre uma mesa de encantamento (sem estantes por perto, os níveis são os mais baixos)",
+                p -> p.openEnchanting(null, true), "encantamento", "mesadeencantamento", "enchantingtable");
+        virtual("rebolo", Permissoes.INV_REBOLO, "Abre um rebolo (tira encantamentos e conserta)", p -> p.openGrindstone(null, true),
+                "rebolo", "grindstone");
+        virtual("cortador", Permissoes.INV_CORTADOR, "Abre um cortador de pedras", p -> p.openStonecutter(null, true),
+                "cortador", "stonecutter");
+        virtual("tear", Permissoes.INV_TEAR, "Abre um tear (estandartes)", p -> p.openLoom(null, true), "tear", "loom");
+        virtual("cartografia", Permissoes.INV_CARTOGRAFIA, "Abre uma mesa de cartografia", p -> p.openCartographyTable(null, true),
+                "cartografia", "cartographytable");
+        virtual("ferraria", Permissoes.INV_FERRARIA, "Abre uma mesa de ferraria (melhorias e acabamentos)", p -> p.openSmithingTable(null, true),
+                "ferraria", "smithingtable");
+
         comando("limpar", Permissoes.INV_LIMPAR, "[jogador]", this::limpar, "limpar", "clear", "ci")
                 .descricao("Limpa o inventário")
                 .parte(null, "", "Limpa o seu inventário")
@@ -98,6 +114,23 @@ public final class InventarioModulo extends Modulo {
         eu.openInventory(inv);
         if (editar) somenteLeitura.remove(eu.getUniqueId());
         else somenteLeitura.put(eu.getUniqueId(), inv);
+    }
+
+    /**
+     * Um container virtual: /&lt;nome&gt; abre para você; /&lt;nome&gt; &lt;jogador&gt; abre para outro (cpessencial.inventario.virtual.outros).
+     * Abre na thread do jogador que vai receber a tela (no Folia, cada jogador tem a sua).
+     */
+    private void virtual(String id, String permissao, String descricao, java.util.function.Consumer<Player> abrir, String... apelidos) {
+        comando(id, permissao, "[jogador]", c -> {
+            Player alvo = c.alvoOuEu(0, Permissoes.INV_VIRTUAL_OUTROS);
+            br.com.cpessencial.core.Agenda.noJogador(plugin, alvo, () -> abrir.accept(alvo));
+            if (alvo != c.sender) {
+                c.msg("container-aberto-outro", "jogador", alvo.getName(), "container", id);
+            }
+        }, apelidos).descricao(descricao)
+                .parte(null, "", descricao)
+                .parte(Permissoes.INV_VIRTUAL_OUTROS, "<jogador>", "Abre para outro jogador")
+                .sugestoes(c -> c.digitando() == 0 && c.tem(Permissoes.INV_VIRTUAL_OUTROS) ? c.jogadores() : List.of());
     }
 
     private void limpar(Ctx c) {

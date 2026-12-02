@@ -57,6 +57,7 @@ public final class Comando implements BasicCommand {
 
     public Comando descricao(String d) {
         this.descricao = d;
+        geracaoTr = -1;
         return this;
     }
 
@@ -73,7 +74,8 @@ public final class Comando implements BasicCommand {
     public List<Parte> partesPara(CommandSender s) {
         if (partes.isEmpty()) return List.of(new Parte(permissao, uso(), descricao()));
         // tradução das partes, na mesma ordem (comandos.<modulo>.<comando>.partes: [{uso, descricao}, ...])
-        List<java.util.Map<?, ?>> tr = Idioma.mapas(caminhoIdioma() + "partes");
+        traducoes();
+        List<java.util.Map<?, ?>> tr = partesTr;
         List<Parte> l = new ArrayList<>();
         for (int i = 0; i < partes.size(); i++) {
             Parte p = partes.get(i);
@@ -109,12 +111,28 @@ public final class Comando implements BasicCommand {
 
     /** Sintaxe no idioma escolhido (idiomas/<idioma>.yml > comandos.<modulo>.<comando>.uso). */
     public String uso() {
-        return traduzir("uso", uso);
+        traducoes();
+        return usoTr;
     }
 
     /** Descrição no idioma escolhido (idiomas/<idioma>.yml > comandos.<modulo>.<comando>.descricao). */
     public String descricao() {
-        return traduzir("descricao", descricao);
+        traducoes();
+        return descricaoTr;
+    }
+
+    // traduções guardadas até o idioma ser lido de novo (as listas de ajuda pedem as de todos os comandos toda vez)
+    private volatile int geracaoTr = -1;
+    private String usoTr, descricaoTr;
+    private List<java.util.Map<?, ?>> partesTr = List.of();
+
+    private void traducoes() {
+        int g = Idioma.geracao();
+        if (g == geracaoTr) return;
+        usoTr = traduzir("uso", uso);
+        descricaoTr = traduzir("descricao", descricao);
+        partesTr = Idioma.mapas(caminhoIdioma() + "partes");
+        geracaoTr = g;
     }
 
     /** Sintaxe como está no código (a documentação usa esta, porque explica cada parte dela). */
@@ -179,8 +197,12 @@ public final class Comando implements BasicCommand {
             return;
         }
         Ctx c = new Ctx(modulo, this, s, args);
+        long inicio = Medidor.LIGADO ? System.nanoTime() : 0;
         try {
             executor.executar(c);
+        } catch (Ctx.OutraRegiao r) {
+            // Folia: refaz o comando na thread do jogador alvo (lá ele é "da região" e pode ser mexido)
+            Agenda.noJogador(modulo.plugin, r.alvo, () -> execute(fonte, args));
         } catch (Falha f) {
             if (f.isUso()) {
                 if (f.usoEspecifico() != null || partes.isEmpty()) {
@@ -196,6 +218,8 @@ public final class Comando implements BasicCommand {
         } catch (Exception e) {
             modulo.msg(s, "erro-interno");
             modulo.plugin.getLogger().log(Level.SEVERE, "Erro ao executar /" + rotulo, e);
+        } finally {
+            if (Medidor.LIGADO) Medidor.registrar("/" + rotulo + (args.length > 0 ? " " + String.join(" ", args) : ""), System.nanoTime() - inicio);
         }
     }
 

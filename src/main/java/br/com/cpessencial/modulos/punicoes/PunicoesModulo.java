@@ -130,8 +130,10 @@ public final class PunicoesModulo extends Modulo {
             ProfileBanList lista = Bukkit.getBanList(BanListType.PROFILE);
             BanEntry<?> b = lista.getBanEntry(alvo.getPlayerProfile());
             if (b == null) throw Falha.msg("verban-nao-banido", "jogador", nome(alvo, c.arg(0)));
+            c.separador();
             c.msg("verban", "jogador", nome(alvo, c.arg(0)), "motivo", valor(b.getReason()), "autor", valor(b.getSource()),
                     "data", data(b.getCreated()), "expira", b.getExpiration() == null ? bruto("permanente") : data(b.getExpiration()));
+            c.separador();
         }, "verban", "checkban").descricao("Mostra as informações de banimento de um jogador");
     }
 

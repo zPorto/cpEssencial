@@ -33,6 +33,12 @@ public final class EventosModulo extends Modulo {
         super(plugin, "eventos", "Mensagens de Eventos");
     }
 
+    /** /msgeventos ? (o comando principal do módulo já se chama assim). */
+    @Override
+    protected String nomeDaAjuda() {
+        return "msgeventos";
+    }
+
     CpEssencial plugin() {
         return plugin;
     }
@@ -43,12 +49,14 @@ public final class EventosModulo extends Modulo {
             String acao = c.argObrigatorio(0).toLowerCase(Locale.ROOT);
             switch (acao) {
                 case "ver" -> {
+                    c.separador();
                     for (String t : TIPOS) {
                         c.msg("es-ver-linha", "tipo", t, "estado", Texto.fmt(bruto(ligado(t) ? "es-ligado" : "es-desligado")),
                                 "texto", conf().getString(t + ".mensagem", ""));
                     }
                     c.msg("es-ver-linha", "tipo", "mortes", "estado", Texto.fmt(bruto(mortes.ligado() ? "es-ligado" : "es-desligado")),
                             "texto", bruto("es-mortes-resumo"));
+                    c.separador();
                 }
                 case "testar" -> {
                     Player p = c.jogador();
@@ -56,11 +64,13 @@ public final class EventosModulo extends Modulo {
                         mortes.previa(p);
                         return;
                     }
+                    c.separador();
                     for (String t : TIPOS) {
                         String tpl = formato(p, t);
                         if (!tpl.isEmpty()) p.sendMessage(Texto.componente(tpl, placeholders(p, tpl)));
                     }
                     enviarBoasVindas(p);
+                    c.separador();
                 }
                 case "definir" -> {
                     String sintaxe = "definir <entrada|saida|primeira-entrada> <texto>";
@@ -129,6 +139,15 @@ public final class EventosModulo extends Modulo {
         return conf().getString(tipo + ".mensagem", "");
     }
 
+    /** Quantos jogadores já entraram (lido do mundo uma vez; depois só soma os novatos). */
+    private int unicos = -1;
+
+    private int jogadoresUnicos(Player p) {
+        if (unicos < 0) unicos = Bukkit.getOfflinePlayers().length;
+        else if (!p.hasPlayedBefore()) unicos++;
+        return unicos;
+    }
+
     private Object[] placeholders(Player p, String... textos) {
         // {numero} percorre todos os jogadores que já entraram: só calcula se alguma mensagem usar
         boolean precisaNumero = false;
@@ -137,7 +156,7 @@ public final class EventosModulo extends Modulo {
                 "jogador", p.getName(),
                 "online", Bukkit.getOnlinePlayers().size(),
                 "max", Bukkit.getMaxPlayers(),
-                "numero", precisaNumero ? Bukkit.getOfflinePlayers().length : 0
+                "numero", precisaNumero ? jogadoresUnicos(p) : 0
         };
     }
 
@@ -147,6 +166,11 @@ public final class EventosModulo extends Modulo {
         boolean primeira = !p.hasPlayedBefore();
         String tpl = formato(p, primeira && ligado("primeira-entrada") ? "primeira-entrada" : "entrada");
         if (primeira && tpl.isEmpty()) tpl = formato(p, "entrada");
+        if (br.com.cpessencial.core.Invisivel.esta(p)) { // invisível (vanish): entra sem aviso
+            e.joinMessage(null);
+            enviarBoasVindas(p);
+            return;
+        }
 
         if (p.hasPermission(Permissoes.EVENTOS_SILENCIOSO) || tpl.isEmpty()) {
             if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.EVENTOS_SILENCIOSO)) {
@@ -169,6 +193,10 @@ public final class EventosModulo extends Modulo {
         Player p = e.getPlayer();
         mortes.saiu(p.getUniqueId());
         String tpl = formato(p, "saida");
+        if (br.com.cpessencial.core.Invisivel.esta(p)) { // invisível (vanish): sai sem aviso
+            e.quitMessage(null);
+            return;
+        }
         if (p.hasPermission(Permissoes.EVENTOS_SILENCIOSO) || tpl.isEmpty()) {
             if (conf().getBoolean("esconder-mensagem-padrao", true) || p.hasPermission(Permissoes.EVENTOS_SILENCIOSO)) {
                 e.quitMessage(null);

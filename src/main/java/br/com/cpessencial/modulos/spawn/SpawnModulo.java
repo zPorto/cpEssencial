@@ -191,7 +191,7 @@ public final class SpawnModulo extends Modulo {
         for (GrupoDef g : plugin.grupos().grupos()) chaves.add("grupo:" + g.id());
         int linhas = Menu.linhasPara(chaves.size());
         Menu m = new Menu(linhas, bruto("menu-spawns-titulo"));
-        List<Integer> slots = Menu.internos(linhas);
+        List<Integer> slots = Menu.posicoes(chaves.size(), linhas);
         for (int i = 0; i < chaves.size() && i < slots.size(); i++) {
             String chave = chaves.get(i);
             ConfigurationSection s = dados.yaml().getConfigurationSection(caminho(chave));
@@ -257,9 +257,9 @@ public final class SpawnModulo extends Modulo {
         if (destino == null) return;
         Location d = destino;
         // um tick depois: outros plugins (e a cadeia) podem mover o jogador no próprio evento
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (p.isOnline()) p.teleportAsync(d);
-        });
+        br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
+            if (p.isOnline()) br.com.cpessencial.core.Agenda.teleportarAssincrono(plugin, p, d);
+        }, 1L);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -276,7 +276,7 @@ public final class SpawnModulo extends Modulo {
         if (!conf().getBoolean("salvar-do-void", true) || p.getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
         e.setCancelled(true);
         p.setFallDistance(0);
-        p.teleportAsync(spawnDe(p)).thenAccept(ok -> {
+        br.com.cpessencial.core.Agenda.teleportarAssincrono(plugin, p, spawnDe(p)).thenAccept(ok -> {
             if (ok) msg(p, "spawn-void");
         });
     }

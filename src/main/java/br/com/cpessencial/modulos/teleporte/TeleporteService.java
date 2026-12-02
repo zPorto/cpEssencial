@@ -14,7 +14,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +29,7 @@ public final class TeleporteService implements Listener {
 
     public record Volta(Location local, boolean morte) {}
 
-    private record Espera(BukkitTask tarefa, Location inicio) {}
+    private record Espera(br.com.cpessencial.core.Agenda.Tarefa tarefa, Location inicio) {}
 
     private final CpEssencial plugin;
     private final Modulo mod;
@@ -55,7 +54,7 @@ public final class TeleporteService implements Listener {
             return;
         }
         mod.msg(p, "aguarde-teleporte", "segundos", segundos);
-        BukkitTask tarefa = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        br.com.cpessencial.core.Agenda.Tarefa tarefa = br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
             esperas.remove(p.getUniqueId());
             if (p.isOnline()) executar(p, destino.get(), aoChegar);
         }, segundos * 20L);
@@ -69,7 +68,7 @@ public final class TeleporteService implements Listener {
 
     private void executar(Player p, Location destino, Runnable aoChegar) {
         if (destino == null || destino.getWorld() == null) return;
-        p.teleportAsync(destino, PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(ok -> {
+        br.com.cpessencial.core.Agenda.teleportarAssincrono(plugin, p, destino, PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(ok -> {
             if (!ok) return;
             String som = mod.conf().getString("som", "");
             if (som != null && !som.isBlank()) p.playSound(p.getLocation(), som, 1f, 1f);
@@ -105,6 +104,7 @@ public final class TeleporteService implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void aoMover(PlayerMoveEvent e) {
+        if (esperas.isEmpty() || !e.hasChangedBlock()) return; // quase sempre: ninguém esperando teleporte
         Espera esp = esperas.get(e.getPlayer().getUniqueId());
         if (esp == null || !mod.conf().getBoolean("espera.cancelar-ao-mover", true)) return;
         Location a = esp.inicio(), b = e.getTo();
@@ -125,5 +125,6 @@ public final class TeleporteService implements Listener {
     @EventHandler
     public void aoSair(PlayerQuitEvent e) {
         cancelarEspera(e.getPlayer().getUniqueId());
+        voltas.remove(e.getPlayer().getUniqueId()); // o /voltar é da sessão: não acumula quem já saiu
     }
 }

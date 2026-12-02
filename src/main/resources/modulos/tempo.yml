@@ -16,8 +16,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /tempo ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [tempo]
   dia: [dia, day]
   noite: [noite, night]
   tempo: [tempo, horario]
@@ -27,7 +25,9 @@ comandos:
   clima: [clima, weather]
 
 configuracoes:
-  # Sem informar o mundo: "mundo-atual" (onde o jogador está) ou "todos".
+  # Em que mundo o comando muda o horário/clima quando o jogador não diz qual:
+  #   mundo-atual = só o mundo onde o jogador está
+  #   todos       = todos os mundos de uma vez
   aplicar-em: mundo-atual
 
   # Períodos aceitos por /tempo <período>. Adicione os que quiser (valor em ticks: 0 = 06:00).

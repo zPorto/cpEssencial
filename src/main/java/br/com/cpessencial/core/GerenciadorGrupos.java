@@ -27,7 +27,7 @@ import java.util.Set;
  * próprio cpEssencial. O plugin de permissões do servidor (LuckPerms etc.) é que dá o pacote aos
  * grupos dele.
  */
-public final class GerenciadorGrupos {
+public final class GerenciadorGrupos implements org.bukkit.event.Listener {
 
     public static final String ARQUIVO = "pacotes.yml";
 
@@ -85,9 +85,71 @@ public final class GerenciadorGrupos {
         registrar();
         for (String a : avisos) plugin.getLogger().warning("[pacotes.yml] " + a);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            p.recalculatePermissions();
-            p.updateCommands(); // comandos que o jogador passou a ver (ou deixou de ver) no Tab
+            // na thread do jogador (no Folia, cada um pode estar numa região diferente)
+            Agenda.noJogador(plugin, p, () -> {
+                p.recalculatePermissions();
+                anexarPadroes(p);
+                p.updateCommands(); // comandos que o jogador passou a ver (ou deixou de ver) no Tab
+            });
         }
+    }
+
+    // ------------------------------------------------------------------ Folia: pacotes padrão
+
+    /**
+     * Folia: o servidor dá a quem entra as permissões-pacote padrão (padrao: todos / op), mas não as permissões que
+     * elas incluem (filhas), então os comandos do pacote Jogador ficavam desconhecidos. Aqui elas são anexadas ao
+     * jogador, já expandidas. No Paper e no Purpur o próprio servidor faz isso: nada é anexado.
+     */
+    private final Map<java.util.UUID, org.bukkit.permissions.PermissionAttachment> anexos = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private void anexarPadroes(Player p) {
+        if (!Agenda.FOLIA) return;
+        var antigo = anexos.remove(p.getUniqueId());
+        if (antigo != null) {
+            try {
+                p.removeAttachment(antigo);
+            } catch (IllegalArgumentException ignorado) {
+                // já tinha saído
+            }
+        }
+        PluginManager pm = Bukkit.getPluginManager();
+        Map<String, Boolean> efetivas = new HashMap<>();
+        // os pacotes registrados pelo plugin cujo padrão vale para este jogador (todos, ou op para OPs). No Folia, a lista
+        // de permissões padrão do servidor só tem as que existiam ao ligar: as registradas depois (os pacotes) não entram.
+        for (String nome : registrados) {
+            Permission pacote = pm.getPermission(nome);
+            if (pacote == null || !pacote.getDefault().getValue(p.isOp())) continue;
+            efetivas.put(nome, true);
+            expandir(pm, pacote.getChildren(), false, efetivas, new HashSet<>());
+        }
+        if (Medidor.LIGADO) plugin.getLogger().info("[medir] pacotes padrão de " + p.getName() + " -> " + efetivas.size() + " permissão(ões)");
+        if (efetivas.isEmpty()) return;
+        var anexo = p.addAttachment(plugin);
+        efetivas.forEach(anexo::setPermission);
+        anexos.put(p.getUniqueId(), anexo);
+    }
+
+    private static void expandir(PluginManager pm, Map<String, Boolean> filhos, boolean inverter, Map<String, Boolean> saida, Set<String> vistos) {
+        for (var e : filhos.entrySet()) {
+            String nome = e.getKey().toLowerCase(Locale.ROOT);
+            boolean valor = e.getValue() ^ inverter;
+            saida.put(nome, valor);
+            Permission filha = pm.getPermission(nome);
+            if (filha != null && vistos.add(nome)) expandir(pm, filha.getChildren(), !valor, saida, vistos);
+        }
+    }
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void aoEntrar(org.bukkit.event.player.PlayerJoinEvent e) {
+        if (!Agenda.FOLIA) return;
+        anexarPadroes(e.getPlayer());
+        e.getPlayer().updateCommands();
+    }
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+    public void aoSair(org.bukkit.event.player.PlayerQuitEvent e) {
+        anexos.remove(e.getPlayer().getUniqueId());
     }
 
     /** Ao desligar o plugin: remove as permissões-pacote registradas. */

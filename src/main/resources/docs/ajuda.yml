@@ -410,6 +410,8 @@ modulos:
       - "- `/reparar`: só o item que está na sua mão."
       - "- `/reparar todos`: todo o inventário, inclusive a armadura vestida (exige `cpessencial.inventario.reparar.todos`)."
       - "Itens listados em `reparar.itens-bloqueados` (ex.: ELYTRA) nunca são reparados por comando. Cada forma tem seu cooldown."
+      - "# Containers virtuais"
+      - "Abrem a tela de um bloco sem precisar do bloco por perto: `/bancada` (mesa de trabalho), `/bigorna`, `/encantamento` (sem estantes por perto, os níveis são os mais baixos), `/rebolo`, `/cortador` (de pedras), `/tear`, `/cartografia` e `/ferraria` (mesa de ferraria). Cada um tem a sua permissão (`cpessencial.inventario.bancada`...), e o pacote VIP já vem com a `/bancada`. Com um nome, abre para outro jogador (`cpessencial.inventario.virtual.outros`)."
     comandos:
       invsee:
         parametros:
@@ -514,6 +516,54 @@ modulos:
         exemplos:
           - ["", "Repara o item que você está segurando."]
           - ["todos", "Repara tudo do inventário."]
+      bancada:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      bigorna:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      encantamento:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      rebolo:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      cortador:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      tear:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      cartografia:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
+      ferraria:
+        parametros:
+          jogador: "Abre para outro jogador (exige `cpessencial.inventario.virtual.outros`). Sem nada, abre para você."
+        exemplos:
+          - ["", "Abre para você."]
+          - ["Steve", "Abre para o Steve."]
 
   # ------------------------------------------------------------------ PLAYTIME
   playtime:
@@ -533,62 +583,93 @@ modulos:
   # ------------------------------------------------------------------ ALIASES
   aliases:
     guia:
-      - "Crie atalhos para **qualquer comando** do servidor: do Minecraft, do Paper ou de outros plugins. Já vem com `/gm` para `/gamemode` (aceita `0`–`3`, `s`, `c`, `a`, `sp`)."
+      - "Crie atalhos para **qualquer comando** do servidor: do Minecraft, do Paper ou de outros plugins."
+      - "# O /gm nativo"
+      - "Já vem com `/gm` para `/gamemode` (`/gm 1` ou `/gm c` = criativo; aceita `0`–`3`, `s`, `c`, `a`, `sp`). Ele é **nativo**: serve de exemplo, não fica no `aliases.yml` nem no Configurador e não pode ser alterado nem removido. Se outro plugin já tiver o `/gm`, ele cede o nome e fica desativado."
       - "# Variáveis no comando de destino"
       - "- `{args}`: tudo o que o jogador digitar depois do atalho."
       - "- `{1}`, `{2}`…: só o 1º, 2º… argumento."
       - "- `{jogador}`: o nome de quem usou."
       - "- Sem nenhuma delas, o que for digitado vai no final automaticamente."
+      - "# Abreviações"
+      - "Uma abreviação é uma palavra curta que o jogador digita logo depois do atalho, no lugar de uma palavra maior. É assim que o `/gm c` funciona como `/gm creative`."
+      - "Exemplo: o atalho `/hora` executa `time set {args}`. Com a abreviação `d -> day`, digitar `/hora d` é o mesmo que `/hora day`."
+      - "No jogo:"
+      - "- `/aliases editar <atalho> abreviacao <curta> <completa>` cria uma. Ex.: `/aliases editar hora abreviacao d day`. Várias curtas de uma vez, separadas por vírgula: `abreviacao d,dia day`."
+      - "- `/aliases editar <atalho> abreviacao remover <curta>` tira uma; `abreviacao limpar` tira todas."
+      - "- `/aliases editar <atalho>` mostra as abreviações que ele tem."
+      - "No Configurador (e no `aliases.yml`) é o campo `abreviacoes`: uma por linha, no formato `curta -> completa` (ex.: `\"d, dia -> day\"`)."
+      - "# Editar no jogo"
+      - "`/aliases editar <nome>` mostra os detalhes do atalho; `editar <nome> comando|descricao|permissao <valor>` muda cada parte (`descricao limpar`, `permissao nenhuma`). As mudanças valem na hora e ficam gravadas no `aliases.yml`."
+      - "Todo atalho fica com todos os campos no arquivo e no Configurador (comando, descrição, permissão, sobrescrever e abreviações), mesmo os que você não preencheu: esses ficam em branco, prontos para completar."
       - "# Conflitos"
-      - "Se o nome do atalho já existir no servidor (por exemplo, outro plugin tem `/gm`), o atalho fica **desativado** para não quebrar o outro plugin, e aparece um aviso no console. `/aliases forcar <nome>` faz o atalho substituir o comando que já existe."
+      - "Se o nome do atalho já existir no servidor (por exemplo, outro plugin tem o mesmo comando), o atalho fica **desativado** para não quebrar o outro plugin, e aparece um aviso no console. `/aliases forcar <nome>` faz o atalho substituir o comando que já existe."
       - "Atalhos criados no jogo funcionam na hora; o Tab passa a completar os argumentos deles depois de reiniciar."
     comandos:
       aliases:
         parametros:
-          "lista|criar|remover|forcar|verificar|info":
+          "lista|criar|editar|remover|forcar|verificar|info":
             - "O que fazer (sem informar: lista):"
             - "- lista: mostra seus atalhos e se estão ativos"
             - "- criar: cria um atalho (informe o nome e o comando de destino)"
+            - "- editar: mostra ou muda um atalho (comando, descrição, permissão e abreviações)"
             - "- remover: apaga um atalho"
             - "- forcar: faz o atalho substituir um comando que já existe (`sim`/`nao`)"
             - "- verificar: diz se um nome está livre ou quem já usa"
             - "- info: mostra de quem é um comando e os atalhos que ele já tem de fábrica"
-          nome: "O nome do atalho, sem a `/` (com `info`: o nome do comando que você quer analisar)."
-          comando: "Com `criar`: o comando de destino, sem a `/`, com as variáveis se quiser. Com `forcar`: `sim` ou `nao`."
+          nome: "O nome do atalho, sem a `/` (com `info`: o nome do comando que você quer analisar). O `/gm` nativo não pode ser editado, forçado nem removido."
+          comando: "Com `criar`: o comando de destino, sem a `/`, com as variáveis se quiser. Com `editar`: o que mudar e o valor novo (`comando gamemode creative`, `descricao Fica no criativo`, `permissao nenhuma`, `abreviacao c creative`). Com `forcar`: `sim` ou `nao`."
         exemplos:
-          - ["", "Lista os atalhos."]
+          - ["", "Lista os atalhos (o /gm nativo aparece como exemplo)."]
           - ["criar spawn warp spawn", "/spawn passa a fazer /warp spawn."]
-          - ["criar gmc gamemode creative {args}", "/gmc Steve deixa o Steve no criativo."]
+          - ["criar gmo gamemode {args}", "Cria o /gmo, que repassa tudo para o /gamemode."]
+          - ["editar gmo abreviacao c creative", "Abreviação: /gmo c passa a funcionar como /gmo creative."]
+          - ["editar gmo abreviacao 1,c creative", "O mesmo, para /gmo 1 e /gmo c de uma vez."]
+          - ["editar gmo abreviacao remover 1", "Tira a abreviação 1."]
+          - ["editar gmo descricao Muda o modo de jogo", "Muda o texto da ajuda."]
+          - ["editar gmo", "Mostra o comando, a descrição, a permissão e as abreviações do /gmo."]
           - ["verificar gm", "Mostra se /gm está livre ou quem já usa."]
           - ["info gamemode", "Mostra o dono do /gamemode e seus atalhos."]
-          - ["forcar gm", "O /gm substitui o comando que já existia."]
+          - ["forcar gmo", "O /gmo substitui o comando que já existia com esse nome."]
 
-  # ------------------------------------------------------------------ ÁRVORES
-  arvores:
+  # ------------------------------------------------------------------ CLUSTER
+  cluster:
     guia:
-      - "Derrube a árvore inteira de uma vez, como no plugin TreeAssist, e deixe o mundo se reflorestar sozinho."
+      - "Quebre um bloco e o grupo inteiro vem junto: o **veio de minério** todo, a **árvore** inteira ou outros grupos que você criar. O antigo módulo Árvores agora faz parte dele."
       - "# Como usar"
-      - "- Segure **qualquer machado** e quebre o tronco **de baixo** da árvore (o que está apoiado na terra)."
-      - "- Todos os troncos da árvore caem, inclusive os galhos e as árvores grossas de 2x2 e as do Nether."
-      - "- A madeira vai direto para o seu inventário (o que não couber cai no seu pé). Dá para mudar em `destino-dos-itens`."
-      - "- Depois de um segundo, uma muda da mesma espécie é plantada onde a árvore estava."
-      - "- Quer quebrar só um bloco? Fique **agachado** (Shift)."
-      - "# O que NÃO é derrubado"
-      - "- Construções: só cai o que tem **folhas naturais** encostadas (folhas colocadas por jogadores não contam) e está apoiado na terra."
-      - "- Áreas protegidas: cada tronco é quebrado como se o próprio jogador quebrasse, então plugins de proteção de terreno valem normalmente."
-      - "- Estruturas grandes demais (mais de `limite-de-troncos`)."
-      - "# Mudas protegidas"
-      - "As mudas plantadas **pelo módulo** não podem ser quebradas (nem o bloco embaixo delas, nem por água, pistão ou explosão) por quem não tem `cpessencial.arvores.quebrar-mudas`. Quando a muda vira árvore, a proteção acaba. Mudas plantadas por jogadores nunca são protegidas. Desligue com `mudas-protegidas: false`."
-      - "Este módulo não tem comandos: tudo acontece ao quebrar a árvore. Quem pode usar: `cpessencial.arvores.usar` (vem no pacote Jogador)."
+      - "- Segure a ferramenta certa (picareta para minérios, machado para troncos) e quebre **um** bloco: todos os blocos iguais encostados nele quebram em seguida."
+      - "- Por padrão funciona **em pé**; **agachado** (Shift) você quebra só um bloco, como no Minecraft normal. Isso muda em `ativacao` (`em-pe`, `agachado` ou `sempre`)."
+      - "- Cada bloco é quebrado como se você mesmo quebrasse: plugins de proteção de terreno valem, a ferramenta gasta (com Inquebrável), **Fortuna** e **Toque Suave** valem para todos os blocos e a experiência sai normalmente."
+      - "- Os itens vão para o seu inventário (`destino-dos-itens`) e a experiência vai direto para você, consertando com Remendo (`destino-da-experiencia`)."
+      - "- Com `proteger-ferramenta`, o Cluster para antes de a ferramenta quebrar."
+      - "# O menu /cluster"
+      - "Cada jogador liga ou desliga o Cluster, escolhe como ele ativa (em pé, agachado ou sempre) e quais grupos quer usar. Com `jogador-escolhe: false`, todos usam o que está no arquivo e o menu só mostra como funciona."
+      - "# Grupos"
+      - "Os grupos ficam em `grupos`: cada um tem os `blocos` que quebram juntos e as `ferramentas` que servem. Blocos e ferramentas aceitam nomes do Minecraft (`DIAMOND_ORE`) e tags com # (`#logs`, `#iron_ores`, `#pickaxes`). Vêm prontos: **Minérios** e **Árvores** (ligados), **Areia e cascalho** e **Cogumelos gigantes** (desligados). No configurador dá para criar, duplicar e apagar grupos."
+      - "- `mesmo-tipo`: só junta blocos do mesmo tipo (ferro com ferro). O minério de ardósia conta como o comum."
+      - "- `limite`: máximo de blocos de uma vez. `ativacao` fixa como o grupo ativa para todos. `permissao` exige uma permissão extra."
+      - "- `exigir-ferramenta-certa`: só funciona com a ferramenta que o bloco pede para soltar itens (diamante precisa de picareta de ferro ou melhor)."
+      - "# Árvores"
+      - "O grupo com `arvore: true` só derruba árvores **naturais**: o tronco precisa estar sobre a terra e ter folhas naturais encostadas, então casas e construções de madeira ficam a salvo. A muda da mesma espécie é replantada e fica protegida até crescer (quem tem `cpessencial.cluster.quebrar-mudas` pode quebrar). As regras ficam na seção `arvores`."
+      - "Quem pode usar: `cpessencial.cluster.usar` (vem no pacote Jogador). As permissões antigas `cpessencial.arvores.*` continuam valendo."
+    comandos:
+      cluster:
+        parametros:
+          "ligar|desligar": "Atalho para ligar ou desligar o Cluster para você. Sem nada, abre o menu."
+        exemplos:
+          - ["", "Abre o menu do Cluster."]
+          - ["desligar", "Desliga o Cluster: você volta a quebrar um bloco de cada vez."]
+          - ["ligar", "Liga de novo."]
 
   # ------------------------------------------------------------------ ENTIDADES
   entidades:
     guia:
-      - "Limpe o mundo de uma vez: mobs, itens caídos no chão, orbes de xp, flechas, barcos e carrinhos. É o `/killall` do cpEssencial, em português."
+      - "Limpe o mundo de uma vez: mobs, itens caídos no chão, orbes de xp, flechas, barcos e carrinhos."
       - "# Como usar"
       - "- `/remover <tipo>` remove tudo daquele tipo no mundo onde você está."
       - "- Acrescente um número para limitar a um raio ao seu redor: `/remover itens 50`."
       - "- Ou o nome de outro mundo (`/remover hostis world_nether`), ou `todos` para todos os mundos."
+      - "- Pelo nome `/killall`, sem nada, remove os `mobs` do mundo onde você está (o mesmo que `/killall mobs`). O `/remover` e o `/eliminar` sem nada mostram como usar."
       - "- Pelo console, sem informar o lugar, vale para todos os mundos."
       - "# O que é protegido"
       - "- Jogadores **nunca** são removidos."
@@ -613,7 +694,7 @@ modulos:
             - "- `barcos` / `carrinhos`: barcos e carrinhos de mina"
             - "- `tudo`: mobs, itens, xp e flechas"
             - "- nome de um mob do Minecraft: `zombie`, `creeper`, `cow`, `villager`..."
-            - "Também aceita os nomes em inglês do Essentials: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
+            - "Também aceita os nomes em inglês: all, hostile, animals, tamed, named, drops, arrows, boats, minecarts."
           "raio|mundo|todos": ["Onde remover.", "- um número: só num raio de X blocos ao seu redor", "- nome de um mundo: só nele", "- `todos`: em todos os mundos", "- sem informar: no mundo onde você está"]
         exemplos:
           - ["hostis", "Remove os monstros do seu mundo."]
@@ -724,30 +805,165 @@ modulos:
         exemplos:
           - ["", "Mostra quanto falta da sua pena, o motivo e quem prendeu."]
 
+  # ------------------------------------------------------------------ GESTÃO
+  gestao:
+    guia:
+      - "Os comandos do dia a dia da equipe para cuidar dos jogadores, sem sair do jogo."
+      - "# Invisível (/vanish)"
+      - "- Quem está invisível some para os jogadores (inclusive da lista do TAB e do popup da lista de servidores), entra e sai sem aviso, não pega itens do chão e os mobs não o atacam."
+      - "- A equipe com `cpessencial.gestao.vanish.ver` continua vendo. Com `vanish.continuar-ao-voltar`, quem sai invisível volta invisível."
+      - "# Jogadores"
+      - "- `/deus` (não leva dano nem sente fome), `/voar`, `/velocidade` (de 1 a 10) e `/modojogo`, para você ou para outro jogador (permissões `.outros`)."
+      - "- `/silenciar <jogador> [tempo] [motivo]` tira o chat (e os comandos de mensagem de `silenciar.comandos-bloqueados`); sem tempo, é para sempre. `/dessilenciar` devolve."
+      - "- `/apagarfogo`, `/queimar` e `/relampago`."
+      - "# Informações"
+      - "- `/visto` diz quando o jogador foi visto pela última vez, `/info` mostra tudo sobre quem está online, `/perto` lista quem está perto e `/posicao` mostra as coordenadas."
+      - "# Servidor"
+      - "- `/anunciar` manda um anúncio para todos, `/expulsartodos` tira todos do servidor (menos você e quem tem `cpessencial.gestao.expulsartodos.imune`) e `/sudo` faz um jogador usar um comando (ou falar, com `c:` na frente)."
+      - "Cada comando tem a sua permissão (`cpessencial.gestao.<comando>`); por padrão, só os OPs. O pacote Moderador já vem com os mais usados."
+    comandos:
+      vanish:
+        parametros:
+          jogador: "Deixar outro jogador invisível (exige `cpessencial.gestao.vanish.outros`). Sem ele, é você."
+        exemplos:
+          - ["", "Você fica invisível (de novo: volta a aparecer)."]
+          - ["Steve", "O Steve fica invisível."]
+      deus:
+        parametros:
+          jogador: "Outro jogador (exige `cpessencial.gestao.deus.outros`). Sem ele, é você."
+        exemplos:
+          - ["", "Liga/desliga o seu modo deus."]
+          - ["Steve", "Liga/desliga o do Steve."]
+      voar:
+        parametros:
+          jogador: "Outro jogador (exige `cpessencial.gestao.voar.outros`). Sem ele, é você."
+        exemplos:
+          - ["", "Liga/desliga o seu voo."]
+      velocidade:
+        parametros:
+          "1-10|padrao": "A velocidade: 1 = normal, 10 = o máximo. `padrao` volta ao normal."
+          "voo|andar": "Qual velocidade mudar. Sem informar: a de voo se você estiver voando, senão a de andar."
+          jogador: "Outro jogador (exige `cpessencial.gestao.velocidade.outros`)."
+        exemplos:
+          - ["3", "Velocidade 3 (de voo se estiver voando)."]
+          - ["5 andar", "Anda na velocidade 5."]
+          - ["padrao voo Steve", "A velocidade de voo do Steve volta ao normal."]
+      modojogo:
+        parametros:
+          "criativo|sobrevivencia|aventura|espectador": "O modo de jogo (também vale 0-3, c, s, a e sp)."
+          jogador: "Outro jogador (exige `cpessencial.gestao.modojogo.outros`)."
+        exemplos:
+          - ["criativo", "Você fica no criativo."]
+          - ["s Steve", "O Steve vai para o sobrevivência."]
+      silenciar:
+        parametros:
+          jogador: "Quem silenciar (online ou que já entrou no servidor)."
+          tempo: "Por quanto tempo (ex.: `30m`, `2h`, `1d`). Sem tempo: para sempre."
+          motivo: "O motivo, que o jogador vê."
+        exemplos:
+          - ["Steve 30m Spam no chat", "O Steve fica 30 minutos sem falar."]
+          - ["Steve", "O Steve fica sem falar até ser dessilenciado."]
+      dessilenciar:
+        parametros:
+          jogador: "Quem pode falar de novo."
+        exemplos:
+          - ["Steve", "O Steve pode falar no chat de novo."]
+      visto:
+        parametros:
+          jogador: "O nome do jogador."
+        exemplos:
+          - ["Steve", "Mostra há quanto tempo o Steve não entra (ou que está online)."]
+      info:
+        parametros:
+          jogador: "Um jogador online (o IP só aparece com `cpessencial.gestao.info.ip`)."
+        exemplos:
+          - ["Steve", "Mostra vida, posição, modo, voo, se está invisível ou silenciado..."]
+      sudo:
+        parametros:
+          jogador: "Quem vai usar o comando."
+          "comando|c:mensagem": "O comando, sem a barra (ex.: `spawn`), ou `c:` e uma mensagem para ele falar no chat."
+        exemplos:
+          - ["Steve spawn", "O Steve usa /spawn."]
+          - ["Steve c:Olá a todos!", "O Steve diz \"Olá a todos!\" no chat."]
+      anunciar:
+        parametros:
+          mensagem: "O texto do anúncio (aceita cores: `&a`, `<red>`...)."
+        exemplos:
+          - ["Evento na arena em 5 minutos!", "Todos recebem o anúncio."]
+      expulsartodos:
+        parametros:
+          motivo: "O motivo, que aparece na tela de quem sai."
+        exemplos:
+          - ["Reinício para atualização", "Tira todos do servidor com esse motivo."]
+      perto:
+        parametros:
+          raio: "Até quantos blocos procurar (padrão em `perto.raio-padrao`)."
+        exemplos:
+          - ["", "Jogadores a até 100 blocos de você."]
+          - ["30", "Jogadores a até 30 blocos."]
+      posicao:
+        parametros:
+          jogador: "Outro jogador (exige `cpessencial.gestao.posicao.outros`). Sem ele, é você."
+        exemplos:
+          - ["", "Mostra as suas coordenadas."]
+          - ["Steve", "Mostra as coordenadas do Steve."]
+      apagarfogo:
+        parametros:
+          jogador: "Outro jogador (exige `cpessencial.gestao.apagarfogo.outros`). Sem ele, é você."
+        exemplos:
+          - ["Steve", "Apaga o fogo do Steve."]
+      queimar:
+        parametros:
+          jogador: "Quem vai pegar fogo."
+          segundos: "Por quantos segundos (padrão: 5)."
+        exemplos:
+          - ["Steve 10", "O Steve pega fogo por 10 segundos."]
+      relampago:
+        parametros:
+          jogador: "Em quem cai o raio. Sem ele: onde você está olhando."
+        exemplos:
+          - ["Steve", "Cai um raio no Steve."]
+          - ["", "Cai um raio no bloco que você está olhando."]
+
   # ------------------------------------------------------------------ NICK
   nick:
     guia:
-      - "Com `/nick` o jogador escolhe como aparece no **chat** e na **lista do TAB**. O nome acima da cabeça não muda (o Minecraft não permite isso sem plugins extras)."
+      - "O jogador escolhe como aparece no **chat** e na **lista do TAB**."
+      - "- `/nick Pedrinho` muda o seu; `/nick off` (ou o seu próprio nome) volta ao normal."
+      - "- `/nick Steve Pedrinho` muda o do Steve (`cpessencial.nick.outros`); `/nick Steve off` tira. O jeito antigo (`/nick Pedrinho Steve`) também funciona."
+      - "- Os comandos que pedem um jogador também o acham pelo apelido: `/tp Pedrinho`, `/curar Pedrinho` (`apelido-nos-comandos`)."
       - "# Cores"
-      - "O apelido aceita `&a`, `&#FF8800` e MiniMessage (`<red>`, `<gradient:red:gold>`), mas cada tipo precisa de permissão: `cpessencial.nick.cores` (cores), `cpessencial.nick.formatacao` (negrito, itálico...) e `cpessencial.nick.gradiente` (gradiente e arco-íris). O que a pessoa não pode usar é retirado. Clique, hover e outras tags nunca são aceitas."
+      - "O apelido aceita `&a`, `&#FF8800` e MiniMessage (`<red>`, `<gradient:red:gold>`), mas cada tipo precisa de permissão:"
+      - "- `cpessencial.nick.cores` todas as cores, ou `cpessencial.nick.cor.<cor>` uma só (ex.: `cpessencial.nick.cor.gold`)."
+      - "- `cpessencial.nick.hex` cores hex; `cpessencial.nick.gradiente` gradiente e arco-íris."
+      - "- `cpessencial.nick.formatacao` negrito, itálico, sublinhado e riscado, ou `cpessencial.nick.formato.<formato>` um só; `cpessencial.nick.magico` letras embaralhadas."
+      - "- `cpessencial.nick.so-cores` deixa mudar só as cores do próprio nome (ex.: `/nick &6Steve`), sem trocar as letras."
+      - "O que a pessoa não pode usar é retirado. Clique, hover e outras tags nunca são aceitas."
       - "# Regras"
-      - "- Tamanho entre `tamanho-minimo` e `tamanho-maximo` letras (as cores não contam)."
-      - "- Só os caracteres de `caracteres-permitidos` (padrão: letras, números e _)."
-      - "- Nada das `palavras-proibidas` (admin, staff...)."
+      - "- Tamanho entre `tamanho-minimo` e `tamanho-maximo` letras (`contar-cores-no-tamanho` faz as cores contarem)."
+      - "- Só os caracteres de `caracteres-permitidos` (padrão: letras, números e _); `cpessencial.nick.caracteres-livres` libera."
+      - "- Nada das `palavras-proibidas` (admin, staff...), que também aceitam expressões regulares com `regex:`; `cpessencial.nick.ignorar-proibidas` libera."
       - "- Não dá para usar o nome de outro jogador nem um apelido que outro já usa."
-      - "Quem tem `cpessencial.nick.livre` ignora essas regras (menos o tamanho). `prefixo-de-apelido` coloca um sinal antes de todo apelido (ex.: `~`) para ninguém se passar por outro."
+      - "`cpessencial.nick.livre` ignora todas as regras (menos o tamanho). `prefixo-de-apelido` coloca um sinal antes de todo apelido (ex.: `~`) para ninguém se passar por outro; quem tem `cpessencial.nick.sem-prefixo` aparece sem ele."
+      - "# Outras opções"
+      - "- `mudar-nome-no-chat` e `mudar-na-lista-tab`: onde o apelido aparece."
+      - "- `apelido-em-qualquer-chat`: o apelido aparece em qualquer plugin de chat, mesmo nos que escrevem o nome da conta, sem configurar nada neles (também nos comandos de canal, como `/g oi`)."
+      - "- `integrar-com-tab`: com o plugin TAB, o apelido entra sozinho na lista. Para outros plugins (scoreboard, hologramas...), use `%cpessencial_nick%` com o PlaceholderAPI."
+      - "- `adicionar-tag-do-luckperms`: põe o prefixo e o sufixo do LuckPerms junto do nome."
+      - "- `esconder-quando-invisivel`: quem está invisível por um plugin de vanish volta ao nome real enquanto estiver invisível."
       - "# Descobrindo quem é quem"
       - "`/nomereal <apelido>` mostra o nome verdadeiro (aceita parte do apelido) e `/nicks` abre um menu com quem está online usando apelido."
     comandos:
       nick:
         parametros:
+          jogador: "Mudar o apelido de outro jogador (exige `cpessencial.nick.outros`). Sem ele, muda o seu."
           "apelido|off": ["O novo apelido, ou `off` para voltar ao nome normal.", "- aceita cores conforme as suas permissões: `&aSteve`, `<gradient:red:gold>Steve`"]
-          jogador: "Mudar o apelido de outro jogador (exige `cpessencial.nick.outros`)."
         exemplos:
           - ["Pedrinho", "Você passa a aparecer como Pedrinho."]
-          - ["&6Pedrinho", "Apelido dourado (precisa de cpessencial.nick.cores)."]
+          - ["&6Pedrinho", "Apelido dourado (precisa de cpessencial.nick.cores ou cpessencial.nick.cor.gold)."]
           - ["off", "Volta ao seu nome normal."]
-          - ["Pedrinho Steve", "Muda o apelido do Steve."]
+          - ["Steve Pedrinho", "Muda o apelido do Steve."]
+          - ["Steve off", "Tira o apelido do Steve."]
       nomereal:
         parametros:
           apelido: "O apelido (ou parte dele) para descobrir quem é."
@@ -770,6 +986,12 @@ modulos:
       - "- `gerar-documentacao` e `configurador` ligam ou desligam a criação desta página e do CONFIGURADOR.html."
       - "# /cpessencial"
       - "`/cpessencial comandos` mostra a qualquer jogador os comandos que ele pode usar, separados por módulo (passe o mouse para ver detalhes). As outras opções são só para admins (`cpessencial.admin`)."
+      - "# Banco de dados"
+      - "Em `banco-de-dados` (ou na aba **Banco de dados** do Configurador) os dados do plugin (warps, casas, kits, contas, tempo de jogo...) podem ir para um banco: **sqlite** ou **h2** (um arquivo, sem instalar nada), **mysql**, **mariadb**, **postgresql** ou **mongodb**. Vem **desligado**: os dados ficam nos arquivos da pasta `dados/`, o suficiente para a maioria dos servidores."
+      - "- Ligado, cada arquivo de dados vira um registro no banco. O plugin lê tudo ao ligar e grava fora do tick do servidor, e a cópia em `dados/` continua sendo gravada (se o banco cair, nada se perde). Na primeira vez, o que já está em `dados/` vai para o banco sozinho."
+      - "- sqlite e mysql usam o driver que já vem no Paper; os outros baixam o driver oficial do Maven Central na primeira vez (conferido pelo SHA-256) para `bibliotecas/`."
+      - "- A senha e o `uri` nunca aparecem nas páginas. Se o banco não conectar, o servidor continua com os arquivos locais e o erro aparece no console. `/cpessencial banco` mostra se está conectado. Mudanças aqui valem ao reiniciar."
+      - "- Vários servidores no mesmo banco: use um `prefixo-das-tabelas` para cada um (ex.: `lobby_`, `survival_`)."
     comandos:
       cpessencial:
         parametros:
@@ -777,16 +999,22 @@ modulos:
             - "O que fazer (sem informar: mostra a versão, uma descrição do plugin e os argumentos que você pode usar):"
             - "- comandos: lista os comandos que você pode usar, por módulo (liberado para todos)"
             - "- recarregar: relê todos os arquivos de configuração sem reiniciar"
-            - "- modulos: mostra os módulos ligados e desligados"
+            - "- modulos: mostra os módulos ligados e desligados (clique num módulo ligado para ver os comandos dele)"
             - "- pacotes: mostra os pacotes de permissões do pacotes.yml, os avisos e o comando pronto do LuckPerms"
             - "- versao: o mesmo que sem argumento"
-          modulo: "Com `comandos`: mostra só os comandos de um módulo (ex.: `teleporte`)."
+            - "- banco: mostra se o banco de dados está conectado (só admins)"
+            - "- paginas: links para abrir o Configurador e a Documentação no navegador, com os botões [Abrir no navegador] e [Copiar endereço] (só admins). Atalhos: `/cpe configurador` e `/cpe documentacao`. O Minecraft não abre arquivos do computador direto pelo chat, então o botão Abrir pede ao servidor para abrir o navegador: funciona quando você joga no mesmo computador do servidor. De outro computador, use [Copiar endereço] ou baixe o arquivo pelo painel da hospedagem."
+          modulo: "O id ou o nome de um módulo (ex.: `teleporte`). Sozinho (`/cpessencial teleporte`) mostra os comandos dele, o mesmo que `/teleporte ?`; com `comandos`, mostra só os comandos dele na lista."
           pagina: "No formato chat, se a lista não couber no chat aberto (tecla T; `linhas-do-chat` no config.yml), ela vem em páginas. Ex.: `/cpessencial comandos 2` ou `/cpessencial comandos teleporte 2`. Também dá para clicar em [Próxima »] no chat."
         exemplos:
           - ["comandos", "Seus comandos, separados por módulo."]
           - ["comandos warps", "Só os comandos de warps."]
+          - ["teleporte", "Os comandos do módulo Teleporte (o mesmo que /teleporte ?)."]
           - ["recarregar", "Aplica as mudanças feitas nos arquivos."]
           - ["pacotes", "Confere os pacotes de permissões."]
+          - ["banco", "Mostra se o banco de dados está ligado e conectado."]
+          - ["paginas", "Links clicáveis para abrir o Configurador e a Documentação no navegador."]
+          - ["configurador", "Só o link do Configurador."]
 
   # ------------------------------------------------------------------ TUTORIAL E AJUDA
   tutorial:
@@ -984,6 +1212,137 @@ modulos:
         exemplos:
           - ["vip", "Apaga o kit vip."]
 
+  # ------------------------------------------------------------------ VITRINE
+  vitrine:
+    guia:
+      - "Como o servidor aparece na **lista de servidores** do Minecraft, antes de entrar: o MOTD, o ícone, a contagem de jogadores e o **popup** que aparece ao passar o mouse na contagem. Os textos ficam no próprio `modulos/vitrine.yml`."
+      - "**Prévia 1:1:** como fica de verdade só dá para ver no configurador (Identidade visual › Vitrine). Lá a prévia mede a largura de cada letra do Minecraft e mostra a centralização, os degradês, o ícone, a contagem e o popup enquanto você digita. No jogo, `/vitrine` mostra os textos no chat."
+      - "# MOTD"
+      - "- Quantos você quiser em `motd.lista`, sorteados ou em ordem (`motd.escolha`). Cada um pode aparecer para todos, só para quem já entrou ou só para visitantes (`para`), com ícone e popup próprios."
+      - "- **Centralização automática** (`motd.centralizar`): o plugin mede as letras e centraliza as duas linhas."
+      - "- **{jogador}**: o plugin lembra quem entrou por cada IP (guarda só um código, não o IP) e mostra o nome na lista: \"Olá, Steve!\". Para quem nunca entrou, vale `motd.visitante`."
+      - "- **Ícones**: ponha PNGs na pasta `icones/` (de qualquer tamanho: o plugin ajusta para 64x64) e escolha um por MOTD ou um padrão."
+      - "- **Contagem regressiva**: escreva `{contagem-regressiva}` num texto e ele mostra quanto falta para a data de `contagem-regressiva.data` (ex.: \"Abre em 3d 4h 12min\"). Bom para anunciar a abertura do servidor, uma temporada ou um evento."
+      - "# Contagem de jogadores"
+      - "O número de jogadores à direita do nome do servidor (`contagem-de-jogadores`): máximo fixo ou sempre +1 (`maximo`), esconder (`???`) ou um texto no lugar dos números (`texto`, ex.: \"● Aberto\")."
+      - "# Popup da contagem"
+      - "O que aparece ao passar o mouse na quantidade de jogadores (`popup`):"
+      - "- **Um texto seu** (o padrão), em três partes: `cabecalho`, `corpo` e `rodape`, com as variáveis `{online}`, `{max}`, `{equipe}` (equipe online), `{servidor}`, `{jogador}`, `{versao}`, `{data}`, `{hora}` e `{contagem-regressiva}`."
+      - "- **Lista de quem está online** (opcional, `popup.jogadores.mostrar: true`): troca o corpo pelos nomes, um por linha, no `formato` que você quiser: com o **apelido** do módulo Nick, a **tag do LuckPerms** (`{tag}`), um **limite** de nomes e a **ordem por grupo** (`group.<nome>` do LuckPerms). Quem está **invisível** (vanish) não aparece, e quando ninguém está online valem as linhas de `jogadores.ninguem-online`."
+      - "- **Centralização** das linhas umas em relação às outras."
+      - "- Cada MOTD e a manutenção podem ter um popup próprio."
+      - "Só as 16 cores básicas do Minecraft aparecem no popup (cores #hex e degradês viram a cor básica mais próxima). Quando o popup tem menos linhas que jogadores online, o próprio Minecraft acrescenta \"... e mais X\" no fim."
+      - "# Manutenção"
+      - "`/manutencao ligar` deixa só a equipe entrar (`cpessencial.vitrine.manutencao.entrar`, OPs e a lista `manutencao.liberados`), tira quem não pode ficar e troca o MOTD, o ícone, a contagem e o popup pelos da seção `manutencao`. `/manutencao desligar` volta ao normal."
+      - "Em servidores que atualizaram de uma versão anterior, o módulo começa **desligado** (para não trocar o seu MOTD sem você pedir): ligue em Geral › Ligar/desligar módulos."
+    comandos:
+      vitrine:
+        exemplos:
+          - ["", "Abre um menu com a prévia de cada MOTD (passe o mouse em cada um), do popup da contagem, da contagem de jogadores e da manutenção."]
+      manutencao:
+        parametros:
+          "ligar|desligar": "Liga ou desliga a manutenção. Sem nada, diz se está ligada."
+        exemplos:
+          - ["ligar", "Só a equipe entra; quem não pode sai do servidor."]
+          - ["desligar", "Todos podem entrar de novo."]
+
+  # ------------------------------------------------------------------ CHAT
+  chat:
+    guia:
+      - "Ferramentas para **organizar e acompanhar** o chat. O módulo **não muda o formato** das mensagens: funciona junto com qualquer plugin de chat. Ele só bloqueia mensagens (chat travado, chat lento, repetição) antes de o plugin de chat montar a dele, e guarda as últimas mensagens na memória."
+      - "Os comandos têm nomes em português para não brigar com os de plugins de chat (`/clearchat`, `/cc`, `/mutechat`...). Quer outro nome? Acrescente na lista do comando no `chat.yml`."
+      - "# Limpar o chat"
+      - "`/limparchat` limpa o seu chat. `/limparchat todos` (`cpessencial.chat.limpar.todos`) limpa o de todos, menos de quem tem `cpessencial.chat.limpar.imune` (a equipe continua vendo o histórico). Vai uma mensagem só com várias linhas em branco (`limpar.linhas`), sem pesar no servidor."
+      - "# Travar e chat lento"
+      - "- `/travarchat [motivo]` trava o chat: só quem tem `cpessencial.chat.falar-travado` fala. O mesmo comando destrava."
+      - "- `/chatlento 5` faz cada jogador esperar 5 segundos entre uma mensagem e outra (aceita `30s`, `1m`...; `/chatlento desligar` volta ao normal). `cpessencial.chat.bypass` ignora."
+      - "- `bloquear-repeticao` (desligado por padrão) bloqueia a mesma mensagem repetida em seguida."
+      - "O chat travado e o lento continuam valendo depois de reiniciar (ficam em `dados/chat.yml`)."
+      - "# Acompanhar"
+      - "- `/espiarcomandos` mostra os comandos que os outros digitam. Os de senha e e-mail (`espiar.nunca-mostrar`) nunca aparecem, nem os de quem tem `cpessencial.chat.espiar.imune`."
+      - "- `/historicochat <jogador>` mostra as últimas mensagens de um jogador (`historico.mensagens-por-jogador`), também de quem saiu há pouco. Ficam só na memória."
+    comandos:
+      limparchat:
+        parametros:
+          todos: "Limpa o chat de todos os jogadores (exige `cpessencial.chat.limpar.todos`). Sem nada, limpa só o seu."
+        exemplos:
+          - ["", "Limpa o seu chat."]
+          - ["todos", "Limpa o chat de todos (a equipe imune continua com o dela)."]
+      travarchat:
+        parametros:
+          motivo: "Aparece no aviso para todos. Opcional; o mesmo comando sem nada destrava."
+        exemplos:
+          - ["Evento começando", "Trava o chat e avisa o motivo."]
+          - ["", "Destrava (se estiver travado)."]
+      chatlento:
+        parametros:
+          "tempo|desligar":
+            - "O tempo mínimo entre as mensagens de cada jogador:"
+            - "- um número: segundos (`5`)"
+            - "- um tempo: `30s`, `1m`"
+            - "- desligar: volta ao normal"
+        exemplos:
+          - ["5", "Uma mensagem a cada 5 segundos por jogador."]
+          - ["desligar", "Volta ao normal."]
+      espiarcomandos:
+        exemplos:
+          - ["", "Liga ou desliga ver os comandos dos outros jogadores."]
+      historicochat:
+        parametros:
+          jogador: "O jogador (pode ter saído há pouco)."
+          quantidade: "Quantas mensagens mostrar (padrão 10, até o limite do chat.yml)."
+        exemplos:
+          - ["Steve", "As últimas 10 mensagens do Steve."]
+          - ["Steve 20", "As últimas 20."]
+
+  # ------------------------------------------------------------------ DISCORD
+  discord:
+    guia:
+      - "Liga o servidor do Minecraft a um servidor do **Discord** por um bot: o chat dos dois lados, entradas, saídas, mortes, conquistas e anúncios no Discord, o **status** do bot, comandos no Discord, uma **cópia do console** e o **vínculo de contas**. O módulo vem **desligado**: ligue em `config.yml` (`modulos: discord: true`) depois de configurar o bot."
+      - "# Criando o bot (uma vez só)"
+      - "- Em **discord.com/developers/applications**, clique em **New Application** e dê um nome."
+      - "- Na aba **Bot**, clique em **Reset Token** e cole o token em `token`. **O token é uma senha:** o plugin nunca mostra o token no console nem nas páginas (o configurador só diz se ele está preenchido)."
+      - "- Ainda na aba **Bot**, ligue **MESSAGE CONTENT INTENT** (sem isso, o chat do Discord não chega ao jogo)."
+      - "- Em **OAuth2 › URL Generator**, marque `bot` e `applications.commands` e as permissões **View Channels**, **Send Messages**, **Read Message History** e **Manage Webhooks**. Só para o vínculo com cargos e apelidos: **Manage Roles** e **Manage Nicknames**. Abra o link gerado e adicione o bot ao seu Discord."
+      - "- No Discord, ligue o **Modo de desenvolvedor** (Configurações › Avançado). Clique com o botão direito no servidor e nos canais e use **Copiar ID**: o do servidor vai em `servidor-id` e os dos canais em `canais`."
+      - "# Canais e mensagens"
+      - "Em `canais`, cada canal do Discord ganha um **nome** (`principal`, `equipe`, `console`... crie outros à vontade). Em `enviar` você escolhe o canal de cada coisa (`\"\"` = não envia), e em `formatos` como ela aparece, com o jeito de escrever do Discord (`**negrito**`, `*itálico*`)."
+      - "- O chat vai com o **nome e a cabeça do jogador** (`webhook`), como se fosse ele falando. Sem a permissão Manage Webhooks, vai como mensagem do bot."
+      - "- **Ninguém consegue marcar** `@everyone`, `@here`, pessoas ou cargos pelo jogo, e a formatação digitada no jogo aparece como texto."
+      - "- Quem está **invisível** (vanish) ou **silenciado** (módulo Gestão) não aparece no Discord. As mensagens de morte do módulo Mensagens de Eventos também vão (sem o ícone do jogo, o formato já tem o seu)."
+      - "- `incluir-chat-cancelado`: alguns plugins de chat cancelam a mensagem e enviam do jeito deles; com `true` essas também vão."
+      - "# Do Discord para o jogo"
+      - "As mensagens dos canais de `do-discord.canais` aparecem no jogo no `formato` escolhido, com o **nome** e a **cor do cargo** da pessoa. Menções viram `@nome`, e `[anexo]` abre a imagem ou o arquivo. **Nada do que é digitado no Discord vira cor, clique ou comando no jogo**: só `**negrito**`, `*itálico*`, `__sublinhado__` e `~~riscado~~` são convertidos (`converter-formatacao`). Dá para limitar a quem vinculou a conta (`so-vinculados`) ou a alguns cargos (`cargos-permitidos`)."
+      - "# Comandos no Discord"
+      - "- `/lista`: quem está online."
+      - "- `/vincular codigo` e `/desvincular`: o vínculo de contas (abaixo)."
+      - "- `/executar comando`: roda um comando no console do servidor e mostra a resposta. Vem **desligado** e só funciona para os cargos de `cargos-do-executar`."
+      - "Os nomes e as descrições desses comandos seguem o idioma do plugin. Os comandos de `comandos-bloqueados` (`stop`, `op`...) nunca rodam pelo Discord, e tudo o que é executado fica registrado no console com o nome e o ID de quem pediu."
+      - "# Console no Discord"
+      - "`console.canal` recebe uma cópia do console a cada 2 segundos, com os **IPs escondidos** (`esconder-ips`). Com `executar-comandos: true`, o que os cargos de `console.cargos` escrevem nesse canal vira comando do console. Deixe esse canal **privado**: o console mostra informações do servidor."
+      - "# Vínculo de contas"
+      - "O jogador usa `/vincular` no jogo e recebe um **código** (vale `codigo-expira-minutos` minutos); no Discord, usa `/vincular` com o código. Muitos códigos errados bloqueiam novas tentativas daquela conta do Discord por alguns minutos. Depois de vinculado:"
+      - "- `cargo-de-vinculado` dá um cargo a quem vinculou, e `apelido-no-discord` troca o apelido no Discord pelo nome do Minecraft."
+      - "- `cargos-do-minecraft` (`permissão -> ID do cargo`): quem tem a permissão ganha o cargo no Discord. Com o LuckPerms, todo grupo dá a permissão `group.<nome>`."
+      - "- `cargos-do-discord` (`ID do cargo -> grupo`): quem tem o cargo ganha o grupo no Minecraft, pelos comandos `dar-grupo` e `tirar-grupo` (o padrão é do LuckPerms). Os cargos e grupos são conferidos quando o jogador entra e quando vincula ou desvincula."
+      - "- `exigir-para-entrar: true`: só entra quem vinculou. Quem não vinculou vê o código na tela de saída. `cpessencial.discord.sem-vinculo` (e OPs) entram mesmo assim."
+      - "Os vínculos ficam em `dados/discord.yml`."
+      - "# Desempenho e segurança"
+      - "Toda a conversa com o Discord roda **fora da thread principal** e respeita os limites de envio do Discord; o console é juntado em blocos. Se o Discord cair, o bot reconecta sozinho e retoma de onde parou."
+    comandos:
+      discord:
+        exemplos:
+          - ["", "Mostra o link de convite do Discord (`convite` no discord.yml), clicável."]
+      vincular:
+        exemplos:
+          - ["", "Mostra o código para usar no Discord com /vincular. O código também pode ser copiado com um clique."]
+      desvincular:
+        parametros:
+          jogador: "Desfazer o vínculo de outro jogador (exige `cpessencial.discord.desvincular.outros`). Sem informar, desfaz o seu."
+        exemplos:
+          - ["", "Desfaz o vínculo da sua conta com o Discord (e tira os cargos e grupos que vieram dele)."]
+          - ["Steve", "Desfaz o vínculo do Steve."]
+
 # ═══════════════════════════════════════════════════════════════════
 #   VARIÁVEIS DAS MENSAGENS (página "Variáveis" e configurador)
 #   variaveis.<nome>                         -> explicação geral
@@ -1045,6 +1404,21 @@ variaveis:
   ip: "Endereço IP (parte dele fica escondida)."
 
 variaveis-por-modulo:
+  cluster:
+    grupo: "Nome do grupo do Cluster (ex.: Minérios, Árvores)."
+    quantidade: "Quantos blocos foram quebrados de uma vez."
+  vitrine:
+    expulsos: "Quantos jogadores foram tirados do servidor ao ligar a manutenção."
+  discord:
+    link: "O link de convite do Discord (convite no discord.yml)."
+    convite: "O link de convite do Discord (convite no discord.yml), ou nada se não houver."
+    codigo: "O código de 6 números para usar no Discord com /vincular."
+    minutos: "Por quantos minutos o código vale."
+    comando: "O nome do comando no Discord (ex.: vincular). No dc-executado, o comando que rodou."
+    conta: "O nome da pessoa no Discord."
+    jogador: "O nome do jogador no Minecraft."
+    jogadores: "Os nomes de quem está online, separados por vírgula."
+    max: "O máximo de jogadores do servidor."
   geral:
     nome: "Nome bonito do pacote de permissões."
     id: "O nome do módulo ou do pacote nos arquivos (ex.: teleporte, vip)."

@@ -12,7 +12,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,7 +25,7 @@ import java.util.UUID;
 public final class TeleporteModulo extends Modulo {
 
     /** Pedido de TPA. aqui = true quando é /tpahere (o alvo vem até quem pediu). */
-    private record Pedido(UUID de, UUID para, boolean aqui, BukkitTask expiracao) {}
+    private record Pedido(UUID de, UUID para, boolean aqui, br.com.cpessencial.core.Agenda.Tarefa expiracao) {}
 
     /** alvo -> (quem pediu -> pedido), na ordem de chegada. */
     private final Map<UUID, LinkedHashMap<UUID, Pedido>> pedidos = new LinkedHashMap<>();
@@ -231,7 +230,7 @@ public final class TeleporteModulo extends Modulo {
         c.cooldown("tpa");
 
         int segundos = Math.max(5, conf().getInt("tpa.expirar-segundos", 60));
-        BukkitTask exp = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        br.com.cpessencial.core.Agenda.Tarefa exp = br.com.cpessencial.core.Agenda.depois(plugin, () -> {
             var m = pedidos.get(alvo.getUniqueId());
             if (m != null && m.remove(eu.getUniqueId()) != null && eu.isOnline()) {
                 msg(eu, "tpa-expirou", "jogador", alvo.getName());

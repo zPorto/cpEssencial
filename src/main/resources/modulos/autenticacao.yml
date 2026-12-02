@@ -27,8 +27,6 @@
 versao-do-arquivo: 3
 
 comandos:
-  # Lista de comandos deste módulo no jogo: /autenticacao ?
-  ajuda: [autenticacao]
   login: [login, logar, l]
   registrar: [registrar, register, reg]
   recuperarsenha: [recuperarsenha, recuperar, esqueciasenha]
@@ -112,11 +110,14 @@ configuracoes:
     host: "smtp.gmail.com"
     # 587 = starttls (mais comum) | 465 = ssl | 25 = nenhuma
     porta: 587
-    # starttls | ssl | nenhuma
+    # Como a conexão com o servidor de e-mail é protegida (use a que o seu provedor pede):
+    #   starttls = a mais comum (porta 587: Gmail, Outlook...)
+    #   ssl      = conexão protegida desde o início (porta 465)
+    #   nenhuma  = sem proteção (só para testes; porta 25)
     seguranca: starttls
     usuario: ""
-    # Senha do e-mail (no Gmail: uma "senha de app"). Por segurança ela NÃO aparece no CONFIGURADOR.html
-    # nem na DOCUMENTACAO.html: escreva direto aqui.
+    # Senha do e-mail (no Gmail: uma "senha de app"). Por segurança ela nunca aparece no CONFIGURADOR.html
+    # nem na DOCUMENTACAO.html: no configurador dá para trocar, mas não para ver.
     senha: ""
     # Endereço que aparece como remetente ("" = o mesmo do usuario).
     remetente: ""

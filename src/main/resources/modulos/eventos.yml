@@ -18,8 +18,6 @@
 versao-do-arquivo: 1
 
 comandos:
-  # Ajuda do módulo: /msgeventos ? (ou qualquer comando deste módulo seguido de ?)
-  ajuda: [msgeventos]
   eventos: [msgeventos, eventmsg]
 
 configuracoes:

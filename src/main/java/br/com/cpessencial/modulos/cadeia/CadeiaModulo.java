@@ -33,7 +33,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.text.SimpleDateFormat;
 import java.time.Duration;
@@ -60,7 +59,7 @@ public final class CadeiaModulo extends Modulo {
     private final Map<UUID, Preso> presos = new ConcurrentHashMap<>();
     /** Jogadores sendo movidos pelo próprio módulo (o bloqueio de teleporte deixa passar). */
     private final Set<UUID> movendo = new HashSet<>();
-    private BukkitTask tarefa;
+    private br.com.cpessencial.core.Agenda.Tarefa tarefa;
     private int ticks;
     private boolean sujo;
 
@@ -72,7 +71,7 @@ public final class CadeiaModulo extends Modulo {
     protected void aoAtivar() {
         dados = new ConfigArquivo(plugin, "dados/cadeia.yml", false);
         carregarPresos();
-        tarefa = Bukkit.getScheduler().runTaskTimer(plugin, this::segundo, 20L, 20L);
+        tarefa = br.com.cpessencial.core.Agenda.repetir(plugin, this::segundo, 20L, 20L);
     }
 
     @Override
@@ -303,7 +302,7 @@ public final class CadeiaModulo extends Modulo {
 
     private void mover(Player p, Location l) {
         movendo.add(p.getUniqueId());
-        p.teleportAsync(l, PlayerTeleportEvent.TeleportCause.PLUGIN).whenComplete((ok, erro) -> movendo.remove(p.getUniqueId()));
+        br.com.cpessencial.core.Agenda.teleportarAssincrono(plugin, p, l, PlayerTeleportEvent.TeleportCause.PLUGIN).whenComplete((ok, erro) -> movendo.remove(p.getUniqueId()));
     }
 
     // ------------------------------------------------------------------ relógio
@@ -311,6 +310,10 @@ public final class CadeiaModulo extends Modulo {
     /** Roda a cada segundo: conta o tempo, solta quem cumpriu a pena e mostra o tempo na barra de ação. */
     private void segundo() {
         ticks++;
+        if (presos.isEmpty()) {
+            if (sujo && ticks % 30 == 0) salvarPresos();
+            return; // quase sempre: ninguém preso
+        }
         boolean soOnline = soOnline();
         boolean barra = conf().getBoolean("barra-de-acao", true);
         for (Preso p : new ArrayList<>(presos.values())) {
@@ -320,7 +323,9 @@ public final class CadeiaModulo extends Modulo {
                 sujo = true;
             }
             if (p.duracao > 0 && p.restante(soOnline) <= 0) {
-                if (online != null || !soOnline) soltar(p, "-", true);
+                // na thread do jogador (no Folia, cada um pode estar numa região diferente)
+                if (online != null) br.com.cpessencial.core.Agenda.noJogador(plugin, online, () -> soltar(p, "-", true));
+                else if (!soOnline) soltar(p, "-", true);
                 continue;
             }
             if (online != null && barra && ticks % 2 == 0) {
@@ -413,6 +418,7 @@ public final class CadeiaModulo extends Modulo {
         OfflinePlayer op = offline(nome);
         Preso p = presos.get(op.getUniqueId());
         String n = op.getName() != null ? op.getName() : nome;
+        separador(s);
         if (p != null) {
             msg(s, "cadeia-info-preso", "jogador", n, "cela", p.cela, "motivo", p.motivo, "autor", p.autor,
                     "restante", restanteTexto(p), "desde", data(p.desde));
@@ -428,6 +434,7 @@ public final class CadeiaModulo extends Modulo {
                     "evento", evento(String.valueOf(r.get("evento"))), "motivo", String.valueOf(r.get("motivo")),
                     "autor", String.valueOf(r.get("autor")), "duracao", dur > 0 ? Tempo.formatar(dur) : "∞");
         }
+        separador(s);
     }
 
     /** Texto do evento do histórico no idioma (preso, cumpriu a pena, solto por alguém). */
@@ -448,7 +455,7 @@ public final class CadeiaModulo extends Modulo {
         List<Preso> lista = new ArrayList<>(presos.values());
         int linhas = Menu.linhasPara(lista.size());
         Menu m = new Menu(linhas, bruto("menu-presos-titulo"), "n", lista.size());
-        List<Integer> slots = Menu.internos(linhas);
+        List<Integer> slots = Menu.posicoes(lista.size(), linhas);
         for (int i = 0; i < lista.size() && i < slots.size(); i++) {
             Preso p = lista.get(i);
             boolean online = Bukkit.getPlayer(p.id) != null;
@@ -526,7 +533,7 @@ public final class CadeiaModulo extends Modulo {
         List<String> lista = celas();
         int linhas = Menu.linhasPara(lista.size() + 1);
         Menu m = new Menu(linhas, bruto("menu-celas-titulo"), "n", lista.size());
-        List<Integer> slots = Menu.internos(linhas);
+        List<Integer> slots = Menu.posicoes(lista.size(), linhas);
         for (int i = 0; i < lista.size() && i < slots.size(); i++) {
             String c = lista.get(i);
             if (c.equals(confirmar)) {
@@ -636,7 +643,7 @@ public final class CadeiaModulo extends Modulo {
             String autor = lib.getString("autor", "-");
             dados.yaml().set("liberados." + pl.getUniqueId(), null);
             dados.salvar();
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, pl, () -> {
                 if (!pl.isOnline()) return;
                 Location d = destinoAoSoltar(pl, solto);
                 if (d != null) mover(pl, d);
@@ -647,7 +654,7 @@ public final class CadeiaModulo extends Modulo {
         if (p == null) return;
         p.nome = pl.getName();
         // um tick depois, para vencer o spawn e outros plugins que movem o jogador ao entrar
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, pl, () -> {
             if (!pl.isOnline() || !presos.containsKey(pl.getUniqueId())) return;
             if (p.anterior == null) p.anterior = pl.getLocation().clone();
             levarParaCela(pl, p);
@@ -676,7 +683,7 @@ public final class CadeiaModulo extends Modulo {
 
     @EventHandler(ignoreCancelled = true)
     public void aoMover(PlayerMoveEvent e) {
-        if (!e.hasChangedBlock() || !preso(e.getPlayer())) return;
+        if (presos.isEmpty() || !e.hasChangedBlock() || !preso(e.getPlayer())) return; // quase sempre: ninguém preso
         Location cela = localCela(presos.get(e.getPlayer().getUniqueId()).cela);
         if (cela == null || dentro(e.getTo(), cela)) return;
         e.setTo(cela);

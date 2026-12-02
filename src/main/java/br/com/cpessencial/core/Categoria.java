@@ -6,9 +6,10 @@ package br.com.cpessencial.core;
  */
 public enum Categoria {
     JOGADOR("Jogador", "green", "Comandos para você mesmo: teleporte e casas, kits, cura, reparo, inventário e itens, tempo de jogo e apelido."),
-    MUNDO("Mundo", "aqua", "Mexem no mundo: horário e clima, warps, árvores e entidades."),
-    MODERACAO("Moderação", "red", "Ferramentas da equipe para punir, prender e manter a ordem."),
-    SERVIDOR("Servidor", "gold", "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos e o próprio plugin.");
+    MUNDO("Mundo", "aqua", "Mexem no mundo: horário e clima, warps, Cluster (veios e árvores inteiras) e entidades."),
+    MODERACAO("Moderação", "red", "Ferramentas da equipe para punir, prender, cuidar dos jogadores, organizar o chat e manter a ordem."),
+    SERVIDOR("Servidor", "gold", "Login, spawn, ajuda, tutorial, mensagens de entrada, saída e morte, atalhos, Discord e o próprio plugin."),
+    IDENTIDADE("Identidade visual", "light_purple", "A cara do servidor na lista de servidores do Minecraft: MOTD, ícone, contagem e o popup de jogadores.");
 
     private final String nome;
     private final String cor;
@@ -38,8 +39,9 @@ public enum Categoria {
     public static Categoria de(String idModulo) {
         return switch (idModulo) {
             case "teleporte", "cura", "inventario", "playtime", "nick", "kits" -> JOGADOR;
-            case "tempo", "warps", "arvores", "entidades" -> MUNDO;
-            case "punicoes", "cadeia" -> MODERACAO;
+            case "tempo", "warps", "cluster", "entidades" -> MUNDO;
+            case "vitrine" -> IDENTIDADE;
+            case "punicoes", "cadeia", "gestao", "chat" -> MODERACAO;
             default -> SERVIDOR;
         };
     }
