@@ -22,7 +22,7 @@
 # ═══════════════════════════════════════════════════════════════════
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 4
+versao-do-arquivo: 5
 
 # Idioma das mensagens: o nome de um arquivo da pasta idiomas/ (sem o .yml).
 # Vêm prontos: pt_BR (Português) e en_US (English). Para criar outro, copie o pt_BR.yml com outro
@@ -69,6 +69,28 @@ gerar-documentacao: true
 # As mudanças são aplicadas sozinhas em 1 a 2 segundos (ou quando o servidor ligar).
 # Servidor hospedado: use "Baixar alterações" na página e envie o arquivo para a pasta editor/.
 configurador: true
+
+# ---------------------------------------------------------------- ATUALIZAÇÕES
+# O plugin procura versões novas do cpEssencial na página pública de versões do GitHub
+# (https://github.com/zPorto/cpEssencial/releases) ao ligar o servidor e a cada 6 horas. Ele só LÊ a lista de
+# versões: nada do seu servidor é enviado. Versão nova: aviso no console, no chat de quem tem a permissão
+# cpessencial.atualizacoes (admins) e um cartão com o botão "Atualizar" na DOCUMENTACAO.html e no
+# CONFIGURADOR.html (abre a página da versão no GitHub). Sem versão nova: o console e esses jogadores recebem
+# "você está na versão mais recente" (conforme a opção versoes abaixo).
+atualizacoes:
+  # true = procura versões novas. false = nunca acessa o GitHub (sem avisos e sem instalar sozinho).
+  procurar: true
+  # Quais versões contam como "versão nova":
+  #   estaveis = só as versões estáveis (lançamentos testados) (padrão)
+  #   todas    = também as versões de teste (snapshots / pré-lançamentos): chegam antes, mas podem ter erros
+  versoes: estaveis
+  # Avisar no chat, ao entrar, quem tem a permissão cpessencial.atualizacoes: versão nova ou "versão mais recente"
+  # (o console sempre recebe o aviso).
+  avisar-no-chat: true
+  # true = instala sozinho: baixa a versão nova, confere o arquivo (o código SHA-256 que o GitHub publica e se é
+  # mesmo o cpEssencial) e, quando o servidor desligar ou reiniciar, apaga o .jar antigo da pasta plugins e põe o
+  # novo no lugar. A versão nova vale a partir do próximo início. false = só avisa; você baixa e troca à mão.
+  instalar-sozinho: false
 
 # Lista de comandos (/cpessencial comandos e /<modulo> ?). Ela já mostra para cada jogador SÓ os comandos
 # que ele tem permissão de usar: quem não é admin não vê /invsee, /tutorial cena, /cpessencial recarregar etc.

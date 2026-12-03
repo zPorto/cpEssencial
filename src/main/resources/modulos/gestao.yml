@@ -24,7 +24,7 @@
 #   A lista completa está no DOCUMENTACAO.html (página "Todas as permissões").
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   vanish: [vanish, v, sumir, invisivel]
@@ -53,6 +53,11 @@ configuracoes:
     pegar-itens: false
     # Mostra "Você está invisível" na tela (acima da barra de itens) enquanto o jogador estiver invisível.
     lembrete-na-tela: true
+    # Quem está invisível se vê translúcido (na terceira pessoa, F5, e no boneco do inventário), como uma
+    # referência visual de que está escondido. Só ele se vê assim: a equipe que vê invisíveis continua vendo o
+    # jogador por completo, normalmente. Com o plugin TAB, o time do TAB desse jogador fica pausado enquanto ele
+    # está invisível. false = ele se vê normal.
+    translucido: true
 
   velocidade:
     # O maior número aceito no /velocidade (de 1 a 10; 10 = o máximo do Minecraft).
@@ -60,6 +65,8 @@ configuracoes:
 
   silenciar:
     # Comandos que quem está silenciado também não pode usar (mensagens privadas e parecidos), sem a barra.
+    # Os comandos de canal dos plugins de chat (/g, /l...: lista "comandos-de-canal" do chat.yml) já ficam
+    # bloqueados sozinhos.
     comandos-bloqueados:
       - msg
       - tell

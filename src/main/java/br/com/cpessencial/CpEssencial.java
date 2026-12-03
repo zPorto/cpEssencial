@@ -80,7 +80,7 @@ public final class CpEssencial extends JavaPlugin {
                     List.of(Permissoes.DISCORD_VER, Permissoes.DISCORD_VINCULAR));
             br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "moderador", List.of(Permissoes.DISCORD_SEM_VINCULO));
         }
-        // antes do config.yml v4 (1.0-SNAPSHOT-b8) não existiam o módulo Chat nem os containers virtuais
+        // antes do config.yml v4 (1.0-SNAPSHOT-b7) não existiam o módulo Chat nem os containers virtuais
         if (!primeiraVez && configPrincipal.yaml().getInt(br.com.cpessencial.core.VersaoArquivos.CHAVE, 0) < 4) {
             br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "jogador", List.of(Permissoes.CHAT_LIMPAR));
             br.com.cpessencial.core.VersaoArquivos.acrescentarAoPacote(this, "vip", List.of(Permissoes.INV_BANCADA));
@@ -111,6 +111,8 @@ public final class CpEssencial extends JavaPlugin {
         teleporte = new TeleporteService(this, teleporteModulo);
         Bukkit.getPluginManager().registerEvents(teleporte, this);
         Bukkit.getPluginManager().registerEvents(new br.com.cpessencial.core.Menu.Ouvinte(), this);
+        // bloqueios do chat (silenciados, chat travado, chat lento...) que valem com qualquer plugin de chat
+        br.com.cpessencial.core.BloqueioChat.ligar(this);
 
         adicionar(new NucleoModulo(this));
         adicionar(new br.com.cpessencial.modulos.autenticacao.AutenticacaoModulo(this));
@@ -160,6 +162,8 @@ public final class CpEssencial extends JavaPlugin {
         configurador.iniciar(); // aplica as alterações feitas pelo CONFIGURADOR.html
         // %cpessencial_...% no PlaceholderAPI (se instalado): apelido do /nick para plugins de TAB e chat
         br.com.cpessencial.core.PlaceholdersPapi.ligar(this);
+        // versões novas no GitHub (config.yml > atualizacoes): só lê a lista pública, fora do tick
+        br.com.cpessencial.core.Atualizador.ligar(this, getFile());
         new Boas(this).mostrar(primeiraVez, ativos.size(), comandos, problemas, System.currentTimeMillis() - inicio);
     }
 
@@ -169,11 +173,14 @@ public final class CpEssencial extends JavaPlugin {
         List<Modulo> lista = new ArrayList<>(modulos.values());
         Collections.reverse(lista);
         lista.forEach(Modulo::desativar);
+        br.com.cpessencial.core.BloqueioChat.desligar();
         if (configurador != null) configurador.parar();
         if (gerenciadorGrupos != null) gerenciadorGrupos.desregistrar();
         // gravações de arquivos ainda na fila (feitas fora do tick): espera terminarem antes de desligar
         br.com.cpessencial.core.ConfigArquivo.esperarGravacoes();
         br.com.cpessencial.core.Banco.fechar(); // depois das gravações (elas também vão para o banco)
+        // por último: com o plugin descarregado, uma versão nova já baixada pode entrar no lugar do .jar ao desligar
+        br.com.cpessencial.core.Atualizador.desligar();
     }
 
     private void adicionar(Modulo m) {
@@ -290,12 +297,20 @@ public final class CpEssencial extends JavaPlugin {
         recarregarAgora(aoTerminar);
     }
 
+    /** Refaz a DOCUMENTACAO.html e o CONFIGURADOR.html (aos poucos, sem pesar no tick). Chamar na thread do servidor. */
+    public void regerarPaginas() {
+        if (!isEnabled()) return;
+        br.com.cpessencial.core.Agenda.tarefa(this, () -> Documentacao.gerar(this));
+        if (configurador != null) br.com.cpessencial.core.Agenda.depois(this, configurador::gerarAosPoucos, 2L);
+    }
+
     private void recarregarAgora(Runnable aoTerminar) {
         if (recarregando != null) recarregando.cancel();
         recarregando = null;
         configPrincipal.recarregar();
         idioma.carregar(configPrincipal.yaml().getString("idioma", br.com.cpessencial.core.Idioma.PADRAO));
         aplicarIdentidade();
+        br.com.cpessencial.core.Atualizador.recarregar();
         gerenciadorGrupos.aplicar();
         grupos = null; // recalcula o "grupo mínimo" com os grupos novos
         java.util.Iterator<Modulo> fila = new java.util.ArrayList<>(modulos.values()).iterator();

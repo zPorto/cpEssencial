@@ -242,6 +242,7 @@ public final class Documentacao {
             modulos.forEach(m -> ids.add(m.id()));
             d.put("versao", plugin.getPluginMeta().getVersion());
             d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date()));
+            d.put("atualizacao", br.com.cpessencial.core.Atualizador.paraPaginas()); // versão nova (null = nenhuma)
             d.put("categorias", categorias());
             d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
             d.put("paleta", br.com.cpessencial.core.Texto.cores());
@@ -257,6 +258,7 @@ public final class Documentacao {
         }
         p.add(() -> d.put("permissoes", doc[0].permissoes(ids)));
         p.add(() -> d.put("grupos", doc[0].grupos()));
+        p.addAll(IdsMinecraft.passos(d)); // página "IDs do Minecraft" (montada uma vez, em partes)
         return p;
     }
 

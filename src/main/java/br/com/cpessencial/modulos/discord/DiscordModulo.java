@@ -670,6 +670,7 @@ public final class DiscordModulo extends Modulo {
     public void aoFalar(AsyncChatEvent e) {
         Conf c = conf;
         if (rest == null || !c.enviar().containsKey("chat") || (e.isCancelled() && !c.incluirCancelado())) return;
+        if (br.com.cpessencial.core.BloqueioChat.bloqueada(e)) return; // silenciado, chat travado, sem login...: nunca vai para o Discord
         Player p = e.getPlayer();
         GestaoModulo g = plugin.modulo(GestaoModulo.class);
         if (g != null && g.ativo() && g.silenciado(p.getUniqueId())) return; // silenciado: não vai para o Discord

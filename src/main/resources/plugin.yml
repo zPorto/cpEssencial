@@ -29,6 +29,7 @@ permissions:
     children:
       cpessencial.admin: true
       cpessencial.comandos: true
+      cpessencial.atualizacoes: true
       cpessencial.bypass.*: true
       cpessencial.teleporte.*: true
       cpessencial.tempo.*: true
@@ -57,6 +58,9 @@ permissions:
     default: op
   cpessencial.comandos:
     description: '/cpessencial comandos, quando lista-de-comandos.quem-pode-usar = permissao (config.yml)'
+    default: op
+  cpessencial.atualizacoes:
+    description: Recebe no chat o aviso de versão nova do cpEssencial (config.yml > atualizacoes)
     default: op
 
   # ---------------------------------------------------------------- BYPASS

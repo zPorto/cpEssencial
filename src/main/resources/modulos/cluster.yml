@@ -20,7 +20,7 @@
 #   (as antigas cpessencial.arvores.usar e cpessencial.arvores.quebrar-mudas continuam valendo)
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   cluster: [cluster]
@@ -82,6 +82,16 @@ configuracoes:
 
   # Fome extra por bloco quebrado, além da do Minecraft (que já é 0.005 por bloco). 0 = nenhuma.
   fome-extra-por-bloco: 0.0
+
+  # Efeitos para o jogador sentir os outros blocos quebrando (o Minecraft só mostra o efeito do bloco que o
+  # próprio jogador quebrou). Só quem quebrou vê e ouve: os outros jogadores já recebem o efeito normal.
+  efeitos:
+    # Som de quebra dos blocos (até 3 por tick, com tons diferentes, para não virar barulho).
+    som: true
+    # Partículas de cada bloco quebrado.
+    particulas: true
+    # Volume do som, de 0.0 (mudo) a 1.0 (o volume normal de quebrar um bloco).
+    volume: 0.8
 
   # Os grupos: cada um tem os blocos que quebram juntos e as ferramentas que servem.
   # Blocos e ferramentas aceitam nomes do Minecraft (DIAMOND_ORE, IRON_PICKAXE) e tags com # na frente
@@ -165,6 +175,16 @@ configuracoes:
     # não tem cpessencial.cluster.quebrar-mudas. Quando a muda vira árvore, a proteção acaba.
     # Mudas plantadas por jogadores nunca são protegidas.
     mudas-protegidas: true
+
+    # Quebra também as folhas da árvore derrubada (as que iam cair sozinhas com o tempo, por não terem mais tronco
+    # por perto), para o lugar ficar livre e a muda nova crescer sem bloqueio. Folhas de árvores vizinhas e folhas
+    # colocadas por jogadores ficam. Os itens das folhas (mudas, gravetos, maçãs) caem no chão, como quando as
+    # folhas caem sozinhas: não vão para o inventário.
+    quebrar-folhas: true
+
+    # Máximo de folhas quebradas por árvore (o resto cai sozinho com o tempo, como no Minecraft). Números altos
+    # pesam mais em árvores gigantes; elas quebram aos poucos, no ritmo do blocos-por-tick.
+    folhas-maximas: 300
 
     # Blocos que contam como "solo" da base da árvore (e onde a muda pode ser replantada).
     solos:

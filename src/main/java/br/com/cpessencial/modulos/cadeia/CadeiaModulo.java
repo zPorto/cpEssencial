@@ -72,10 +72,12 @@ public final class CadeiaModulo extends Modulo {
         dados = new ConfigArquivo(plugin, "dados/cadeia.yml", false);
         carregarPresos();
         tarefa = br.com.cpessencial.core.Agenda.repetir(plugin, this::segundo, 20L, 20L);
+        br.com.cpessencial.core.BloqueioChat.registrar(filtroChat, br.com.cpessencial.core.BloqueioChat.ORDEM_CADEIA);
     }
 
     @Override
     protected void aoDesativar() {
+        br.com.cpessencial.core.BloqueioChat.remover(filtroChat);
         if (tarefa != null) tarefa.cancel();
         salvarPresos();
     }
@@ -278,11 +280,12 @@ public final class CadeiaModulo extends Modulo {
     }
 
     private Location destinoAoSoltar(Player p, Preso preso) {
-        String modo = conf().getString("ao-soltar", "voltar").toLowerCase(Locale.ROOT);
+        String modo = conf().getString("ao-soltar", "spawn").toLowerCase(Locale.ROOT);
         return switch (modo) {
             case "ficar" -> null;
             case "spawn" -> spawn(p);
-            default -> preso.anterior != null && preso.anterior.getWorld() != null ? preso.anterior : spawn(p);
+            case "voltar" -> preso.anterior != null && preso.anterior.getWorld() != null ? preso.anterior : spawn(p);
+            default -> spawn(p);
         };
     }
 
@@ -755,15 +758,20 @@ public final class CadeiaModulo extends Modulo {
         if (preso(e.getPlayer()) && bloqueia("soltar-itens")) e.setCancelled(true);
     }
 
+    /** chat: bloqueado = presos não falam no chat nem nos comandos de canal (vale com qualquer plugin de chat). */
+    private final br.com.cpessencial.core.BloqueioChat.Filtro filtroChat = (p, mensagem, comando) -> {
+        if (presos.isEmpty() || !presos.containsKey(p.getUniqueId())) return false;
+        if (comando != null && !br.com.cpessencial.core.BloqueioChat.canal(comando)) return false;
+        if (!conf().getString("chat", "normal").equalsIgnoreCase("bloqueado")) return false;
+        msg(p, "cadeia-bloqueado-chat");
+        return true;
+    };
+
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     public void aoFalar(AsyncChatEvent e) {
+        if (presos.isEmpty()) return;
         String modo = conf().getString("chat", "normal").toLowerCase(Locale.ROOT);
         boolean falaPreso = presos.containsKey(e.getPlayer().getUniqueId());
-        if (falaPreso && modo.equals("bloqueado")) {
-            e.setCancelled(true);
-            msg(e.getPlayer(), "cadeia-bloqueado-chat");
-            return;
-        }
         if (modo.equals("so-presos")) {
             // presos só falam entre si (e com a equipe); quem está livre não vê o chat dos presos
             e.viewers().removeIf(a -> a instanceof Player v && presos.containsKey(v.getUniqueId()) != falaPreso

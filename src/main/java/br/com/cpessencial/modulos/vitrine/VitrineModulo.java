@@ -296,6 +296,11 @@ public final class VitrineModulo extends Modulo {
         }
     }
 
+    /** Último jogador que entrou com este IP (o IP fica guardado só como código, nunca o número). null = nenhum. */
+    public String ultimoNomeDoIp(String ip) {
+        return ip == null ? null : nomesPorIp.get(hash(ip));
+    }
+
     /** Quem saiu sai do popup já no próximo tick. */
     @EventHandler
     public void aoSair(org.bukkit.event.player.PlayerQuitEvent e) {

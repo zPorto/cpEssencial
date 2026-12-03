@@ -97,10 +97,38 @@ final class PortaisWarp implements Listener {
         if (reparo != null) reparo.cancel();
     }
 
+    /**
+     * Caixa que contém todos os portais (moldura incluída). Os eventos de física e de líquidos acontecem o tempo todo no
+     * mundo inteiro: a caixa descarta quase todos com 6 comparações, sem criar objetos nem consultar os mapas.
+     */
+    private int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE,
+            maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+
+    private void refazerCaixa() {
+        int ax = Integer.MAX_VALUE, ay = Integer.MAX_VALUE, az = Integer.MAX_VALUE;
+        int bx = Integer.MIN_VALUE, by = Integer.MIN_VALUE, bz = Integer.MIN_VALUE;
+        for (Portal.Pos p : moldura.keySet()) {
+            ax = Math.min(ax, p.x()); ay = Math.min(ay, p.y()); az = Math.min(az, p.z());
+            bx = Math.max(bx, p.x()); by = Math.max(by, p.y()); bz = Math.max(bz, p.z());
+        }
+        for (Portal.Pos p : miolo.keySet()) {
+            ax = Math.min(ax, p.x()); ay = Math.min(ay, p.y()); az = Math.min(az, p.z());
+            bx = Math.max(bx, p.x()); by = Math.max(by, p.y()); bz = Math.max(bz, p.z());
+        }
+        minX = ax; minY = ay; minZ = az; maxX = bx; maxY = by; maxZ = bz;
+    }
+
+    /** O bloco pode ser de um portal? (false = com certeza não é) */
+    private boolean perto(Block b) {
+        int x = b.getX(), y = b.getY(), z = b.getZ();
+        return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+    }
+
     void carregar(ConfigurationSection s) {
         portais.clear();
         miolo.clear();
         moldura.clear();
+        refazerCaixa();
         if (s == null) return;
         int antigos = 0;
         for (String id : s.getKeys(false)) {
@@ -127,12 +155,14 @@ final class PortaisWarp implements Listener {
         if (w == null) return; // mundo não carregado: o portal continua salvo
         for (Block b : p.miolo(w)) miolo.put(Portal.Pos.de(b), p);
         for (Block b : p.moldura(w)) moldura.put(Portal.Pos.de(b), p);
+        refazerCaixa();
     }
 
     private void desindexar(Portal p) {
         portais.remove(p.id);
         miolo.values().removeIf(x -> x == p);
         moldura.values().removeIf(x -> x == p);
+        refazerCaixa();
     }
 
     /** Remove um portal. Se limpar for true, tira a textura/água do miolo. */
@@ -471,14 +501,16 @@ final class PortaisWarp implements Listener {
     /** Sem isto o Minecraft desfaz a textura do Nether quando a moldura não é de obsidiana. */
     @EventHandler(ignoreCancelled = true)
     public void aoFisica(BlockPhysicsEvent e) {
-        if (!miolo.isEmpty() && protegido(e.getBlock())) e.setCancelled(true);
+        if (!miolo.isEmpty() && perto(e.getBlock()) && protegido(e.getBlock())) e.setCancelled(true);
     }
 
     /** A água do portal não escorre, e nenhum líquido entra no portal. */
     @EventHandler(ignoreCancelled = true)
     public void aoFluir(BlockFromToEvent e) {
         if (miolo.isEmpty()) return;
-        if (miolo.containsKey(Portal.Pos.de(e.getBlock())) || miolo.containsKey(Portal.Pos.de(e.getToBlock()))) e.setCancelled(true);
+        Block de = e.getBlock(), para = e.getToBlock();
+        if (!perto(de) && !perto(para)) return;
+        if (miolo.containsKey(Portal.Pos.de(de)) || miolo.containsKey(Portal.Pos.de(para))) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

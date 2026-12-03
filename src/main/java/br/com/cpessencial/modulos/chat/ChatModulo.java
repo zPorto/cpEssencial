@@ -7,9 +7,8 @@ import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Modulo;
 import br.com.cpessencial.core.Permissoes;
 import br.com.cpessencial.core.Tempo;
-import io.papermc.paper.event.player.AsyncChatEvent;
+import br.com.cpessencial.core.BloqueioChat;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,8 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ferramentas para organizar e acompanhar o chat, sem formatar mensagens: funciona junto com qualquer plugin de chat.
- * Só cancela mensagens (chat travado, chat lento, repetição) bem no começo (prioridade LOWEST), antes de o plugin
- * de chat montar a dele, e só lê o resto.
+ * Os bloqueios (chat travado, chat lento, repetição) passam pelo {@link BloqueioChat}, que barra a mensagem antes de
+ * qualquer plugin de chat (inclusive os que mandam a mensagem por conta própria) e vale também para os comandos de
+ * canal desses plugins (ex.: /g oi), configurados em comandos-de-canal.
  * <ul>
  *   <li>/limparchat [todos]: limpa o próprio chat, ou o de todos (com permissão)</li>
  *   <li>/travarchat: só a equipe fala até destravar</li>
@@ -69,6 +69,7 @@ public final class ChatModulo extends Modulo {
         travado = dados.yaml().getBoolean("travado", false);
         lentoMs = Math.max(0, dados.yaml().getLong("lento-segundos", 0)) * 1000L;
         lerOpcoes();
+        BloqueioChat.registrar(filtro, BloqueioChat.ORDEM_CHAT);
     }
 
     @Override
@@ -80,10 +81,13 @@ public final class ChatModulo extends Modulo {
         bloquearRepeticao = conf().getBoolean("bloquear-repeticao", false);
         janelaRepeticaoMs = Math.max(1, conf().getLong("repeticao-segundos", 30)) * 1000L;
         maxHistorico = Math.max(0, Math.min(200, conf().getInt("historico.mensagens-por-jogador", 20)));
+        BloqueioChat.definirCanais(conf().isList("comandos-de-canal") ? conf().getStringList("comandos-de-canal") : null);
     }
 
     @Override
     protected void aoDesativar() {
+        BloqueioChat.remover(filtro);
+        BloqueioChat.definirCanais(null);
         ultimaMensagem.clear();
         ultimoTexto.clear();
         historico.clear();
@@ -185,39 +189,50 @@ public final class ChatModulo extends Modulo {
 
     // ------------------------------------------------------------------ chat (assíncrono)
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void aoFalar(AsyncChatEvent e) {
-        Player p = e.getPlayer();
-        if (travado && !p.hasPermission(Permissoes.CHAT_FALAR_TRAVADO)) {
-            e.setCancelled(true);
-            msg(p, "chat-travado-aviso");
-            return;
-        }
-        long agora = System.currentTimeMillis();
-        UUID id = p.getUniqueId();
-        long lento = lentoMs;
-        if (lento > 0 && !p.hasPermission(Permissoes.CHAT_BYPASS)) {
-            Long antes = ultimaMensagem.get(id);
-            if (antes != null && agora - antes < lento) {
-                e.setCancelled(true);
-                msg(p, "chat-lento-aviso", "segundos", (lento - (agora - antes) + 999) / 1000);
-                return;
+    /**
+     * Chat travado, chat lento e repetição. Vale para o chat normal e para os comandos de canal dos plugins de chat
+     * (comandos-de-canal). Roda na thread do chat: só lê campos voláteis e mapas seguros entre threads.
+     */
+    private final BloqueioChat.Filtro filtro = new BloqueioChat.Filtro() {
+        @Override
+        public boolean bloqueia(Player p, String texto, String comando) {
+            if (comando != null && !BloqueioChat.canal(comando)) return false;
+            if (travado && !p.hasPermission(Permissoes.CHAT_FALAR_TRAVADO)) {
+                msg(p, "chat-travado-aviso");
+                return true;
             }
-        }
-        String texto = PlainTextComponentSerializer.plainText().serialize(e.message());
-        if (bloquearRepeticao && !p.hasPermission(Permissoes.CHAT_BYPASS)) {
-            String anterior = ultimoTexto.get(id);
-            Long antes = ultimaMensagem.get(id);
-            if (anterior != null && antes != null && agora - antes < janelaRepeticaoMs && anterior.equalsIgnoreCase(texto.trim())) {
-                e.setCancelled(true);
-                msg(p, "chat-repetido-aviso");
-                return;
+            long agora = System.currentTimeMillis();
+            UUID id = p.getUniqueId();
+            boolean bypass = (lentoMs > 0 || bloquearRepeticao) && p.hasPermission(Permissoes.CHAT_BYPASS);
+            long lento = lentoMs;
+            if (lento > 0 && !bypass) {
+                Long antes = ultimaMensagem.get(id);
+                if (antes != null && agora - antes < lento) {
+                    msg(p, "chat-lento-aviso", "segundos", (lento - (agora - antes) + 999) / 1000);
+                    return true;
+                }
             }
+            if (bloquearRepeticao && !bypass) {
+                String anterior = ultimoTexto.get(id);
+                Long antes = ultimaMensagem.get(id);
+                if (anterior != null && antes != null && agora - antes < janelaRepeticaoMs && anterior.equalsIgnoreCase(texto.trim())) {
+                    msg(p, "chat-repetido-aviso");
+                    return true;
+                }
+            }
+            return false;
         }
-        ultimaMensagem.put(id, agora);
-        ultimoTexto.put(id, texto.trim());
-        guardarNoHistorico(p.getName(), texto);
-    }
+
+        @Override
+        public void aceita(Player p, String texto, String comando) {
+            if (comando != null && !BloqueioChat.canal(comando)) return;
+            if (texto.isBlank()) return;
+            UUID id = p.getUniqueId();
+            ultimaMensagem.put(id, System.currentTimeMillis());
+            ultimoTexto.put(id, texto.trim());
+            guardarNoHistorico(p.getName(), texto);
+        }
+    };
 
     private void guardarNoHistorico(String nome, String texto) {
         int max = maxHistorico;

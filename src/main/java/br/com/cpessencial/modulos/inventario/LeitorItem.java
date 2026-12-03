@@ -37,8 +37,8 @@ final class LeitorItem {
     // ------------------------------------------------------------------ itens
 
     /**
-     * Item a partir do texto: "diamond_sword", "minecraft:diamond_sword" ou a sintaxe completa com
-     * componentes, "diamond_sword[enchantments={sharpness:5}]". null se não existir.
+     * Item a partir do texto: "diamond_sword", "minecraft:diamond_sword", o número antigo ("35:14", até a 1.12) ou
+     * a sintaxe completa com componentes, "diamond_sword[enchantments={sharpness:5}]". null se não existir.
      * @param componentes se a sintaxe com [...] é aceita (inventario.yml > itens.permitir-componentes)
      */
     static ItemStack item(String texto, boolean componentes) {
@@ -54,6 +54,11 @@ final class LeitorItem {
             }
         }
         Material m = Material.matchMaterial(t);
+        // número antigo do Minecraft (até a 1.12), ex.: 35:14 = lã vermelha (tabela "IDs do Minecraft" da documentação)
+        if (m == null) {
+            String antigo = br.com.cpessencial.core.IdsAntigos.item(t);
+            if (antigo != null) m = Material.matchMaterial(antigo);
+        }
         if (m == null || !m.isItem() || m.isAir()) return null;
         return new ItemStack(m);
     }

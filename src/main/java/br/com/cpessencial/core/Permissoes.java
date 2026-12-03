@@ -15,6 +15,8 @@ public final class Permissoes {
     public static final String ADMIN = R + "admin";
     /** /cpessencial comandos, quando config.yml > lista-de-comandos.quem-pode-usar = permissao. */
     public static final String COMANDOS = R + "comandos";
+    /** Recebe os avisos de versão nova do cpEssencial (config.yml > atualizacoes). */
+    public static final String ATUALIZACOES = R + "atualizacoes";
     public static final String BYPASS_COOLDOWN = R + "bypass.cooldown";
     public static final String BYPASS_ESPERA = R + "bypass.espera";
     public static final String VER_INVISIVEIS = R + "bypass.invisiveis";

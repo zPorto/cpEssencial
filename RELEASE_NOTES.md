@@ -1,144 +1,128 @@
-# cpEssencial 1.0-SNAPSHOT-b7
+# cpEssencial 1.0-SNAPSHOT-b8
 
 > ### Resumo desta versão
 > | | Nesta versão | Total |
 > |---|---|---|
-> | Módulos | **5 novos** (Gestão, Chat, Vitrine, Discord e Cluster, que substitui o Árvores) · **atualizados:** Aliases, Nick, Inventário, Entidades, Mensagens de Eventos e Geral | **21** |
-> | Comandos | **+36** | **119** |
-> | Permissões | **+62** | **163** |
-> | Banco de dados | **Novo:** SQLite, H2, MySQL, MariaDB, PostgreSQL ou MongoDB (vem desligado) | — |
-> | Integrações | **Novas:** LuckPerms, PlaceholderAPI e TAB (todas opcionais) | — |
-> | Arquivos de configuração | **+5** (`gestao`, `chat`, `vitrine`, `discord`, `cluster`) · **−1** (`arvores`, levado para o `cluster`) | **22 arquivos** |
-> | Compatibilidade | **Novo:** Purpur e Folia, no mesmo `.jar` | **Paper e Purpur 1.21.1 até 26.3 · Folia 1.21.4 até 26.3** |
+> | Módulos | **atualizados:** Chat, Gestão, Punições, Cluster, Cadeia, Inventário, Autenticação, Discord, Warps e Geral | **21** |
+> | Comandos | **+0** · **novos nomes:** `/ban-ip` e `/unban-ip` | **119** |
+> | Permissões | **+1** (`cpessencial.atualizacoes`) | **164** |
+> | Atualizações | **Novo:** aviso de versão nova (console, chat e páginas, com botão Atualizar), aviso de "versão mais recente" e instalação automática (opcional) pelo GitHub | — |
+> | Documentação | **Nova página:** IDs do Minecraft (itens, blocos, mobs, encantamentos, efeitos e biomas) | — |
+> | Arquivos de configuração | **Atualizados sozinhos:** `config.yml` (v5), `chat`, `gestao`, `punicoes`, `cluster`, `cadeia` e `inventario` (v2) | **22 arquivos** |
+> | Compatibilidade | Sem mudanças | **Paper e Purpur 1.21.1 até 26.3 · Folia 1.21.4 até 26.3** |
 
-Mudanças desde o **1.0-SNAPSHOT-b6**.
+Mudanças desde o **1.0-SNAPSHOT-b7**.
 
 ## Changelog
 
-**Gestão** <sub>(novo)</sub>
-- Novo: `/vanish`, `/deus`, `/voar`, `/velocidade` e `/modojogo`, para você ou para outro jogador.
-- Novo: `/silenciar` (com tempo e motivo) e `/dessilenciar`.
-- Novo: `/visto`, `/info`, `/perto` e `/posicao` para acompanhar os jogadores.
-- Novo: `/sudo`, `/anunciar`, `/expulsartodos`, `/apagarfogo`, `/queimar` e `/relampago`.
-- Novo: quem está invisível não aparece na lista, entra e sai sem aviso e não conta no `{equipe}`.
+**Chat**
+- Corrigido: `/travarchat`, `/chatlento` e o bloqueio de repetição não funcionavam com plugins de chat que mandam a mensagem por conta própria (como os que têm canais): a mensagem saía mesmo bloqueada. Agora o bloqueio vale com qualquer plugin de chat.
+- Corrigido: o `/historicochat` ficava vazio com esses plugins de chat.
+- Novo: os comandos de canal dos plugins de chat (ex.: `/g oi`, `/l oi`) contam como chat: chat travado, chat lento, repetição, `/silenciar` e `/historicochat` valem para eles. Lista em `comandos-de-canal` no `chat.yml`.
 
-**Chat** <sub>(novo)</sub>
-- Novo: `/limparchat` (o seu chat ou o de todos), `/travarchat`, `/chatlento`, `/espiarcomandos` e `/historicochat`.
-- Novo: bloqueio de mensagem repetida (vem desligado).
-- Não muda o formato das mensagens: funciona junto com qualquer plugin de chat.
+**Gestão**
+- Corrigido: o `/silenciar` não impedia o jogador de falar quando o servidor usa um plugin de chat com canais. Agora bloqueia o chat, os comandos de canal e as mensagens privadas.
+- Novo: no `/vanish`, o jogador se vê translúcido (na terceira pessoa e no boneco do inventário), além do aviso na tela (`vanish.translucido`). Só ele se vê assim: a equipe que vê invisíveis continua vendo o jogador normalmente. Funciona também com o plugin TAB.
 
-**Vitrine** <sub>(novo)</sub>
-- Novo: vários MOTDs (sorteados ou em ordem), centralizados sozinhos, com ícone próprio e para quem já entrou ou para visitantes.
-- Novo: contagem de jogadores personalizada e popup ao passar o mouse na contagem (texto livre ou lista de jogadores com apelidos, tags e ordem por grupo).
-- Novo: contagem regressiva para uma data (`{contagem-regressiva}`).
-- Novo: modo manutenção com `/manutencao`, com lista de quem pode entrar.
-- Novo: `/vitrine` abre um menu com a prévia de tudo; no Configurador, a prévia é igual à lista de servidores do Minecraft.
+**Punições**
+- Corrigido: quem era banido estando online via só o motivo na tela de "Conexão perdida". Agora vê a tela completa: banido permanentemente ou temporariamente (até quando), o motivo e quem baniu.
+- Novo: `/ban-ip` e `/unban-ip` como nomes do `/banip` e do `/unbanip`.
+- Novo: `/unbanip` aceita o nick de um jogador e desbane os IPs banidos ligados a ele.
 
-**Discord** <sub>(novo, vem desligado)</sub>
-- Novo: chat do jogo e do Discord nos dois sentidos, com a cabeça do jogador.
-- Novo: entradas, saídas, mortes e conquistas no Discord, e o status do bot.
-- Novo: comandos no Discord (`/lista`, `/vincular`, `/executar`) e uma cópia do console.
-- Novo: vínculo de contas com `/vincular` e `/desvincular`, com cargos do Discord e grupos do Minecraft.
-- O token do bot nunca aparece no console nem nas páginas.
+**Cluster**
+- Novo: as folhas da árvore derrubada também quebram, para a muda nova crescer sem bloqueio. Os itens delas caem no chão, sem ir para o inventário (`arvores.quebrar-folhas`).
+- Novo: som e partículas dos blocos que o Cluster quebra, para quem quebrou sentir o veio ou a árvore caindo (`efeitos`).
 
-**Cluster** <sub>(substitui o Árvores)</sub>
-- Novo: quebra um veio de minério inteiro de uma vez, além da árvore inteira.
-- Novo: grupos de blocos configuráveis, cada um com suas ferramentas, limite e permissão.
-- Novo: `/cluster` abre um menu em que cada jogador liga/desliga, escolhe os grupos e como ativa (em pé, agachado ou sempre).
-- Mudou: o módulo Árvores virou o Cluster. As opções, as mudas protegidas e as permissões antigas passam sozinhas para o nome novo.
-
-**Aliases**
-- Novo: `/aliases editar` muda um atalho no jogo (comando, descrição, permissão e abreviações).
-- Novo: abreviações, palavras curtas que o jogador digita no lugar de uma maior. Ex.: com `c -> creative`, `/gmo c` funciona como `/gmo creative`.
-- Novo: o `/gm` vem com o plugin como exemplo e não pode ser alterado nem removido.
-- Novo: todo atalho fica com todos os campos no arquivo e no Configurador, mesmo os vazios, incluindo os criados no jogo.
-- Mudou: a lista `trocar-primeiro-argumento` passou a se chamar `abreviacoes` (o arquivo é atualizado sozinho).
-
-**Nick**
-- Mudou: `/nick <jogador> <apelido>` para mudar o apelido de outro jogador (antes era `/nick <apelido> <jogador>`).
-- Novo: o apelido aparece em qualquer plugin de chat e na lista do plugin TAB, sem configurar nada neles.
-- Novo: placeholders `%cpessencial_nick%`, `%cpessencial_nick_sem_cor%`, `%cpessencial_nome_real%` e outros (com o PlaceholderAPI).
-- Novo: tag do LuckPerms junto do apelido (opcional).
-- Novo: os comandos que pedem um jogador também o acham pelo apelido (ex.: `/tp Pedrinho`).
-- Novo: permissões por cor e por formatação, cores hex, letras embaralhadas, `so-cores` (só as cores do próprio nome) e `sem-prefixo`.
-- Novo: palavras proibidas aceitam expressões regulares (`regex:`), e dá para escolher se as cores contam no tamanho.
-- Novo: quem está invisível aparece com o nome real (o apelido não denuncia quem está escondido).
-- Novo: `/nomereal` aceita só um pedaço do apelido.
+**Cadeia**
+- Mudou: ao cumprir a pena ou ser solto, o jogador vai para o spawn. Para voltar ao lugar de antes da prisão, use `ao-soltar: voltar` (ou `ficar`, para continuar na cela).
 
 **Inventário**
-- Novo: `/bancada`, `/bigorna`, `/encantamento`, `/rebolo`, `/cortador`, `/tear`, `/cartografia` e `/ferraria` abrem a mesa em qualquer lugar, para você ou para outro jogador.
+- Novo: os nomes de `/bancada`, `/bigorna`, `/encantamento`, `/rebolo`, `/cortador`, `/tear`, `/cartografia` e `/ferraria` aparecem no `inventario.yml` e no Configurador, para trocar ou desligar.
+- Novo: `/item` e `/dar` aceitam o número antigo do item (ex.: `/item 35:14` = lã vermelha).
 
-**Entidades**
-- Novo: `/killall` sem nada remove os mobs.
+**Warps**
+- Mudou: os portais de warp pesam menos no servidor. A física dos blocos (redstone, água, areia caindo) longe dos portais nem chega a ser conferida.
 
-**Mensagens de Eventos**
-- Novo: quem está invisível entra e sai sem aviso.
-- Novo: as mensagens de morte também vão para o Discord.
+**Autenticação**
+- Corrigido: com plugins de chat que mandam a mensagem por conta própria, quem ainda não tinha entrado na conta conseguia falar no chat.
 
-**Geral** (`/cpessencial`)
-- Novo: `/cpe <modulo>` mostra os comandos de um módulo; em `/cpe modulos`, clicar num módulo faz o mesmo.
-- Novo: `/cpe banco` mostra se o banco de dados está conectado.
-- Novo: `/cpe paginas`, `/cpe configurador` e `/cpe documentacao` mostram links para abrir as páginas no navegador ou copiar o endereço.
-- Novo: o menu do `/cpe comandos` mostra uma linha por categoria, com os módulos dela.
-- Mudou: a lista de comandos de cada módulo (`/<modulo> ?`) tem nome fixo; a opção `ajuda` saiu dos arquivos dos módulos.
+**Discord**
+- Mudou: mensagens bloqueadas pelo cpEssencial (silenciado, chat travado, sem login...) nunca vão para o Discord.
 
-**Banco de dados** <sub>(novo)</sub>
-- Novo: os dados do plugin (warps, casas, kits, contas, tempo de jogo...) podem ir para SQLite, H2, MySQL, MariaDB, PostgreSQL ou MongoDB.
-- Novo: seção `banco-de-dados` no `config.yml` e aba **Banco de dados** no Configurador.
+**Geral** (`config.yml`)
+- Novo: aviso de versão nova do cpEssencial, no console e no chat de quem tem `cpessencial.atualizacoes`.
+- Novo: na DOCUMENTACAO.html e no CONFIGURADOR.html, um cartão avisa da versão nova, com o botão **Atualizar**, que abre a página dela no GitHub (a estável ou a de teste, conforme `versoes`). O ✕ fecha o cartão até sair uma versão mais nova.
+- Novo: sem versão nova, o plugin diz no console (e no chat de quem tem `cpessencial.atualizacoes`) que você está na versão mais recente, conforme `versoes` (só estáveis, ou estáveis e de teste).
+- Novo: instalação automática (vem desligada): baixa a versão nova, confere o arquivo e troca o `.jar` quando o servidor reinicia.
+- Novo: `/cpessencial` mostra a versão nova (ou que você está na mais recente) para quem recebe os avisos.
+- Corrigido: no Windows, salvar um arquivo de dados às vezes dava erro ("Não foi possível salvar") quando o antivírus estava lendo o arquivo naquele instante. Agora o plugin tenta de novo por alguns milissegundos, fora do tick do servidor.
 
 **Configurador**
-- Novo: menu lateral novo, que se adapta ao celular, tem grupos que abrem e fecham, largura ajustável e modo compacto.
-- Novo: botão **⟳ Atualizar dados** traz o que mudou por comandos no jogo (ex.: um atalho criado com `/aliases criar`). O plugin também atualiza as páginas sozinho alguns segundos depois desses comandos.
-- Novo: as listas (atalhos, warps, cenas, formatos por grupo, grupos do Cluster) mostram todos os campos possíveis, mesmo os vazios.
-- Novo: senhas e tokens podem ser trocados pelo Configurador, mas nunca aparecem.
-- Novo: a Vitrine fica em Identidade visual, com a prévia da lista de servidores.
-- Corrigido: com o banco de dados ligado, as mudanças em warps feitas pelo Configurador se perdiam ao recarregar.
+- Mudou: no menu lateral, **Geral** (⚙) fica acima de **Identidade visual**.
 
 **Documentação**
-- Novo: o mesmo menu lateral novo do Configurador, com o botão **⟳ Atualizar dados** e a data dos dados.
-- Novo: páginas dos módulos novos e das opções novas, em português e inglês.
-
-**Compatibilidade**
-- Novo: Purpur (1.21.1 até 26.3) e Folia (1.21.4 até 26.3), com o mesmo `.jar` do Paper.
-- Novo: integração opcional com LuckPerms, PlaceholderAPI e TAB.
+- Novo: página **IDs do Minecraft**, com busca por nome, ID ou número antigo. Clicar num cartão copia o ID.
+- Novo: guia **Atualizações** na página Geral (avisos, `versoes`, instalação automática).
 
 **Arquivos de configuração**
-- `config.yml` na versão 4, `aliases.yml` na 3, `nick.yml` na 3 e `vitrine.yml` na 2, todos atualizados sozinhos.
-- Os comentários das opções de escolha explicam cada valor (ex.: `todos`, `staff` e `ninguem`).
+- `config.yml` na versão 5; `chat`, `gestao`, `punicoes`, `cluster`, `cadeia` e `inventario` na 2. Todos atualizados sozinhos.
 
-**Desempenho e estabilidade**
-- Correção de bugs e melhoria de performance.
-- Melhorias de estabilidade.
-- Menos trabalho na thread principal do servidor ao ligar, recarregar, salvar e gerar as páginas.
+## Chat com qualquer plugin de chat
 
-## Banco de dados
+Muitos plugins de chat (principalmente os que têm canais) apagam a mensagem original do jogador e mandam a deles, sem olhar se outro plugin já tinha bloqueado a mensagem. Por isso o chat travado, o chat lento e o `/silenciar` não funcionavam com eles.
 
-Vem **desligado**: os dados continuam nos arquivos da pasta `dados/`, o suficiente para a maioria dos servidores. Para ligar, use a aba **Banco de dados** do Configurador ou a seção `banco-de-dados` do `config.yml` e reinicie o servidor.
+Agora o cpEssencial decide uma vez, logo que o jogador manda a mensagem, e a mensagem bloqueada não chega a nenhum plugin de chat. O resto continua igual: o cpEssencial não muda o formato do chat.
 
-| Tipo | O que precisa |
+- Os comandos de canal (`/g`, `/l`...) também passam pelos bloqueios. Usa outro plugin com outros comandos de canal? Acrescente-os em `comandos-de-canal` no `chat.yml`.
+- O `/silenciar` bloqueia também os comandos de `silenciar.comandos-bloqueados` no `gestao.yml` (`/msg`, `/r`...).
+- A equipe continua com os bypass de sempre: `cpessencial.chat.falar-travado` fala com o chat travado e `cpessencial.chat.bypass` ignora o chat lento.
+
+## Atualizações
+
+O plugin procura versões novas na página pública de versões do GitHub ao ligar o servidor e a cada 6 horas. Ele só lê a lista de versões: nada do seu servidor é enviado.
+
+| Situação | Console | Chat (quem tem `cpessencial.atualizacoes`) | Documentação e Configurador |
+|---|---|---|---|
+| Saiu uma versão nova | Aviso com o link | Aviso com o link (ao entrar e na hora) | Cartão com o botão **Atualizar** |
+| Você já está na mais recente | "Você está na versão mais recente" | O mesmo, ao entrar | Nada |
+
+- O botão **Atualizar** abre a página da versão no GitHub: a estável ou a de teste, conforme `versoes`.
+- Até agora, todas as versões publicadas são de teste (snapshots). Com o padrão `versoes: estaveis`, você só recebe "versão mais recente" até sair a primeira versão estável. Para ser avisado das versões de teste, use `versoes: todas`.
+
+| Opção (`config.yml > atualizacoes`) | O que faz | Padrão |
+|---|---|---|
+| `procurar` | Procura versões novas. `false` = nunca acessa o GitHub. | `true` |
+| `versoes` | `estaveis` = só as versões estáveis. `todas` = também as de teste (snapshots). | `estaveis` |
+| `avisar-no-chat` | Avisa no chat, ao entrar, quem tem `cpessencial.atualizacoes`: versão nova ou "versão mais recente". | `true` |
+| `instalar-sozinho` | Baixa a versão nova e troca o `.jar` quando o servidor reinicia. | `false` |
+
+Com `instalar-sozinho: true`:
+
+- O arquivo baixado é conferido pelo código SHA-256 que o GitHub publica e precisa ser o cpEssencial na versão anunciada.
+- A troca acontece quando o servidor desliga ou reinicia: o `.jar` antigo é apagado e o novo entra no lugar. A versão nova vale a partir do próximo início.
+- Trocar o `.jar` com o servidor ligado não é seguro, por isso a troca espera o desligamento.
+- Se o Windows ou o antivírus estiver lendo o arquivo naquele instante, o plugin espera um pouco e tenta de novo.
+
+## IDs do Minecraft
+
+A página nova da documentação (menu **Guia → IDs do Minecraft**) lista tudo o que o servidor conhece, lido do próprio servidor. A lista sempre bate com a versão que você usa.
+
+| Aba | Onde usar |
 |---|---|
-| `sqlite` ou `h2` | Nada: o banco é um arquivo na pasta do plugin. |
-| `mysql`, `mariadb`, `postgresql` ou `mongodb` | Endereço, porta, nome do banco, usuário e senha (ou um endereço completo em `uri`). |
+| Itens e blocos | `/item`, `/dar` e `/tiraritem`, e `/give`, `/setblock` e `/fill` do jogo |
+| Mobs e entidades | `/summon` e os ovos de cada mob |
+| Encantamentos | `/encantar` e `/enchant`, com o nível máximo normal |
+| Efeitos | `/effect` e as poções do `/editaritem` |
+| Biomas | `/locate biome` e `/fillbiome` |
 
-- Na primeira vez, o que já está em `dados/` vai sozinho para o banco.
-- O plugin grava no banco fora do tick, e a cópia em `dados/` continua sendo gravada. Se o banco cair, nada se perde.
-- Vários servidores no mesmo banco: use um `prefixo-das-tabelas` para cada um (ex.: `lobby_` e `survival_`).
-- Os drivers que não vêm no Paper são baixados do Maven Central na primeira vez, conferidos pelo SHA-256.
-- `/cpe banco` mostra se está conectado.
+- Cada cartão mostra o nome no jogo, o ID e o número antigo (até a 1.12), quando existe.
+- A busca aceita nome, ID ou número (ex.: `35` mostra as lãs).
 
-## Abrir as páginas pelo jogo
-
-`/cpe configurador` e `/cpe documentacao` mostram um link com dois botões:
-
-- **[Abrir no navegador]:** o servidor abre a página no navegador do computador onde ele roda. Funciona quando você joga no mesmo computador do servidor.
-- **[Copiar endereço]:** copia o endereço da página para colar no navegador.
-
-O Minecraft não abre arquivos do computador direto pelo chat, só endereços da internet. Por isso o botão Abrir pede ao servidor para abrir o navegador.
-
-## Atualizando do b6
+## Atualizando do b7
 
 - Troque o `.jar` e reinicie. Os arquivos de configuração se atualizam sozinhos, com cópia dos antigos em `backups/`.
-- **Módulos novos:** Gestão, Chat e Cluster vêm ligados. A Vitrine vem desligada em servidores que já existiam, para não trocar o seu MOTD sem você pedir. O Discord vem desligado (precisa de um bot). Ligue ou desligue em `config.yml > modulos` ou no Configurador.
-- **Árvores → Cluster:** as suas opções, as mudas protegidas, o liga/desliga e os pacotes de permissões passam sozinhos para o Cluster. As permissões `cpessencial.arvores.*` continuam valendo.
-- **`/nick` de outro jogador:** agora é `/nick <jogador> <apelido>`.
-- **Aliases:** `trocar-primeiro-argumento` vira `abreviacoes`. No jogo, use `/aliases editar <atalho> abreviacao <curta> <completa>`; o `trocar` antigo continua aceito.
+- **Cadeia:** quem estava com `ao-soltar: voltar` (o padrão antigo) passa para `spawn`. Se preferir o comportamento antigo, volte para `voltar`.
+- **Punições:** `ban-ip` e `unban-ip` entram nas listas de nomes do `/banip` e do `/unbanip` (comandos que você desligou continuam desligados).
+- **Chat:** a lista `comandos-de-canal` vem com `g`, `global`, `l`, `local` e `me`. Ajuste se o seu plugin de chat usa outros comandos.
+- **Atualizações:** vem ligado procurar versões novas, só das estáveis. Para ser avisado também das versões de teste (como esta), use `versoes: todas` em `config.yml > atualizacoes`.
+- **Vanish:** o efeito translúcido vem ligado. Para desligar, `vanish.translucido: false` no `gestao.yml`.

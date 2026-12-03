@@ -21,7 +21,7 @@
 
 <p align="center">
 <!-- gerado:totais -->
-**Versão 1.0-SNAPSHOT-b7 · 21 módulos · 119 comandos · 163 permissões · Português e Inglês**
+**Versão 1.0-SNAPSHOT-b8 · 21 módulos · 119 comandos · 164 permissões · Português e Inglês**
 <!-- /gerado:totais -->
 </p>
 
@@ -92,14 +92,15 @@ Escolha o nome e as cores do servidor uma vez, e todas as mensagens do plugin pa
 <td valign="top">
 
 ### 🔄 Atualiza sem dor de cabeça
-Ao instalar uma versão nova, suas configurações são atualizadas sozinhas, com cópia de segurança, sem perder
-nada que você mudou.
+Avisa quando sai uma versão nova e, se você quiser, instala sozinho ao reiniciar. Suas configurações são
+atualizadas sozinhas, com cópia de segurança, sem perder nada que você mudou.
 
 </td>
 <td valign="top">
 
 ### 🤝 Funciona com seus plugins
-Compatível com LuckPerms, PlaceholderAPI, TAB e qualquer plugin de chat: o apelido do `/nick` aparece em todos eles.
+Compatível com LuckPerms, PlaceholderAPI, TAB e qualquer plugin de chat (inclusive os com canais): o apelido do
+`/nick`, o chat travado, o chat lento e o `/silenciar` valem em todos eles.
 
 </td>
 </tr>
@@ -277,6 +278,12 @@ Desligue o servidor, apague o `.jar` antigo da pasta `plugins`, coloque o novo e
 são atualizadas sozinhas: uma cópia de cada arquivo antigo fica em `plugins/cpEssencial/backups`, e nada do que
 você mudou é perdido.
 
+O plugin avisa no console, no chat dos admins e na documentação e no configurador (com um botão **Atualizar**)
+quando sai uma versão nova. Se não tiver, ele diz que você está na versão mais recente. Quer que ele mesmo atualize? Em
+`config.yml > atualizacoes`, coloque `instalar-sozinho: true`: ele baixa a versão nova, confere o arquivo e troca o
+`.jar` sozinho na próxima vez que o servidor reiniciar. Em `versoes` você escolhe entre só as versões estáveis
+(`estaveis`, o padrão) ou também as de teste (`todas`).
+
 <a id="configurador"></a>
 ## 🛠️ Configurador e 📘 Documentação
 
@@ -311,7 +318,9 @@ O manual completo do **seu** servidor, refeito toda vez que o servidor liga ou v
 - cada comando com os parâmetros explicados e exemplos prontos;
 - todas as permissões e em qual pacote cada uma está;
 - gerador de comandos do LuckPerms;
-- lista das variáveis das mensagens e um testador de cores.
+- lista das variáveis das mensagens e um testador de cores;
+- **IDs do Minecraft**: todos os itens, blocos, mobs, encantamentos, efeitos e biomas, com o nome, o ID e o número
+  antigo, para usar nos comandos (clique para copiar).
 
 Tem busca: digite um comando ou uma permissão e encontre na hora.
 
@@ -470,8 +479,8 @@ Clique num módulo para ver os comandos dele.
 | `/ban <jogador> [motivo] [-s]`<br><sub>também: /banir</sub> | Bane um jogador permanentemente | `cpessencial.punicoes.ban` |
 | `/tempban <jogador> <tempo> [motivo] [-s]`<br><sub>também: /banirtemp</sub> | Bane um jogador por um tempo (ex: 1d, 12h, 30m) | `cpessencial.punicoes.tempban` |
 | `/unban <jogador>`<br><sub>também: /desbanir, /pardon</sub> | Remove o banimento de um jogador | `cpessencial.punicoes.unban` |
-| `/banip <jogador\|ip> [motivo] [-s]`<br><sub>também: /banirip</sub> | Bane o IP de um jogador | `cpessencial.punicoes.banip` |
-| `/unbanip <ip>`<br><sub>também: /desbanirip, /pardon-ip</sub> | Remove o banimento de um IP | `cpessencial.punicoes.unbanip` |
+| `/banip <jogador\|ip> [motivo] [-s]`<br><sub>também: /banirip, /ban-ip</sub> | Bane o IP de um jogador | `cpessencial.punicoes.banip` |
+| `/unbanip <ip\|jogador>`<br><sub>também: /desbanirip, /pardon-ip, /unban-ip</sub> | Remove o banimento de um IP (ou dos IPs banidos ligados a um jogador) | `cpessencial.punicoes.unbanip` |
 | `/verban <jogador>`<br><sub>também: /checkban</sub> | Mostra as informações de banimento de um jogador | `cpessencial.punicoes.verban` |
 
 </details>
@@ -936,12 +945,13 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 
 </details>
 <details>
-<summary><b>⚙️ Gerais</b> — 5 permissões · tudo do módulo: <code>cpessencial.*</code></summary>
+<summary><b>⚙️ Gerais</b> — 6 permissões · tudo do módulo: <code>cpessencial.*</code></summary>
 
 | Permissão | O que libera | A partir do pacote |
 |---|---|---|
 | `cpessencial.admin` | /cpessencial recarregar, modulos, pacotes e versao (e ver todos os comandos nas listas) | Admin |
 | `cpessencial.comandos` | /cpessencial comandos, quando lista-de-comandos.quem-pode-usar = permissao (config.yml) | Admin |
+| `cpessencial.atualizacoes` | Recebe no chat o aviso de versão nova do cpEssencial (config.yml &gt; atualizacoes) | Admin |
 | `cpessencial.bypass.cooldown` | Ignora o tempo de recarga (cooldown) dos comandos | Moderador |
 | `cpessencial.bypass.espera` | Teleporta sem tempo de espera | Moderador |
 | `cpessencial.bypass.invisiveis` | Pode usar comandos em jogadores invisíveis/vanish | Moderador |
@@ -984,6 +994,23 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 
 Sim, com o mesmo `.jar`: Purpur do 1.21.1 ao 26.3 e Folia do 1.21.4 ao 26.3 (o Folia não lançou 1.21.1 nem 1.21.10).
 No Folia, cada região do mundo roda numa thread separada, e o plugin faz cada tarefa na região certa.
+</details>
+
+<details>
+<summary><b>O chat travado, o chat lento e o /silenciar funcionam com o meu plugin de chat?</b></summary>
+
+Funcionam com qualquer plugin de chat, inclusive os que têm canais (`/g`, `/l`...): a mensagem bloqueada não chega
+ao plugin de chat. Se o seu plugin usa outros comandos de canal, acrescente-os em `comandos-de-canal` no
+`modulos/chat.yml`.
+</details>
+
+<details>
+<summary><b>Como fico sabendo de uma versão nova?</b></summary>
+
+O plugin procura na página de versões do GitHub ao ligar e a cada 6 horas, e avisa no console e no chat de quem tem
+`cpessencial.atualizacoes` (os admins). A documentação e o configurador mostram um cartão com o botão **Atualizar**,
+que abre a página da versão nova no GitHub. Se não houver versão nova, ele diz que você está na mais recente. Com `instalar-sozinho: true` em `config.yml > atualizacoes`, ele mesmo
+baixa e instala a versão nova quando o servidor reinicia.
 </details>
 
 <details>

@@ -184,6 +184,7 @@ public final class NucleoModulo extends Modulo {
         msg(s, "sobre-descricao", "versao", plugin.getPluginMeta().getVersion());
         s.sendMessage(Texto.componente("<#4F7C79>{f} <#FFFFFF>zPorto</#FFFFFF> · " + CpEssencial.copyright(),
                 "f", Idioma.t("nativo.feito-por-maiusculo", "Feito por")));
+        br.com.cpessencial.core.Atualizador.mostrar(s); // versão nova no GitHub (só para quem recebe esses avisos)
         List<String[]> args = argumentos(s);
         msg(s, "sobre-argumentos");
         for (String[] arg : args) {

@@ -331,7 +331,8 @@ modulos:
   punicoes:
     guia:
       - "Expulsar e banir jogadores, por tempo ou para sempre, ou pelo IP. Usa a lista oficial de banimentos do servidor, então funciona junto com o `/ban` do Minecraft."
-      - "- A tela que o jogador punido vê (motivo, quem puniu, quando expira) é personalizável em `telas` no `punicoes.yml`."
+      - "- A tela que o jogador punido vê (banido para sempre ou até quando, motivo e quem puniu) é personalizável em `telas` no `punicoes.yml`. Ela aparece também para quem é banido estando online."
+      - "- `/banip` e `/unbanip` também funcionam como `/ban-ip` e `/unban-ip`. O `/unbanip` aceita o nick de um jogador: ele acha os IPs banidos ligados a ele (de quem foi banido pelo `/banip` e de quem tentou entrar por um IP banido) e desbane."
       - "- O anúncio da punição vai para **todos**, só para a **staff** (`cpessencial.punicoes.notificar`) ou para **ninguém** (`anunciar`)."
       - "- Escreva `-s` em qualquer lugar do comando para punir em silêncio: só a staff vê."
       - "- Quem tem `cpessencial.punicoes.imune` não pode ser punido por outros jogadores (o console pode)."
@@ -375,9 +376,10 @@ modulos:
           - ["Steve Contas falsas", "Bane o IP do Steve e expulsa todos que estão nesse IP."]
       unbanip:
         parametros:
-          ip: "O IP que será desbanido (ex.: `123.45.67.89`)."
+          "ip|jogador": ["O que desbanir.", "- um IP (ex.: `123.45.67.89`)", "- o nick de um jogador: desbane os IPs banidos ligados a ele"]
         exemplos:
           - ["123.45.67.89", "Tira o banimento desse IP."]
+          - ["Steve", "Desbane o IP banido do Steve (sem precisar saber o número)."]
       verban:
         parametros:
           jogador: "De quem ver o banimento."
@@ -396,6 +398,7 @@ modulos:
       - "Ferramentas de itens para a equipe: criar itens, encantar, renomear, mudar a lore, editar qualquer propriedade do item da mão e tirar itens de jogadores. Todos os comandos são de admin (nenhum vem nos pacotes Jogador, VIP ou Moderador)."
       - "# Criar itens"
       - "- `/item diamond_sword 1` pega um item para você; `/dar Steve diamond 64` dá para outro jogador (`/dar todos ...` para todos online). A quantidade pode passar de 64: o item vem em vários montes e o que não couber cai no chão."
+      - "- Também vale o número antigo do item (até a 1.12): `/item 35:14` é a lã vermelha. Todos os IDs, com nome e número, estão na página **IDs do Minecraft** desta documentação."
       - "- Além do nome do item, vale a **sintaxe completa do Minecraft** com componentes, igual à do `/give` do jogo: `/item diamond_sword[enchantments={sharpness:5},unbreakable={}]`. Desligue em `permitir-componentes` no inventario.yml."
       - "- Itens perigosos (bloco de comando, barreira, bedrock...) ficam em `itens-proibidos`; só quem tem `cpessencial.inventario.itens-proibidos` consegue dá-los."
       - "# Modificar o item da mão"
@@ -651,6 +654,8 @@ modulos:
       - "- `exigir-ferramenta-certa`: só funciona com a ferramenta que o bloco pede para soltar itens (diamante precisa de picareta de ferro ou melhor)."
       - "# Árvores"
       - "O grupo com `arvore: true` só derruba árvores **naturais**: o tronco precisa estar sobre a terra e ter folhas naturais encostadas, então casas e construções de madeira ficam a salvo. A muda da mesma espécie é replantada e fica protegida até crescer (quem tem `cpessencial.cluster.quebrar-mudas` pode quebrar). As regras ficam na seção `arvores`."
+      - "As folhas da árvore derrubada também quebram (as que iam cair sozinhas com o tempo), para o lugar ficar livre e a muda crescer sem bloqueio. Os itens das folhas caem no chão, como quando caem sozinhas (`arvores.quebrar-folhas`)."
+      - "Quem quebra **vê e ouve** os outros blocos quebrando (o Minecraft só mostra o efeito do bloco que o próprio jogador quebrou): som e partículas em `efeitos`."
       - "Quem pode usar: `cpessencial.cluster.usar` (vem no pacote Jogador). As permissões antigas `cpessencial.arvores.*` continuam valendo."
     comandos:
       cluster:
@@ -751,7 +756,7 @@ modulos:
       - "# Passo a passo"
       - "- Entre na cela e crie com `/setcela <nome>`. Crie quantas quiser (ex.: `cela1`, `solitaria`)."
       - "- Prenda com `/prender <jogador> [cela] [tempo] [motivo]`. Cela e tempo são opcionais e podem vir em qualquer ordem: `/prender Steve 30m griefing`, `/prender Steve solitaria 1d`. Sem tempo, fica preso até alguém soltar. Sem cela, vai para a mais vazia. Com `-s`, só a equipe vê o aviso."
-      - "- Solte com `/soltar <jogador>` ou espere o tempo acabar: ele volta para onde estava (ou para o spawn, `ao-soltar`)."
+      - "- Solte com `/soltar <jogador>` ou espere o tempo acabar: ele vai para o spawn (ou volta para onde estava, ou fica na cela: `ao-soltar`)."
       - "# Menus"
       - "- `/presos`: cabeça de cada preso com cela, motivo, quem prendeu e quanto falta. Clicando: soltar, +10 minutos, +1 hora, -10 minutos ou ir até a cela."
       - "- `/celas`: cada cela com quantos presos tem. Clique esquerdo vai até ela, direito muda de lugar, Shift + direito apaga (os presos vão para outra cela)."
@@ -812,6 +817,7 @@ modulos:
       - "# Invisível (/vanish)"
       - "- Quem está invisível some para os jogadores (inclusive da lista do TAB e do popup da lista de servidores), entra e sai sem aviso, não pega itens do chão e os mobs não o atacam."
       - "- A equipe com `cpessencial.gestao.vanish.ver` continua vendo. Com `vanish.continuar-ao-voltar`, quem sai invisível volta invisível."
+      - "- Além do aviso na tela, quem está invisível se vê **translúcido** (na terceira pessoa, F5, e no boneco do inventário). Só ele se vê assim: a equipe que vê invisíveis continua vendo o jogador por completo, normalmente (`vanish.translucido`)."
       - "# Jogadores"
       - "- `/deus` (não leva dano nem sente fome), `/voar`, `/velocidade` (de 1 a 10) e `/modojogo`, para você ou para outro jogador (permissões `.outros`)."
       - "- `/silenciar <jogador> [tempo] [motivo]` tira o chat (e os comandos de mensagem de `silenciar.comandos-bloqueados`); sem tempo, é para sempre. `/dessilenciar` devolve."
@@ -992,6 +998,13 @@ modulos:
       - "- sqlite e mysql usam o driver que já vem no Paper; os outros baixam o driver oficial do Maven Central na primeira vez (conferido pelo SHA-256) para `bibliotecas/`."
       - "- A senha e o `uri` nunca aparecem nas páginas. Se o banco não conectar, o servidor continua com os arquivos locais e o erro aparece no console. `/cpessencial banco` mostra se está conectado. Mudanças aqui valem ao reiniciar."
       - "- Vários servidores no mesmo banco: use um `prefixo-das-tabelas` para cada um (ex.: `lobby_`, `survival_`)."
+      - "# Atualizações"
+      - "O plugin procura versões novas na página pública de versões do GitHub ao ligar o servidor e a cada 6 horas (`atualizacoes` no `config.yml`). Ele só **lê** a lista de versões: nada do seu servidor é enviado."
+      - "- **Versão nova:** aviso no console, no chat de quem tem `cpessencial.atualizacoes` (os admins, ao entrar) e um cartão com o botão **Atualizar** nesta página e no Configurador, que abre a página da versão no GitHub. O ✕ fecha o cartão até sair uma versão mais nova."
+      - "- **Sem versão nova:** o console (e o chat desses admins) diz que você está na versão mais recente."
+      - "- `versoes`: `estaveis` (o padrão) só conta as versões estáveis; `todas` conta também as de teste (snapshots), que chegam antes mas podem ter erros."
+      - "- `instalar-sozinho: true` baixa a versão nova, confere o arquivo (o SHA-256 que o GitHub publica e se é mesmo o cpEssencial) e troca o `.jar` quando o servidor desliga ou reinicia. Vem desligado."
+      - "- `/cpessencial` mostra a situação (versão nova, já baixada ou em dia) para quem recebe os avisos."
     comandos:
       cpessencial:
         parametros:
@@ -1249,7 +1262,8 @@ modulos:
   # ------------------------------------------------------------------ CHAT
   chat:
     guia:
-      - "Ferramentas para **organizar e acompanhar** o chat. O módulo **não muda o formato** das mensagens: funciona junto com qualquer plugin de chat. Ele só bloqueia mensagens (chat travado, chat lento, repetição) antes de o plugin de chat montar a dele, e guarda as últimas mensagens na memória."
+      - "Ferramentas para **organizar e acompanhar** o chat. O módulo **não muda o formato** das mensagens: funciona junto com qualquer plugin de chat, inclusive os que têm canais. Ele só bloqueia mensagens (chat travado, chat lento, repetição) antes de o plugin de chat recebê-las, e guarda as últimas mensagens na memória."
+      - "- Os comandos de canal dos plugins de chat (ex.: `/g oi`, `/l oi`) contam como chat: o chat travado, o chat lento, a repetição, o `/silenciar` e o `/historicochat` valem para eles também. Usa um plugin com outros comandos de canal? Coloque-os em `comandos-de-canal` no `chat.yml`."
       - "Os comandos têm nomes em português para não brigar com os de plugins de chat (`/clearchat`, `/cc`, `/mutechat`...). Quer outro nome? Acrescente na lista do comando no `chat.yml`."
       - "# Limpar o chat"
       - "`/limparchat` limpa o seu chat. `/limparchat todos` (`cpessencial.chat.limpar.todos`) limpa o de todos, menos de quem tem `cpessencial.chat.limpar.imune` (a equipe continua vendo o histórico). Vai uma mensagem só com várias linhas em branco (`limpar.linhas`), sem pesar no servidor."

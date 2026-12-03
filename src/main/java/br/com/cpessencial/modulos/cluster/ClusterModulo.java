@@ -9,6 +9,9 @@ import br.com.cpessencial.core.Permissoes;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -267,6 +270,10 @@ public final class ClusterModulo extends Modulo {
         private final double fomeExtra;
         private final boolean proteger;
         private final Arvores.Replantio replantio;
+        private final boolean som;
+        private final boolean particulas;
+        private final float volume;
+        private final List<Block> troncos;
         private br.com.cpessencial.core.Agenda.Tarefa tarefa;
         private int quebrados = 1;
         private int proximo;
@@ -286,6 +293,12 @@ public final class ClusterModulo extends Modulo {
             this.fomeExtra = Math.max(0, conf().getDouble("fome-extra-por-bloco", 0));
             this.proteger = conf().getBoolean("proteger-ferramenta", true);
             this.replantio = g.arvore() ? arvores.replantio(origem, fila) : null;
+            this.som = conf().getBoolean("efeitos.som", true);
+            this.particulas = conf().getBoolean("efeitos.particulas", true);
+            this.volume = (float) Math.clamp(conf().getDouble("efeitos.volume", 0.8), 0.0, 1.0);
+            // as posições da árvore, para achar as folhas dela depois de derrubar (o bloco clicado também)
+            this.troncos = g.arvore() ? new ArrayList<>(fila) : null;
+            if (troncos != null) troncos.add(origem);
         }
 
         void comecar() {
@@ -296,6 +309,7 @@ public final class ClusterModulo extends Modulo {
         }
 
         private void passo(int quantos) {
+            int sons = 0;
             try {
                 for (int n = 0; n < quantos && proximo < fila.size(); n++) {
                     Block b = fila.get(proximo++);
@@ -304,9 +318,11 @@ public final class ClusterModulo extends Modulo {
                         break;
                     }
                     if (!g.temBloco(b.getType())) continue; // já foi quebrado ou mudou
+                    org.bukkit.block.data.BlockData antes = (som || particulas) ? b.getBlockData() : null;
                     if (p.breakBlock(b)) {
                         quebrados++;
                         if (fomeExtra > 0) p.setExhaustion(p.getExhaustion() + (float) fomeExtra);
+                        if (antes != null && efeito(b, antes, sons < SONS_POR_TICK)) sons++;
                     }
                 }
             } catch (RuntimeException e) {
@@ -316,6 +332,24 @@ public final class ClusterModulo extends Modulo {
                 if (proximo >= fila.size()) terminar();
             }
         }
+
+        /**
+         * O Minecraft mostra o som e as partículas da quebra para todos MENOS para quem quebrou (o jogo dele faria
+         * isso sozinho, mas só faz no bloco que ele mesmo clicou). Aqui o próprio jogador vê e ouve os blocos que o
+         * Cluster quebra: as partículas de cada bloco e o som de até {@value #SONS_POR_TICK} blocos por tick (com tons
+         * um pouco diferentes, para soar como vários blocos sem virar barulho).
+         * Só para ele: os outros já recebem o efeito normal do Minecraft.
+         */
+        private boolean efeito(Block b, org.bukkit.block.data.BlockData antes, boolean tocarSom) {
+            Location centro = b.getLocation().add(0.5, 0.5, 0.5);
+            if (particulas) p.spawnParticle(Particle.BLOCK, centro, 12, 0.25, 0.25, 0.25, 0, antes);
+            if (!som || !tocarSom || volume <= 0) return false;
+            Sound s = antes.getSoundGroup().getBreakSound();
+            p.playSound(centro, s, SoundCategory.BLOCKS, volume, 0.85f + (float) Math.random() * 0.3f);
+            return true;
+        }
+
+        private static final int SONS_POR_TICK = 3;
 
         /** A ferramenta continua na mão e não está para quebrar. */
         private boolean podeContinuar() {
@@ -374,6 +408,7 @@ public final class ClusterModulo extends Modulo {
             if (espera > 0 && !p.hasPermission(Permissoes.BYPASS_COOLDOWN)) esperaAte.put(p.getUniqueId(), System.currentTimeMillis() + espera * 1000);
             if (p.isOnline()) msg(p, "cluster-quebrados", "quantidade", quebrados, "grupo", MenuCluster.nomeDoGrupo(ClusterModulo.this, g));
             if (replantio != null) arvores.replantarDepois(replantio);
+            if (troncos != null && quebrados > 1) arvores.quebrarFolhasDepois(troncos, p);
         }
     }
 }

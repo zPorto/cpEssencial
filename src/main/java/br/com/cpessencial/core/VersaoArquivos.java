@@ -71,7 +71,21 @@ public final class VersaoArquivos {
             y.set("modulos.vitrine", false);
             y.setInlineComments("modulos.vitrine", List.of("MOTD, ícone e popup da lista de servidores, com /manutencao"));
         });
-        // config.yml v4 (1.0-SNAPSHOT-b8): módulo novo Chat e a seção banco-de-dados (desligada); nada mudou de nome
+        // config.yml v4 (1.0-SNAPSHOT-b7): módulo novo Chat e a seção banco-de-dados (desligada); nada mudou de nome
+        // config.yml v5 (1.0-SNAPSHOT-b8): seção nova "atualizacoes" (procurar versões novas no GitHub); nada mudou de nome
+        // chat.yml v2, cluster.yml v2, gestao.yml v2, inventario.yml v2 (1.0-SNAPSHOT-b8): opções novas (comandos-de-canal,
+        // efeitos e quebrar-folhas, vanish.translucido, os comandos das bancadas virtuais); nada mudou de nome
+        // punicoes.yml v2 (1.0-SNAPSHOT-b8): /ban-ip e /unban-ip viram nomes padrão do /banip e do /unbanip (só nas listas
+        // que já existem e não estão vazias: lista vazia = comando desligado pelo dono do servidor)
+        migracao("modulos/punicoes.yml", 2, y -> {
+            acrescentarNome(y, "comandos.banip", "ban-ip");
+            acrescentarNome(y, "comandos.unbanip", "unban-ip");
+        });
+        // cadeia.yml v2 (1.0-SNAPSHOT-b8): ao ser solto, o jogador vai para o spawn por padrão (antes voltava para onde
+        // estava antes de ser preso). Quem estava com o padrão antigo passa para o novo; "ficar" continua.
+        migracao("modulos/cadeia.yml", 2, y -> {
+            if ("voltar".equalsIgnoreCase(y.getString("configuracoes.ao-soltar", ""))) y.set("configuracoes.ao-soltar", "spawn");
+        });
         // config.yml v3 (1.0-SNAPSHOT-b7): módulo novo Discord (vem desligado: precisa do token de um bot); nada mudou de nome
         // nick.yml v2 e v3 (1.0-SNAPSHOT-b7): opções novas do /nick (apelido-em-qualquer-chat...); nada mudou de nome
         // aliases.yml v2 (1.0-SNAPSHOT-b7): o /gm virou nativo (fica no código, não muda nem sai) e as trocas do 1º argumento
@@ -120,6 +134,15 @@ public final class VersaoArquivos {
                 y.set(p + ".vazio", null);
             }
         });
+    }
+
+    /** Acrescenta um nome à lista de nomes de um comando (se a lista existe, não está vazia e ainda não tem o nome). */
+    private static void acrescentarNome(YamlConfiguration y, String caminho, String nome) {
+        if (!y.isList(caminho)) return;
+        List<String> l = new ArrayList<>(y.getStringList(caminho));
+        if (l.isEmpty() || l.stream().anyMatch(nome::equalsIgnoreCase)) return;
+        l.add(nome);
+        y.set(caminho, l);
     }
 
     /**

@@ -3,8 +3,10 @@
 # ═══════════════════════════════════════════════════════════════════
 #
 #   Ferramentas para organizar e acompanhar o chat. NÃO muda o formato das mensagens: funciona junto com
-#   qualquer plugin de chat. Ele só bloqueia mensagens (chat travado, chat lento, repetição) antes de o plugin
-#   de chat montar a dele, e guarda as últimas mensagens na memória para o /historicochat.
+#   qualquer plugin de chat, inclusive os que têm canais. Ele só bloqueia mensagens (chat travado, chat lento,
+#   repetição) antes de o plugin de chat recebê-las, e guarda as últimas mensagens na memória para o
+#   /historicochat. Os comandos de canal dos plugins de chat (ex.: /g oi, /l oi) contam como chat: veja
+#   "comandos-de-canal" abaixo.
 #
 #   /limparchat            limpa o seu chat
 #   /limparchat todos      limpa o chat de todos (cpessencial.chat.limpar.todos)
@@ -16,7 +18,7 @@
 #   Os nomes são em português para não brigar com comandos de plugins de chat (/clearchat, /cc, /mutechat...).
 #   Quer outro nome? Acrescente na lista do comando abaixo.
 
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   limparchat: [limparchat]
@@ -26,6 +28,16 @@ comandos:
   historicochat: [historicochat]
 
 configuracoes:
+  # Comandos que contam como falar no chat, sem a barra: os canais do seu plugin de chat (ex.: /g oi, /l oi) e
+  # o /me. Com eles, o chat travado, o chat lento, a repetição, o /silenciar e o /historicochat valem também para
+  # quem fala pelo comando. Usa outro plugin de chat? Coloque aqui os comandos de canal dele.
+  comandos-de-canal:
+    - g
+    - global
+    - l
+    - local
+    - me
+
   limpar:
     # Quantas linhas em branco o /limparchat manda (de 20 a 300). O chat do Minecraft guarda 100 linhas.
     linhas: 100

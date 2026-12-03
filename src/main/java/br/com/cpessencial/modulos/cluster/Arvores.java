@@ -193,6 +193,71 @@ final class Arvores implements Listener {
         if (mudou) salvar();
     }
 
+    // ------------------------------------------------------------------ folhas da árvore derrubada
+
+    /**
+     * Quebra as folhas da árvore derrubada que iam cair sozinhas com o tempo (sem tronco por perto), para o lugar
+     * ficar livre e a muda nova crescer sem bloqueio. Espera alguns ticks: o Minecraft recalcula a distância de cada
+     * folha até o tronco mais próximo aos poucos (uma camada por tick). Folhas de árvores vizinhas, que ainda têm
+     * tronco por perto, ficam; folhas colocadas por jogadores (persistentes) nunca são quebradas.
+     * <p>
+     * Os itens caem no chão, como quando as folhas caem sozinhas (mudas, gravetos, maçãs): não vão para o inventário.
+     * Cada folha passa pelo evento de folha caindo do Minecraft, então plugins de proteção que barram folhas caindo
+     * continuam valendo. Espalhado pelos ticks, como a quebra dos troncos.
+     */
+    void quebrarFolhasDepois(List<Block> troncos, Player p) {
+        if (!conf().getBoolean("quebrar-folhas", true) || troncos.isEmpty()) return;
+        int maximo = Math.max(1, conf().getInt("folhas-maximas", 300));
+        int porTick = Math.max(0, mod.conf().getInt("blocos-por-tick", 8));
+        int quantos = porTick == 0 ? Integer.MAX_VALUE : porTick * 2; // folha é leve: o dobro dos troncos por tick
+        org.bukkit.Location onde = troncos.getFirst().getLocation();
+        br.com.cpessencial.core.Agenda.depois(mod.plugin(), () -> br.com.cpessencial.core.Agenda.noLocal(mod.plugin(), onde, () -> {
+            List<Block> folhas = folhasSoltas(troncos, maximo);
+            if (folhas.isEmpty()) return;
+            int[] i = {0};
+            br.com.cpessencial.core.Agenda.Tarefa[] t = new br.com.cpessencial.core.Agenda.Tarefa[1];
+            Runnable passo = () -> {
+                for (int n = 0; n < quantos && i[0] < folhas.size(); n++) quebrarFolha(folhas.get(i[0]++));
+                if (i[0] >= folhas.size() && t[0] != null) t[0].cancel();
+            };
+            t[0] = br.com.cpessencial.core.Agenda.noLocalRepetir(mod.plugin(), onde, passo, 1L, 1L);
+        }), 10L);
+    }
+
+    /** Folhas naturais ligadas à árvore derrubada que já não têm tronco por perto (distância 7 = vão cair). */
+    private List<Block> folhasSoltas(List<Block> troncos, int maximo) {
+        Set<Block> vistas = new HashSet<>();
+        Deque<Block> fila = new ArrayDeque<>();
+        List<Block> soltas = new ArrayList<>();
+        for (Block t : troncos) {
+            for (BlockFace f : FACES) {
+                Block v = t.getRelative(f);
+                if (vistas.add(v) && folhaQueCai(v)) fila.add(v);
+            }
+        }
+        while (!fila.isEmpty() && soltas.size() < maximo) {
+            Block b = fila.poll();
+            soltas.add(b);
+            for (BlockFace f : FACES) {
+                Block v = b.getRelative(f);
+                if (vistas.add(v) && folhaQueCai(v)) fila.add(v);
+            }
+        }
+        return soltas;
+    }
+
+    private static boolean folhaQueCai(Block b) {
+        return Tag.LEAVES.isTagged(b.getType()) && b.getBlockData() instanceof Leaves l && !l.isPersistent() && l.getDistance() >= 7;
+    }
+
+    private static void quebrarFolha(Block b) {
+        if (!folhaQueCai(b)) return; // já caiu, foi quebrada ou ganhou um tronco por perto
+        org.bukkit.event.block.LeavesDecayEvent ev = new org.bukkit.event.block.LeavesDecayEvent(b);
+        Bukkit.getPluginManager().callEvent(ev);
+        if (ev.isCancelled()) return;
+        b.breakNaturally(); // itens no chão, sem som, como a folha caindo sozinha no Minecraft
+    }
+
     // ------------------------------------------------------------------ proteção das mudas replantadas
 
     /** Muda plantada pelo módulo que ainda existe (limpa registros de mudas que cresceram ou sumiram). */

@@ -8,18 +8,29 @@
 #
 #   /reparar conserta o item da mão; /reparar todos, o inventário inteiro (cpessencial.inventario.reparar.todos).
 #
+#   Bancadas em qualquer lugar (sem precisar do bloco): /bancada /bigorna /encantamento /rebolo /cortador /tear
+#   /cartografia /ferraria. Com um nick no fim, abre para outro jogador (cpessencial.inventario.virtual.outros).
+#
 #   Ferramentas de itens (admins): criar, modificar e remover itens.
 #     /dar <jogador|todos> <item> [qtd]   /item <item> [qtd]   (aceitam a sintaxe com componentes do Minecraft)
 #     /encantar   /renomear   /lore   /editaritem <propriedade> [valor]   /tiraritem <jogador> <item> [qtd]
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   invsee: [invsee, verinv]
   endersee: [endersee, verender]
   enderchest: [enderchest, ec, bau]
   limpar: [limpar, clear, ci]
+  bancada: [bancada, workbench, wb, craft]
+  bigorna: [bigorna, anvil]
+  encantamento: [encantamento, mesadeencantamento, enchantingtable]
+  rebolo: [rebolo, grindstone]
+  cortador: [cortador, stonecutter]
+  tear: [tear, loom]
+  cartografia: [cartografia, cartographytable]
+  ferraria: [ferraria, smithingtable]
   reparar: [reparar, repair, fix]
   dar: [dar, give]
   item: [item, i]

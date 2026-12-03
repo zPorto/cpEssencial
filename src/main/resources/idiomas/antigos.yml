@@ -125,6 +125,11 @@ mensagens:
       vitrine:
         vitrine:
           descricao: "Mostra no chat os MOTDs e o popup da contagem como estão configurados (a prévia exata fica no configurador)"
+      # até o 1.0-SNAPSHOT-b7 (o /unbanip passou a aceitar o nick de um jogador)
+      punicoes:
+        unbanip:
+          descricao: "Remove o banimento de um IP"
+          uso: "<ip>"
       nick:
         nick:
           uso: "<apelido|off> [jogador]"
@@ -174,6 +179,10 @@ mensagens:
       vitrine:
         vitrine:
           descricao: "Shows the MOTDs and the player count popup in chat as they are set up (the exact preview is in the configurator)"
+      punicoes:
+        unbanip:
+          descricao: "Removes an IP ban"
+          uso: "<ip>"
       nick:
         nick:
           uso: "<nickname|off> [player]"

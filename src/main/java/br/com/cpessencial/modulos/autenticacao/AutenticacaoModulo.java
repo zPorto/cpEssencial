@@ -63,6 +63,7 @@ public final class AutenticacaoModulo extends Modulo {
         dialogos = criarDialogos();
         aut.ligarDialogos(dialogos);
         Bukkit.getPluginManager().registerEvents(aut, plugin);
+        br.com.cpessencial.core.BloqueioChat.registrar(aut.filtroChat, br.com.cpessencial.core.BloqueioChat.ORDEM_AUTENTICACAO);
         if (dialogos != null) dialogos.ligar(plugin);
         else if (!"no-jogo".equalsIgnoreCase(conf().getString("modo", "antes-de-entrar").trim())) {
             plugin.getLogger().warning("[autenticacao] O Minecraft " + Compat.versao() + " não tem as telas de senha (precisa do Paper 1.21.8 ou mais novo): "
@@ -97,6 +98,7 @@ public final class AutenticacaoModulo extends Modulo {
             dialogos = null;
         }
         if (aut != null) {
+            br.com.cpessencial.core.BloqueioChat.remover(aut.filtroChat);
             aut.parar();
             HandlerList.unregisterAll(aut);
         }

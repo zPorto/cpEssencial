@@ -434,6 +434,48 @@ body.gaveta-aberta { overflow: hidden; }
 .barra { left: var(--lat-atual); transition: left .22s ease; }
 body.arrastando .barra { transition: none; }
 @media (max-width: 860px) { .barra { left: 0; } }
+/* ---------- IDs do Minecraft ---------- */
+.ids-tabs { overflow-y: hidden; scrollbar-width: thin; }
+.ids-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+.ids-barra .filtro { margin: 0; flex: 1 1 260px; }
+.ids-seg { display: inline-flex; background: var(--panel2); border-radius: 10px; padding: 3px; gap: 2px; }
+.ids-seg button { border: 0; background: transparent; color: var(--muted); font: 600 13px var(--sans); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.ids-seg button:hover { color: var(--text); }
+.ids-seg button.ativo { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+.ids-cont { font-size: 13px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+.ids-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.id-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.id-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+.id-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.id-topo { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.id-num { font: 600 12px var(--mono); color: var(--accent-fg); background: var(--accent-bg); border-radius: 6px; padding: 1px 7px; }
+:root[data-theme="dark"] .id-num { color: var(--accent); }
+.id-num.sem { color: var(--muted); background: var(--panel2); font-weight: 500; }
+.id-nome { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+.id-cod { font: 12.5px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.id-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); background: var(--panel2); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.id-copiar { position: absolute; right: 12px; bottom: 10px; font-size: 11px; font-weight: 600; color: var(--accent-fg); opacity: 0; transition: opacity .15s; }
+:root[data-theme="dark"] .id-copiar { color: var(--accent); }
+.id-card:hover .id-copiar, .id-card:focus-visible .id-copiar { opacity: 1; }
+.ids-mais { display: block; margin: 18px auto 0; cursor: pointer; }
+@media (max-width: 520px) { .ids-grade { grid-template-columns: minmax(0, 1fr); } .ids-cont { margin-left: 0; } }
+
+/* aviso de versão nova do cpEssencial */
+.aviso-atualizacao { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: min(380px, calc(100vw - 32px));
+  background: var(--panel); color: var(--text); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 12px; box-shadow: 0 8px 28px rgba(16, 24, 40, .18); padding: 14px 14px 12px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; animation: aviso-entra .25s ease-out; }
+.aviso-atualizacao .aa-ico { grid-row: span 3; font-size: 22px; line-height: 1; margin-top: 2px; }
+.aviso-atualizacao .aa-tit { font-weight: 700; }
+.aviso-atualizacao .aa-txt { grid-column: 2 / 4; color: var(--muted); font-size: 13.5px; }
+.aviso-atualizacao .aa-txt b { color: var(--text); }
+.aviso-atualizacao .aa-acoes { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.aviso-atualizacao .aa-acoes a.btn { text-decoration: none; display: inline-block; }
+.aviso-atualizacao .aa-fechar { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.aviso-atualizacao .aa-fechar:hover { color: var(--text); background: var(--panel2); }
+.aviso-atualizacao .aa-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-fg); margin-left: 6px; vertical-align: 1px; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso-atualizacao { animation: none; } }
 </style>
 </head>
 <body>
@@ -935,7 +977,8 @@ const DADOS = /*__DADOS__*/null;
           grupoNav('guia', 'Guia', [
             linkNav('#/configurador', 'configurador', h('span', { class: 'ico' }, '🛠'), 'Configurador (editar sem .yml)'),
             linkNav('#/variaveis', 'variaveis', h('span', { class: 'ico' }, '🔤'), 'Variáveis das mensagens'),
-            linkNav('#/formatacao', 'formatacao', h('span', { class: 'ico' }, '🎨'), 'Cores e formatação')])
+            linkNav('#/formatacao', 'formatacao', h('span', { class: 'ico' }, '🎨'), 'Cores e formatação'),
+            linkNav('#/ids', 'ids', h('span', { class: 'ico' }, '🧱'), 'IDs do Minecraft')])
         )],
       [botaoAtualizar(),
         h('p', null, 'Dados de ', D.gerado, '.'),
@@ -1711,6 +1754,111 @@ const DADOS = /*__DADOS__*/null;
   }
 
   // ------------------------------------------------------------ roteamento
+  // ------------------------------------------------------------ IDs do Minecraft
+  /** Abas da página de IDs: [chave nos dados, título, onde usar]. */
+  const IDS_ABAS = [
+    ['itens', "Itens e blocos", "Use em /item, /dar e /tiraritem do cpEssencial e em /give, /setblock e /fill do jogo."],
+    ['entidades', "Mobs e entidades", "Use em /summon e para saber o ovo de cada mob (ex.: creeper_spawn_egg)."],
+    ['encantamentos', "Encantamentos", "Use em /encantar do cpEssencial e em /enchant do jogo. Ao lado, o nível máximo normal."],
+    ['efeitos', "Efeitos", "Use em /effect e nas propriedades de poções do /editaritem."],
+    ['biomas', "Biomas", "Use em /locate biome e /fillbiome."]
+  ];
+  /** Todos os IDs que o servidor conhece, em cartões: busca por nome, ID ou número antigo; clique copia o ID. */
+  function vIds(aba) {
+    const I = D.ids;
+    const titulo = h('h1', null, "IDs do Minecraft");
+    if (!I) return [titulo, h('p', { class: 'lead' }, "A lista aparece quando o servidor gerar a documentação de novo: reinicie o servidor ou use /cpessencial recarregar."), rodape()];
+    if (!IDS_ABAS.some(a => a[0] === aba)) aba = 'itens';
+    const info = IDS_ABAS.find(a => a[0] === aba);
+    const lista = I[aba] || [];
+    const comNumero = aba === 'itens' || aba === 'entidades' || aba === 'efeitos';
+    let tipo = ler('ids-tipo') || 'todos';
+    const busca = h('input', { type: 'search', class: 'filtro', placeholder: "Buscar por nome, ID ou número…", 'aria-label': "Buscar por nome, ID ou número…" });
+    busca.value = ler('ids-busca-' + aba) || '';
+    const cont = h('span', { class: 'ids-cont', 'aria-live': 'polite' });
+    const grade = h('div', { class: 'ids-grade' });
+    const mais = h('button', { class: 'btn ids-mais', type: 'button', hidden: true });
+    const POR_VEZ = 240;
+    let filtrados = [], mostrados = 0;
+    const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function cartao(r) {
+      const id = r[0], completo = id.includes(':') ? id : 'minecraft:' + id;
+      const num = comNumero ? r[2] : null;
+      const tag = aba === 'itens' && r[3] === 'b' ? "só bloco"
+        : aba === 'entidades' && r[3] === false ? "não invocável"
+          : aba === 'encantamentos' ? "nível máx." + ' ' + r[2] : null;
+      return h('button', { class: 'id-card', type: 'button', title: "Clique para copiar:" + ' ' + id, onclick: () => copiar(id) },
+        h('div', { class: 'id-topo' },
+          comNumero ? h('span', { class: 'id-num' + (num ? '' : ' sem'), title: num ? "Número antigo (usado até a 1.12)" : "Sem número antigo: veio depois da 1.12" }, num ? '#' + num : '—') : null,
+          tag ? h('span', { class: 'id-tag' }, tag) : null),
+        h('div', { class: 'id-nome' }, r[1]),
+        h('div', { class: 'id-cod' }, completo),
+        h('span', { class: 'id-copiar', 'aria-hidden': 'true' }, "copiar"));
+    }
+    function maisCartoes() {
+      const fim = Math.min(filtrados.length, mostrados + POR_VEZ);
+      const frag = document.createDocumentFragment();
+      for (let i = mostrados; i < fim; i++) frag.appendChild(cartao(filtrados[i]));
+      grade.appendChild(frag);
+      mostrados = fim;
+      mais.hidden = mostrados >= filtrados.length;
+      mais.textContent = "Mostrar mais" + ' (' + (filtrados.length - mostrados) + ')';
+    }
+    function aplicar() {
+      guardar('ids-busca-' + aba, busca.value);
+      const q = norm(busca.value.trim()).replace(/^#/, '').replace(/^minecraft:/, '');
+      const qNum = comNumero && /^\d+(:\d+)?$/.test(q);
+      filtrados = lista.filter(r => {
+        if (aba === 'itens' && tipo !== 'todos' && (tipo === 'itens') !== (r[3] === 'i')) return false;
+        if (!q) return true;
+        if (qNum) return r[2] != null && (String(r[2]) === q || String(r[2]).startsWith(q + ':'));
+        const id = norm(r[0]);
+        return id.includes(q) || id.replace(/_/g, ' ').includes(q) || norm(r[1]).includes(q);
+      });
+      if (q && !qNum) { // quem bate exatamente vem primeiro
+        const ex = r => (norm(r[0]) === q || norm(r[1]) === q ? 0 : norm(r[0]).startsWith(q) || norm(r[1]).startsWith(q) ? 1 : 2);
+        filtrados.sort((a, b) => ex(a) - ex(b));
+      }
+      grade.replaceChildren();
+      mostrados = 0;
+      cont.textContent = filtrados.length === lista.length ? lista.length + ' IDs' : filtrados.length + ' ' + "de" + ' ' + lista.length;
+      if (!filtrados.length) grade.appendChild(h('p', { class: 'vazio' }, "Nada encontrado. Tente outra palavra (em inglês ou o ID)."));
+      maisCartoes();
+    }
+    let espera;
+    busca.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(aplicar, 120); });
+    mais.addEventListener('click', maisCartoes);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !mais.hidden) maisCartoes(); }, { rootMargin: '400px' }).observe(mais);
+    }
+    let seg = null;
+    if (aba === 'itens') {
+      seg = h('div', { class: 'ids-seg', role: 'group', 'aria-label': "Mostrar" });
+      for (const [v, rotulo] of [['todos', "Todos"], ['itens', "Itens"], ['blocos', "Só blocos"]]) {
+        const b = h('button', { type: 'button', class: v === tipo ? 'ativo' : null, 'aria-pressed': String(v === tipo) }, rotulo);
+        b.addEventListener('click', () => {
+          tipo = v;
+          guardar('ids-tipo', v);
+          for (const x of seg.children) { x.classList.toggle('ativo', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+          aplicar();
+        });
+        seg.appendChild(b);
+      }
+    }
+    aplicar();
+    return [
+      titulo,
+      h('p', { class: 'lead' }, "Todos os IDs que você pode usar nos comandos: itens e blocos, mobs, encantamentos, efeitos e biomas. A lista vem do próprio servidor, então sempre bate com a versão que você usa (os nomes aparecem em inglês, como no servidor). Clique num cartão para copiar o ID."),
+      h('div', { class: 'callout' }, h('b', null, "Números (#)." + ' '), 'Até a versão 1.12, o Minecraft usava números como ID (ex.: ', h('code', null, '1'), ' = pedra, ', h('code', null, '35:14'), ' = lã vermelha, ', h('code', null, '50'), ' = creeper). Hoje os comandos do jogo usam o nome, mas o ', h('code', null, '/item'), ' e o ', h('code', null, '/dar'), ' do cpEssencial também aceitam o número (ex.: ', h('code', null, '/item 35:14 64'), '). O que veio depois da 1.12 não tem número.'),
+      h('div', { class: 'tabs ids-tabs', role: 'tablist' }, IDS_ABAS.map(a => h('a', {
+        href: '#/ids/' + a[0], class: a[0] === aba ? 'ativo' : null, role: 'tab'
+      }, a[1], h('span', { class: 'n' }, (I[a[0]] || []).length)))),
+      h('p', { class: 'muted small', style: 'margin:-4px 0 12px' }, info[2]),
+      h('div', { class: 'ids-barra' }, busca, seg, cont),
+      grade, mais, rodape()
+    ];
+  }
+
   function render() {
     const hash = location.hash.replace(/^#\/?/, '');
     const [caminho, qs] = hash.split('?');
@@ -1724,6 +1872,7 @@ const DADOS = /*__DADOS__*/null;
     else if (partes[0] === 'grupos') { conteudo = vGrupos(); rota = 'grupos'; }
     else if (partes[0] === 'permissoes') { conteudo = vPermissoes(); rota = 'permissoes'; }
     else if (partes[0] === 'formatacao') { conteudo = vFormatacao(); rota = 'formatacao'; }
+    else if (partes[0] === 'ids') { conteudo = vIds(partes[1] || ''); rota = 'ids'; }
     else if (partes[0] === 'variaveis') { conteudo = vVariaveis(partes[1] || '', q); rota = 'variaveis'; }
     else if (partes[0] === 'configurador') { conteudo = vConfigurador(); rota = 'configurador'; }
     else { conteudo = vInicio(); rota = 'inicio'; }
@@ -1796,7 +1945,32 @@ const DADOS = /*__DADOS__*/null;
     caixa.append(botao, painel);
     return caixa;
   }
+
+  // ------------------------------------------------------------ aviso de versão nova (D.atualizacao, do plugin)
+  /** Cartão no canto da tela com a versão nova e o botão que abre a página dela no GitHub. Fechar vale até sair outra versão. */
+  function avisoAtualizacao() {
+    const velho = document.getElementById('aviso-atualizacao');
+    if (velho) velho.remove();
+    const a = D && D.atualizacao;
+    if (!a || !a.nova || !/^https:\/\/github\.com\//.test(a.link || '')) return;
+    const chave = 'cpe-aviso-atualizacao-fechado';
+    try { if (localStorage.getItem(chave) === a.nova) return; } catch (e) { /* sem armazenamento: sempre mostra */ }
+    const caixa = h('div', { id: 'aviso-atualizacao', class: 'aviso-atualizacao', role: 'status' },
+      h('div', { class: 'aa-ico', 'aria-hidden': 'true' }, a.baixada ? '✅' : '🔔'),
+      h('div', { class: 'aa-tit' }, "Nova versão do cpEssencial", a.teste ? h('span', { class: 'aa-tag' }, "teste") : null),
+      h('button', { class: 'aa-fechar', type: 'button', title: "Fechar (aparece de novo numa versão mais nova)", 'aria-label': "Fechar (aparece de novo numa versão mais nova)", onclick: () => {
+        try { localStorage.setItem(chave, a.nova); } catch (e) { /* só fecha agora */ }
+        caixa.remove();
+      } }, '✕'),
+      h('div', { class: 'aa-txt' }, h('b', null, a.nova), " já está disponível", " (você usa ", a.atual || '?', ').',
+        a.baixada ? h('div', null, "Já foi baixada e entra no lugar da atual quando o servidor reiniciar.") : null),
+      h('div', { class: 'aa-acoes' }, h('a', { class: 'btn', href: a.link, target: '_blank', rel: 'noopener noreferrer', title: "Abre a página desta versão no GitHub" },
+        a.baixada ? "Ver no GitHub" : "Atualizar")));
+    document.body.append(caixa);
+  }
+
   aplicarTema();
+  avisoAtualizacao();
   atualizarLogo();
   iniciarLateral();
   montarLateral();

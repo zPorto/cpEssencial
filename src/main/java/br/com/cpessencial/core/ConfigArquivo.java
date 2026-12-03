@@ -160,14 +160,36 @@ public final class ConfigArquivo {
             java.nio.file.Files.createDirectories(destino.getParent()); // aqui, fora do tick do servidor
             java.nio.file.Path tmp = destino.resolveSibling(arquivo.getName() + ".tmp");
             java.nio.file.Files.writeString(tmp, texto, StandardCharsets.UTF_8);
-            try {
-                java.nio.file.Files.move(tmp, destino, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
-                java.nio.file.Files.move(tmp, destino, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
+            trocar(tmp, destino);
             tambemNoBanco(caminho, texto); // a cópia local já está gravada: o banco recebe a mesma versão
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Não foi possível salvar " + caminho, e);
+        }
+    }
+
+    /**
+     * Põe o arquivo novo no lugar do antigo. No Windows, o antivírus ou o indexador às vezes deixam o arquivo recém-gravado
+     * aberto por alguns milissegundos e a troca é negada (AccessDeniedException): tenta de novo algumas vezes, com uma
+     * pausa curta. Roda na fila de arquivos, fora do tick do servidor.
+     */
+    static void trocar(java.nio.file.Path tmp, java.nio.file.Path destino) throws IOException {
+        for (int tentativa = 1; ; tentativa++) {
+            try {
+                try {
+                    java.nio.file.Files.move(tmp, destino, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    java.nio.file.Files.move(tmp, destino, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                return;
+            } catch (java.nio.file.FileSystemException e) { // AccessDeniedException e parecidas (arquivo aberto por outro programa)
+                if (e instanceof java.nio.file.NoSuchFileException || tentativa >= 8) throw e;
+                try {
+                    Thread.sleep(25L * tentativa); // 25, 50, 75... ms (no máximo ~0,7 s ao todo)
+                } catch (InterruptedException i) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
         }
     }
 

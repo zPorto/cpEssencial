@@ -64,6 +64,7 @@ public final class Configurador {
     private static final Map<String, List<String>> ESCOLHAS = Map.ofEntries(
             Map.entry("config.yml:lista-de-comandos.formato", List.of("menu", "chat")),
             Map.entry("config.yml:lista-de-comandos.quem-pode-usar", List.of("todos", "permissao", "admins")),
+            Map.entry("config.yml:atualizacoes.versoes", List.of("estaveis", "todas")),
             Map.entry("pacotes.yml:pacotes.*.padrao", List.of("todos", "op", "ninguem")),
             Map.entry("modulos/tempo.yml:configuracoes.aplicar-em", List.of("mundo-atual", "todos")),
             Map.entry("modulos/warps.yml:configuracoes.portal.tipo-padrao", List.of("nether", "agua")),
@@ -72,7 +73,7 @@ public final class Configurador {
             Map.entry("modulos/spawn.yml:configuracoes.ao-renascer", List.of("cama-ou-spawn", "spawn", "nada")),
             Map.entry("modulos/cadeia.yml:configuracoes.anunciar", List.of("todos", "staff", "ninguem")),
             Map.entry("modulos/cadeia.yml:configuracoes.contar-tempo", List.of("online", "sempre")),
-            Map.entry("modulos/cadeia.yml:configuracoes.ao-soltar", List.of("voltar", "spawn", "ficar")),
+            Map.entry("modulos/cadeia.yml:configuracoes.ao-soltar", List.of("spawn", "voltar", "ficar")),
             Map.entry("modulos/cadeia.yml:configuracoes.chat", List.of("normal", "so-presos", "bloqueado")),
             Map.entry("modulos/kits.yml:configuracoes.inventario-cheio", List.of("soltar", "recusar")),
             Map.entry("modulos/tutorial.yml:configuracoes.ajuda.modo", List.of("gui", "texto")),
@@ -482,6 +483,7 @@ public final class Configurador {
             d = new LinkedHashMap<>();
             d.put("versao", plugin.getPluginMeta().getVersion());
             d.put("gerado", new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new Date()));
+            d.put("atualizacao", br.com.cpessencial.core.Atualizador.paraPaginas()); // versão nova (null = nenhuma)
             d.put("categorias", Documentacao.categorias());
             d.put("prefixo", plugin.configPrincipal().yaml().getString("prefixo", ""));
             // identidade visual (página própria no configurador) e idiomas

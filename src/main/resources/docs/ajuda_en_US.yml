@@ -331,7 +331,8 @@ modulos:
   punicoes:
     guia:
       - "Kick and ban players, temporarily or forever, or by IP. It uses the server's official ban list, so it works together with Minecraft's `/ban`."
-      - "- The screen the punished player sees (reason, who punished, when it expires) can be customized in `telas` in `punicoes.yml`."
+      - "- The screen the punished player sees (banned forever or until when, reason and who punished) can be customized in `telas` in `punicoes.yml`. It also shows for players banned while online."
+      - "- `/banip` and `/unbanip` also work as `/ban-ip` and `/unban-ip`. `/unbanip` accepts a player's name: it finds the banned IPs linked to them (from whoever was banned with `/banip` and whoever tried to join from a banned IP) and unbans them."
       - "- The punishment announcement goes to **everyone**, only to **staff** (`cpessencial.punicoes.notificar`) or to **no one** (`anunciar`)."
       - "- Type `-s` anywhere in the command to punish silently: only staff see it."
       - "- Players with `cpessencial.punicoes.imune` can't be punished by other players (the console can)."
@@ -375,9 +376,10 @@ modulos:
           - ["Steve Fake accounts", "Bans Steve's IP and kicks everyone on that IP."]
       unbanip:
         parametros:
-          ip: "The IP to unban (e.g. `123.45.67.89`)."
+          "ip|jogador": ["What to unban.", "- an IP (e.g. `123.45.67.89`)", "- a player's name: unbans the banned IPs linked to them"]
         exemplos:
           - ["123.45.67.89", "Lifts the ban on that IP."]
+          - ["Steve", "Unbans Steve's banned IP (no need to know the number)."]
       verban:
         parametros:
           jogador: "Whose ban to view."
@@ -396,6 +398,7 @@ modulos:
       - "Item tools for the staff: create items, enchant, rename, change the lore, edit any property of the item in your hand and take items from players. All commands are admin-only (none come in the Player, VIP or Moderator packages)."
       - "# Creating items"
       - "- `/item diamond_sword 1` gets an item for you; `/give Steve diamond 64` gives it to another player (`/give todos ...` for everyone online). The amount can go over 64: the item comes in several stacks and what doesn't fit drops on the ground."
+      - "- The old item number (up to 1.12) works too: `/item 35:14` is red wool. Every ID, with name and number, is on the **Minecraft IDs** page of this documentation."
       - "- Besides the item name, the **full Minecraft syntax** with components works, just like the game's `/give`: `/item diamond_sword[enchantments={sharpness:5},unbreakable={}]`. Turn it off with `permitir-componentes` in inventario.yml."
       - "- Dangerous items (command block, barrier, bedrock...) are listed in `itens-proibidos`; only players with `cpessencial.inventario.itens-proibidos` can give them."
       - "# Changing the item in your hand"
@@ -651,6 +654,8 @@ modulos:
       - "- `exigir-ferramenta-certa`: only works with the tool the block needs to drop items (diamond needs an iron pickaxe or better)."
       - "# Trees"
       - "The group with `arvore: true` only fells **natural** trees: the log must stand on the ground and touch natural leaves, so houses and wooden builds are safe. A sapling of the same species is replanted and stays protected until it grows (whoever has `cpessencial.cluster.quebrar-mudas` can break it). The rules live in the `arvores` section."
+      - "The leaves of the felled tree break too (the ones that would decay on their own), so the spot is clear and the sapling grows without being blocked. Leaf drops fall on the ground, like natural decay (`arvores.quebrar-folhas`)."
+      - "The player **sees and hears** the other blocks breaking (Minecraft only shows the effect of the block the player broke themselves): sound and particles in `efeitos`."
       - "Who can use it: `cpessencial.cluster.usar` (included in the Player package). The old `cpessencial.arvores.*` permissions still work."
     comandos:
       cluster:
@@ -751,7 +756,7 @@ modulos:
       - "# Step by step"
       - "- Go into the cell and create it with `/setjail <nome>`. Create as many as you like (e.g. `cela1`, `solitaria`)."
       - "- Jail with `/jail <jogador> [cela] [tempo] [motivo]`. Cell and time are optional and can come in any order: `/jail Steve 30m griefing`, `/jail Steve solitaria 1d`. Without a time, they stay jailed until someone releases them. Without a cell, they go to the emptiest one. With `-s`, only staff see the announcement."
-      - "- Release with `/unjail <jogador>` or wait for the time to run out: they go back to where they were (or to the spawn, `ao-soltar`)."
+      - "- Release with `/unjail <jogador>` or wait for the time to run out: they go to the spawn (or back to where they were, or stay in the cell: `ao-soltar`)."
       - "# Menus"
       - "- `/jails`: each prisoner's head with cell, reason, who jailed them and how much time is left. Clicking: release, +10 minutes, +1 hour, -10 minutes or go to the cell."
       - "- `/celas`: each cell with how many prisoners it has. Left click goes to it, right click moves it, Shift + right click deletes it (the prisoners go to another cell)."
@@ -812,6 +817,7 @@ modulos:
       - "# Invisible (/vanish)"
       - "- Whoever is invisible disappears for players (including from the TAB list and the server list popup), joins and leaves without a notice, doesn't pick up items and mobs don't attack them."
       - "- Staff with `cpessencial.gestao.vanish.ver` can still see them. With `vanish.continuar-ao-voltar`, whoever leaves invisible comes back invisible."
+      - "- Besides the on-screen notice, whoever is invisible sees themselves **translucent** (in third person, F5, and on the inventory model). Only they see it: staff who see invisible players still see them fully, as normal (`vanish.translucido`)."
       - "# Players"
       - "- `/deus` (no damage, no hunger), `/voar`, `/velocidade` (from 1 to 10) and `/modojogo`, for you or another player (`.outros` permissions)."
       - "- `/silenciar <jogador> [tempo] [motivo]` takes away chat (and the message commands in `silenciar.comandos-bloqueados`); with no time, it's forever. `/dessilenciar` gives it back."
@@ -992,6 +998,13 @@ modulos:
       - "- sqlite and mysql use the driver that comes with Paper; the others download the official driver from Maven Central the first time (checked by SHA-256) into `bibliotecas/`."
       - "- The password and the `uri` never show up on the pages. If the database doesn't connect, the server keeps using the local files and the error shows up in the console. `/cpessencial banco` shows whether it is connected. Changes here take effect on restart."
       - "- Several servers in the same database: use a `prefixo-das-tabelas` for each one (e.g. `lobby_`, `survival_`)."
+      - "# Updates"
+      - "The plugin looks for new versions on the public GitHub releases page when the server starts and every 6 hours (`atualizacoes` in `config.yml`). It only **reads** the version list: nothing from your server is sent."
+      - "- **New version:** a notice in the console, in the chat of whoever has `cpessencial.atualizacoes` (admins, on join) and a card with an **Update** button on this page and in the Configurator, which opens the version page on GitHub. The ✕ closes the card until a newer version comes out."
+      - "- **No new version:** the console (and those admins' chat) says you are on the latest version."
+      - "- `versoes`: `estaveis` (the default) only counts stable versions; `todas` also counts test versions (snapshots), which arrive sooner but may have bugs."
+      - "- `instalar-sozinho: true` downloads the new version, checks the file (the SHA-256 GitHub publishes and that it really is cpEssencial) and replaces the `.jar` when the server stops or restarts. It comes off."
+      - "- `/cpessencial` shows the status (new version, already downloaded or up to date) to whoever gets the notices."
     comandos:
       cpessencial:
         parametros:
@@ -1250,6 +1263,7 @@ modulos:
   chat:
     guia:
       - "Tools to **organize and keep an eye on** the chat. The module **doesn't change the format** of messages: it works together with any chat plugin. It only blocks messages (locked chat, slow chat, repetition) before the chat plugin builds its own, and keeps the latest messages in memory."
+      - "- Chat plugin channel commands (e.g. `/g hi`, `/l hi`) count as chat: locked chat, slow chat, repetition, `/silenciar` and `/historicochat` apply to them too. Using a plugin with other channel commands? Add them to `comandos-de-canal` in `chat.yml`."
       - "The commands have Portuguese names so they don't clash with the ones from chat plugins (`/clearchat`, `/cc`, `/mutechat`...). Want another name? Add it to the command's list in `chat.yml`."
       - "# Clearing the chat"
       - "`/limparchat` clears your chat. `/limparchat todos` (`cpessencial.chat.limpar.todos`) clears everyone's, except for whoever has `cpessencial.chat.limpar.imune` (staff keeps seeing the history). It sends a single message with many blank lines (`limpar.linhas`), without weighing on the server."

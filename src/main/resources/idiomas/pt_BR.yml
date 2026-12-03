@@ -114,6 +114,8 @@ punicoes:
   anuncio-banip: "{prefixo}<erro>O IP de <destaque>{jogador}</destaque> foi banido por <destaque>{autor}</destaque>. <normal>Motivo: {motivo}"
   # /unbanip: aviso no chat de que um IP foi desbanido.
   anuncio-unbanip: "{prefixo}<sucesso>O IP <destaque>{ip}</destaque> foi desbanido por <destaque>{autor}</destaque>."
+  # /unbanip <jogador>: aviso no chat de que os IPs banidos ligados a um jogador foram desbanidos.
+  anuncio-unbanip-jogador: "{prefixo}<sucesso>O IP de <destaque>{jogador}</destaque> foi desbanido por <destaque>{autor}</destaque>. <suave>({quantidade} IP(s))"
 
 # ────────────────────────────────────────────────────────────────────
 #   CADEIA
@@ -805,8 +807,13 @@ comandos:
       descricao: Bane o IP de um jogador
       uso: <jogador|ip> [motivo] [-s]
     unbanip:
-      descricao: Remove o banimento de um IP
-      uso: <ip>
+      descricao: Remove o banimento de um IP (ou dos IPs banidos ligados a um jogador)
+      uso: <ip|jogador>
+      partes:
+      - uso: <ip>
+        descricao: Desbane o IP
+      - uso: <jogador>
+        descricao: Desbane os IPs banidos ligados ao jogador
     verban:
       descricao: Mostra as informações de banimento de um jogador
       uso: <jogador>
@@ -1525,6 +1532,14 @@ opcoes:
 # ════════════════════════════════════════════════════════════════════
 interface:
   geral:
+    # ---- Atualizações (config.yml > atualizacoes): console e quem tem cpessencial.atualizacoes. {atual} {nova} {link} {motivo}
+    atualizacao-disponivel: "{prefixo}<normal>Versão nova do cpEssencial: <destaque>{nova}</destaque> <suave>(você usa {atual})</suave>. <info><click:open_url:'{link}'><hover:show_text:'<normal>Abrir a página da versão no GitHub'>[baixar no GitHub]</hover></click>"
+    atualizacao-disponivel-teste: "{prefixo}<normal>Versão de teste nova do cpEssencial: <destaque>{nova}</destaque> <suave>(você usa {atual})</suave>. <info><click:open_url:'{link}'><hover:show_text:'<normal>Abrir a página da versão no GitHub'>[ver no GitHub]</hover></click>"
+    atualizacao-baixada: "{prefixo}<sucesso>A versão <destaque>{nova}</destaque> do cpEssencial foi baixada e conferida. <normal>Ela entra no lugar da atual quando o servidor reiniciar."
+    atualizacao-em-dia: "{prefixo}<sucesso>Você está na versão mais recente do cpEssencial.</sucesso> <suave>({atual} · procurando só versões estáveis)"
+    atualizacao-em-dia-teste: "{prefixo}<sucesso>Você está na versão mais recente do cpEssencial.</sucesso> <suave>({atual} · procurando versões estáveis e de teste)"
+    atualizacao-esperando: "{prefixo}<normal>A versão <destaque>{nova}</destaque> do cpEssencial já está baixada: ela entra no lugar da atual quando o servidor reiniciar."
+    atualizacao-falhou: "{prefixo}<erro>Não consegui baixar a versão {nova} do cpEssencial ({motivo}). <normal>Baixe à mão: <info><click:open_url:'{link}'>[GitHub]</click>"
     # Linha que separa do resto do chat as respostas de várias linhas (listas, informações, prévias). "" = sem linha
     separador: "<suave><strikethrough>                                                            </strikethrough>"
     # ---- Pedaços de texto usados dentro de outras mensagens
@@ -1807,6 +1822,7 @@ interface:
   punicoes:
     unban-nao-banido: "{prefixo}<erro><destaque>{jogador}</destaque> não está banido."
     unbanip-nao-banido: "{prefixo}<erro>O IP <destaque>{ip}</destaque> não está banido."
+    unbanip-jogador-sem-ip: "{prefixo}<erro>Nenhum IP banido está ligado a <destaque>{jogador}</destaque>. Tente pelo IP: <destaque>/unbanip \\<ip></destaque>"
     verban-nao-banido: "{prefixo}<sucesso><destaque>{jogador}</destaque> não está banido."
     verban:
       - "{prefixo}<erro>Banimento de <destaque>{jogador}</destaque>"

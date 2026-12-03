@@ -13,7 +13,7 @@ jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens 
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
 
-**Versão atual: 1.0-SNAPSHOT-b7 · 21 módulos · 119 comandos · 163 permissões · 2 idiomas (pt_BR e en_US)**
+**Versão atual: 1.0-SNAPSHOT-b8 · 21 módulos · 119 comandos · 164 permissões · 2 idiomas (pt_BR e en_US)**
 
 > **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.3**, verificado nas versões 1.21.1, 1.21.4,
 > 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,
@@ -32,6 +32,7 @@ fazem falta.
 - **Documentação gerada sozinha:** o servidor cria um `DOCUMENTACAO.html` interativo com seus comandos, permissões, opções e mensagens.
 - **Ajuda no jogo:** `/<modulo> ?` e `/cpessencial comandos` listam os comandos, com detalhes ao passar o mouse.
 - **Textos coloridos:** aceita MiniMessage (`<gradient:gold:yellow>`) e os códigos clássicos (`&a`, `&#FF8800`).
+- **Atualizações:** avisa de versões novas publicadas no GitHub (console, chat dos admins e um botão Atualizar na documentação e no configurador), diz quando você já está na mais recente e, se ligado, instala sozinho ao reiniciar (`config.yml > atualizacoes`).
 
 ## Instalar
 
@@ -91,7 +92,12 @@ ao trocar um jar, apague a pasta daquela versão.
   refeito na thread dele. `plugin.yml` tem `folia-supported: true`.
 - `.\ferramentas\testar-servidores.ps1 -AceitarEula` sobe um servidor de cada versão com o plugin, roda comandos
   pelo console e mostra os erros do plugin no log (`-AceitarEula` aceita a EULA do Minecraft nesses servidores).
-  `-Tipo purpur` ou `-Tipo folia` usa os jars dessas pastas.
+  `-Tipo purpur` ou `-Tipo folia` usa os jars dessas pastas. Se um teste passar da meia-noite, o script lê também o
+  pedaço do log que o servidor compactou (`logs/<data>-N.log.gz`).
+
+**Atualizações (teste):** com `-Dcpessencial.atualizacoes.api=<endereço>` na linha do Java, o atualizador lê a lista de
+versões desse endereço (no formato da API de releases do GitHub) em vez do GitHub. Serve para testar os avisos de
+versão nova e de "versão mais recente" sem publicar nada; o download continua aceitando só endereços do GitHub.
 
 **Desempenho:** com `-Dcpessencial.medir=true` na linha do Java do servidor (só para testes), o plugin registra no
 log cada comando e trecho que passa de 1 ms (`[medir] /comando: X ms`) e, nos ticks acima de 10 ms, quanto desse
@@ -330,6 +336,10 @@ LuckPerms, que expande curingas). A lista completa está em `src/main/resources/
 br.com.cpessencial
 ├─ CpEssencial            classe principal (carrega módulos e registra comandos)
 ├─ core/                  base reutilizável: Modulo, Comando, Ctx, Texto, Permissoes, Tempo...
+│  ├─ BloqueioChat        bloqueios do chat (silenciados, chat travado/lento, sem login, presos) que valem com
+│  │                      qualquer plugin de chat: decide no evento antigo e embrulha os ouvintes que ignoram cancelamento
+│  ├─ Atualizador         procura versões novas nas releases públicas do GitHub; instalar-sozinho troca o .jar ao desligar
+│  └─ IdsAntigos          tabela dos IDs numéricos antigos (até a 1.12), em resources/docs/ids-antigos.txt
 └─ modulos/<modulo>/      um pacote por módulo
 ```
 

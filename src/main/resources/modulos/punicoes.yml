@@ -7,19 +7,22 @@
 #     /ban Fulano Uso de hack -s
 #     /tempban Fulano 7d Ofensa no chat
 #
+#   /unbanip aceita o IP ou o nick de um jogador: com o nick, desbane os IPs banidos ligados a ele (de quem foi
+#   banido pelo /banip e de quem tentou entrar por um IP banido).
+#
 #   Tempos: 30s, 10m, 2h, 7d, 2sem, 1mes — ou combinados: 1d12h
 #   Placeholders: {jogador} {motivo} {autor} {duracao} {expira} {ip} {quantidade}
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   kick: [kick, expulsar]
   ban: [ban, banir]
   tempban: [tempban, banirtemp]
   unban: [unban, desbanir, pardon]
-  banip: [banip, banirip]
-  unbanip: [unbanip, desbanirip, pardon-ip]
+  banip: [banip, banirip, ban-ip]
+  unbanip: [unbanip, desbanirip, pardon-ip, unban-ip]
   verban: [verban, checkban]
 
 configuracoes:

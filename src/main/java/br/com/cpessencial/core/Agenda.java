@@ -133,6 +133,11 @@ public final class Agenda {
         return new Agendada(Bukkit.getRegionScheduler().run(p, l, t -> r.run()));
     }
 
+    /** Repete na thread da região de um lugar do mundo (blocos daquele lugar). */
+    public static Tarefa noLocalRepetir(Plugin p, Location l, Runnable r, long atrasoTicks, long periodoTicks) {
+        return new Agendada(Bukkit.getRegionScheduler().runAtFixedRate(p, l, t -> r.run(), atraso(atrasoTicks), Math.max(1L, periodoTicks)));
+    }
+
     // ------------------------------------------------------------------ teletransporte
 
     /**

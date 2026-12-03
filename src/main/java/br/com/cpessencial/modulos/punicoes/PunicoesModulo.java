@@ -1,6 +1,7 @@
 package br.com.cpessencial.modulos.punicoes;
 
 import br.com.cpessencial.CpEssencial;
+import br.com.cpessencial.core.ConfigArquivo;
 import br.com.cpessencial.core.Ctx;
 import br.com.cpessencial.core.Falha;
 import br.com.cpessencial.core.Modulo;
@@ -27,12 +28,18 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Kick, ban, tempban, ban de IP e consulta. Usa a lista de banimentos oficial do servidor
  * (banned-players.json / banned-ips.json), então é compatível com o /ban do Minecraft.
  * As telas mostradas ao jogador punido são personalizáveis em modulos/punicoes.yml.
+ * <p>
+ * Para o /unbanip aceitar o nick de um jogador, o módulo lembra quais jogadores estão ligados a cada IP banido
+ * (dados/punicoes.yml): quem foi banido pelo /banip e quem tentou entrar por um IP banido. Só os IPs banidos
+ * ficam guardados (o servidor já os guarda no banned-ips.json).
  */
 public final class PunicoesModulo extends Modulo {
 
@@ -47,8 +54,15 @@ public final class PunicoesModulo extends Modulo {
         }
     }
 
+    private ConfigArquivo dados;
+
     public PunicoesModulo(CpEssencial plugin) {
         super(plugin, "punicoes", "Punições");
+    }
+
+    @Override
+    protected void aoAtivar() {
+        dados = new ConfigArquivo(plugin, "dados/punicoes.yml", false);
     }
 
     private static Args args(Ctx c) {
@@ -107,23 +121,25 @@ public final class PunicoesModulo extends Modulo {
             lista.addBan(ip, motivo, (Date) null, autor(c));
             Component tela = tela("banip", motivo, autor(c), null);
             int n = 0;
-            for (Player p : Bukkit.getOnlinePlayers()) {
+            List<String> nomes = new ArrayList<>();
+            if (online != null) nomes.add(online.getName());
+            for (Player p : List.copyOf(Bukkit.getOnlinePlayers())) {
                 if (p.getAddress() != null && ip.equals(p.getAddress().getAddress())) {
+                    nomes.add(p.getName());
                     p.kick(tela);
                     n++;
                 }
             }
+            lembrarIp(ip.getHostAddress(), nomes);
             anunciar(c, "anuncio-banip", a.silencioso(), "jogador", online != null ? online.getName() : ocultarIp(ip),
                     "motivo", motivo, "autor", autor(c), "quantidade", n);
-        }, "banip", "banirip").descricao("Bane o IP de um jogador").sugestoes(c -> c.digitando() == 0 ? c.jogadores() : List.of());
+        }, "banip", "banirip", "ban-ip").descricao("Bane o IP de um jogador").sugestoes(c -> c.digitando() == 0 ? c.jogadores() : List.of());
 
-        comando("unbanip", Permissoes.UNBANIP, "<ip>", c -> {
-            InetAddress ip = ipDe(c.argObrigatorio(0));
-            IpBanList lista = Bukkit.getBanList(BanListType.IP);
-            if (!lista.isBanned(ip)) throw Falha.msg("unbanip-nao-banido", "ip", c.arg(0));
-            lista.pardon(ip);
-            anunciar(c, "anuncio-unbanip", false, "ip", c.arg(0), "autor", autor(c));
-        }, "unbanip", "desbanirip", "pardon-ip").descricao("Remove o banimento de um IP");
+        comando("unbanip", Permissoes.UNBANIP, "<ip|jogador>", this::desbanirIp, "unbanip", "desbanirip", "pardon-ip", "unban-ip")
+                .descricao("Remove o banimento de um IP (ou dos IPs banidos ligados a um jogador)")
+                .parte(null, "<ip>", "Desbane o IP")
+                .parte(null, "<jogador>", "Desbane os IPs banidos ligados ao jogador")
+                .sugestoes(c -> c.digitando() == 0 ? nomesComIpBanido() : List.of());
 
         comando("verban", Permissoes.VERBAN, "<jogador>", c -> {
             OfflinePlayer alvo = offline(c.argObrigatorio(0));
@@ -139,17 +155,118 @@ public final class PunicoesModulo extends Modulo {
 
     // ------------------------------------------------------------------ ações
 
+    /** /unbanip &lt;ip|jogador&gt;: com um nick, procura os IPs banidos ligados a ele e desbane todos. */
+    private void desbanirIp(Ctx c) {
+        String alvo = c.argObrigatorio(0);
+        IpBanList lista = Bukkit.getBanList(BanListType.IP);
+        if (pareceIp(alvo)) {
+            InetAddress ip = ipDe(alvo);
+            if (!lista.isBanned(ip)) throw Falha.msg("unbanip-nao-banido", "ip", alvo);
+            lista.pardon(ip);
+            esquecerIp(ip.getHostAddress());
+            anunciar(c, "anuncio-unbanip", false, "ip", alvo, "autor", autor(c));
+            return;
+        }
+        List<InetAddress> ips = ipsBanidosDe(alvo, lista);
+        if (ips.isEmpty()) throw Falha.msg("unbanip-jogador-sem-ip", "jogador", alvo);
+        for (InetAddress ip : ips) {
+            lista.pardon(ip);
+            esquecerIp(ip.getHostAddress());
+        }
+        anunciar(c, "anuncio-unbanip-jogador", false, "jogador", alvo, "quantidade", ips.size(), "autor", autor(c));
+    }
+
+    /** Texto com cara de IP (números com pontos, ou IPv6 com dois-pontos). */
+    private static boolean pareceIp(String s) {
+        return s.matches("[0-9.]+") && s.contains(".") || s.matches("[0-9a-fA-F:.]+") && s.contains(":");
+    }
+
+    /**
+     * IPs banidos ligados a este jogador: os que o módulo lembra (banidos pelo /banip ou de onde ele tentou entrar),
+     * o IP atual dele (se estiver online) e, com o módulo Vitrine ligado, os IPs em que ele foi o último a entrar.
+     */
+    private List<InetAddress> ipsBanidosDe(String nome, IpBanList lista) {
+        Set<String> achados = new LinkedHashSet<>();
+        var sec = dados.yaml().getConfigurationSection("ips");
+        if (sec != null) {
+            for (String k : sec.getKeys(false)) {
+                for (String n : sec.getStringList(k)) if (n.equalsIgnoreCase(nome)) achados.add(ipDaChave(k));
+            }
+        }
+        Player online = Bukkit.getPlayerExact(nome);
+        if (online != null && online.getAddress() != null) achados.add(online.getAddress().getAddress().getHostAddress());
+        var vitrine = plugin.modulo(br.com.cpessencial.modulos.vitrine.VitrineModulo.class);
+        List<InetAddress> resultado = new ArrayList<>();
+        for (BanEntry<?> b : lista.getEntries()) {
+            if (!(b.getBanTarget() instanceof InetAddress ip)) continue;
+            String txt = ip.getHostAddress();
+            if (achados.contains(txt)
+                    || vitrine != null && vitrine.ativo() && nome.equalsIgnoreCase(vitrine.ultimoNomeDoIp(txt))) {
+                resultado.add(ip);
+            }
+        }
+        return resultado;
+    }
+
+    /** Jogadores ligados a IPs banidos (para completar com TAB). */
+    private List<String> nomesComIpBanido() {
+        Set<String> l = new LinkedHashSet<>();
+        var sec = dados == null ? null : dados.yaml().getConfigurationSection("ips");
+        if (sec != null) for (String k : sec.getKeys(false)) l.addAll(sec.getStringList(k));
+        return new ArrayList<>(l);
+    }
+
+    /** O YAML usa "." para separar as chaves: no arquivo, o IP fica com "_" no lugar ("10_0_0_1"). */
+    private static String chaveDoIp(String ip) {
+        return ip.replace('.', '_').replace(':', '-');
+    }
+
+    private static String ipDaChave(String k) {
+        return k.replace('_', '.').replace('-', ':');
+    }
+
+    /** Liga estes jogadores ao IP banido (chamar na thread do servidor). */
+    private void lembrarIp(String ip, List<String> nomes) {
+        if (dados == null || nomes.isEmpty()) return;
+        String k = "ips." + chaveDoIp(ip);
+        List<String> l = new ArrayList<>(dados.yaml().getStringList(k));
+        boolean mudou = false;
+        for (String n : nomes) {
+            if (l.stream().noneMatch(n::equalsIgnoreCase)) {
+                l.add(n);
+                mudou = true;
+            }
+        }
+        if (!mudou) return;
+        while (l.size() > 20) l.removeFirst(); // um IP com muitas contas: guarda as 20 últimas
+        dados.yaml().set(k, l);
+        dados.salvar();
+    }
+
+    private void esquecerIp(String ip) {
+        if (dados == null || !dados.yaml().contains("ips." + chaveDoIp(ip))) return;
+        dados.yaml().set("ips." + chaveDoIp(ip), null);
+        dados.salvar();
+    }
+
     private void banir(Ctx c, Args a, OfflinePlayer alvo, Duration duracao, String motivoTexto) {
         String nome = nome(alvo, a.get(0));
         Player online = alvo.getPlayer();
         if (online != null) verificarImune(c, online);
         String motivo = motivo(motivoTexto);
         String autor = autor(c);
-        if (duracao == null) alvo.ban(motivo, (Date) null, autor);
-        else alvo.ban(motivo, duracao, autor);
-
         Date expira = duracao == null ? null : new Date(System.currentTimeMillis() + duracao.toMillis());
-        if (online != null) online.kick(tela(duracao == null ? "ban" : "tempban", motivo, autor, expira));
+        if (online != null) {
+            // o ban do Paper num jogador online expulsa na hora mostrando só o motivo ("Conexão perdida" + motivo):
+            // aqui ele bane sem expulsar e expulsa com a tela completa (para sempre ou até quando, motivo e autor)
+            if (duracao == null) online.ban(motivo, (Date) null, autor, false);
+            else online.ban(motivo, duracao, autor, false);
+            online.kick(tela(duracao == null ? "ban" : "tempban", motivo, autor, expira));
+        } else if (duracao == null) {
+            alvo.ban(motivo, (Date) null, autor);
+        } else {
+            alvo.ban(motivo, duracao, autor);
+        }
         if (duracao == null) {
             anunciar(c, "anuncio-ban", a.silencioso(), "jogador", nome, "motivo", motivo, "autor", autor);
         } else {
@@ -170,6 +287,9 @@ public final class PunicoesModulo extends Modulo {
             BanEntry<?> ipb = ips.getBanEntry(e.getAddress());
             if (ipb != null && !expirado(ipb)) {
                 e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, tela("banip", valor(ipb.getReason()), valor(ipb.getSource()), ipb.getExpiration()));
+                // quem tenta entrar por um IP banido fica ligado a ele (o /unbanip <jogador> acha o IP)
+                String ip = e.getAddress().getHostAddress(), nome = e.getName();
+                br.com.cpessencial.core.Agenda.tarefa(plugin, () -> lembrarIp(ip, List.of(nome)));
             }
             return;
         }

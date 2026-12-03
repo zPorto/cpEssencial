@@ -457,6 +457,24 @@ body.gaveta-aberta { overflow: hidden; }
 .barra { left: var(--lat-atual); transition: left .22s ease; }
 body.arrastando .barra { transition: none; }
 @media (max-width: 860px) { .barra { left: 0; } }
+
+/* aviso de versão nova do cpEssencial */
+.aviso-atualizacao { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: min(380px, calc(100vw - 32px));
+  background: var(--panel); color: var(--text); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 12px; box-shadow: 0 8px 28px rgba(16, 24, 40, .18); padding: 14px 14px 12px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; animation: aviso-entra .25s ease-out; }
+.aviso-atualizacao .aa-ico { grid-row: span 3; font-size: 22px; line-height: 1; margin-top: 2px; }
+.aviso-atualizacao .aa-tit { font-weight: 700; }
+.aviso-atualizacao .aa-txt { grid-column: 2 / 4; color: var(--muted); font-size: 13.5px; }
+.aviso-atualizacao .aa-txt b { color: var(--text); }
+.aviso-atualizacao .aa-acoes { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.aviso-atualizacao .aa-acoes a.btn { text-decoration: none; display: inline-block; }
+.aviso-atualizacao .aa-fechar { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.aviso-atualizacao .aa-fechar:hover { color: var(--text); background: var(--panel2); }
+.aviso-atualizacao .aa-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-fg); margin-left: 6px; vertical-align: 1px; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso-atualizacao { animation: none; } }
+.aviso-atualizacao { bottom: 84px; } /* acima da barra "Salvar e aplicar" */
 </style>
 </head>
 <body>
@@ -859,7 +877,7 @@ let DADOS = /*__DADOS__*/null;
     try {
       const ed = await pasta.getDirectoryHandle('editor', { create: true });
       const txt = await lerTexto(ed, 'estado.json');
-      if (txt) { D = JSON.parse(txt); aplicarTema(); }
+      if (txt) { D = JSON.parse(txt); aplicarTema(); avisoAtualizacao(); }
       indexar();
     } catch (e) { /* mantém os dados da página */ }
   }
@@ -1773,9 +1791,10 @@ let DADOS = /*__DADOS__*/null;
         h('nav', null,
           linkNav('#/', 'inicio', h('span', { class: 'ico' }, '🏠'), 'Home and instructions'),
           grupoNav('geral', 'General', [
+            geral.filter(a => a.id === 'geral').map(a => linkNav('#/arquivo/' + a.id, 'arquivo/' + a.id, h('span', { class: 'ico' }, '⚙'), a.nome, a.id)),
             linkNav('#/arquivo/geral/identidade', 'identidade', h('span', { class: 'ico' }, '🎨'), 'Visual identity'),
             visuais.map(a => { const l = linkNav('#/arquivo/' + a.id, 'arquivo/' + a.id, h('span', { class: 'dot' + (a.ativo ? '' : ' off'), title: a.ativo ? 'Enabled' : 'Disabled' }), a.nome, a.id); l.classList.add('subnav'); return l; }),
-            geral.map(a => linkNav('#/arquivo/' + a.id, 'arquivo/' + a.id, h('span', { class: 'ico' }, a.id === 'geral' ? '⚙' : '📦'), a.nome, a.id))]),
+            geral.filter(a => a.id !== 'geral').map(a => linkNav('#/arquivo/' + a.id, 'arquivo/' + a.id, h('span', { class: 'ico' }, '📦'), a.nome, a.id))]),
           porCategoria(mods, a => linkNav('#/arquivo/' + a.id, 'arquivo/' + a.id, h('span', { class: 'dot' + (a.ativo ? '' : ' off'), title: a.ativo ? 'Enabled' : 'Disabled' }), a.nome, a.id)))],
       [botaoAtualizar(),
         h('p', null, 'Data from ', D.gerado, '.'),
@@ -2762,7 +2781,32 @@ let DADOS = /*__DADOS__*/null;
     caixa.append(botao, painel);
     return caixa;
   }
+
+  // ------------------------------------------------------------ aviso de versão nova (D.atualizacao, do plugin)
+  /** Cartão no canto da tela com a versão nova e o botão que abre a página dela no GitHub. Fechar vale até sair outra versão. */
+  function avisoAtualizacao() {
+    const velho = document.getElementById('aviso-atualizacao');
+    if (velho) velho.remove();
+    const a = D && D.atualizacao;
+    if (!a || !a.nova || !/^https:\/\/github\.com\//.test(a.link || '')) return;
+    const chave = 'cpe-aviso-atualizacao-fechado';
+    try { if (localStorage.getItem(chave) === a.nova) return; } catch (e) { /* sem armazenamento: sempre mostra */ }
+    const caixa = h('div', { id: 'aviso-atualizacao', class: 'aviso-atualizacao', role: 'status' },
+      h('div', { class: 'aa-ico', 'aria-hidden': 'true' }, a.baixada ? '✅' : '🔔'),
+      h('div', { class: 'aa-tit' }, "New cpEssencial version", a.teste ? h('span', { class: 'aa-tag' }, "test") : null),
+      h('button', { class: 'aa-fechar', type: 'button', title: "Close (shows again for a newer version)", 'aria-label': "Close (shows again for a newer version)", onclick: () => {
+        try { localStorage.setItem(chave, a.nova); } catch (e) { /* só fecha agora */ }
+        caixa.remove();
+      } }, '✕'),
+      h('div', { class: 'aa-txt' }, h('b', null, a.nova), " is available", " (you are on ", a.atual || '?', ').',
+        a.baixada ? h('div', null, "It is already downloaded and replaces the current version when the server restarts.") : null),
+      h('div', { class: 'aa-acoes' }, h('a', { class: 'btn', href: a.link, target: '_blank', rel: 'noopener noreferrer', title: "Opens this version's page on GitHub" },
+        a.baixada ? "See on GitHub" : "Update")));
+    document.body.append(caixa);
+  }
+
   aplicarTema();
+  avisoAtualizacao();
   atualizarLogo();
   indexar();
   iniciarLateral();

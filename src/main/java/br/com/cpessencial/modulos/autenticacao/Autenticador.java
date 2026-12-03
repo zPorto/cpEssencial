@@ -650,11 +650,21 @@ final class Autenticador implements Listener {
         if (preso(e.getPlayer())) e.setCancelled(true);
     }
 
+    /** Quem ainda não entrou na conta não fala no chat (vale com qualquer plugin de chat; os comandos ficam no aoComando). */
+    final br.com.cpessencial.core.BloqueioChat.Filtro filtroChat = (p, mensagem, comando) -> {
+        if (comando != null || !preso(p)) return false;
+        avisarPrecisaLogar(p);
+        return true;
+    };
+
+    private void avisarPrecisaLogar(Player p) {
+        mod.msg(p, "precisa-logar");
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void aoFalar(AsyncChatEvent e) {
         if (preso(e.getPlayer())) {
-            e.setCancelled(true);
-            mod.msg(e.getPlayer(), "precisa-logar");
+            e.setCancelled(true); // o BloqueioChat já avisou e cancelou; aqui só garante
             return;
         }
         // quem ainda não entrou na conta também não recebe o chat dos outros

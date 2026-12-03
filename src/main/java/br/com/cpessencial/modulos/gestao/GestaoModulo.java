@@ -9,7 +9,7 @@ import br.com.cpessencial.core.Modulo;
 import br.com.cpessencial.core.Permissoes;
 import br.com.cpessencial.core.Tempo;
 import br.com.cpessencial.core.Texto;
-import io.papermc.paper.event.player.AsyncChatEvent;
+import br.com.cpessencial.core.BloqueioChat;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -22,7 +22,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -43,8 +42,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * /modojogo, /silenciar e /dessilenciar, /visto, /info, /sudo, /anunciar, /expulsartodos, /perto, /posicao,
  * /apagarfogo, /queimar e /relampago.
  * <p>
- * Estados que valem entre reinícios (invisíveis, modo deus e silenciados) ficam em dados/gestao.yml. O chat é
- * conferido num evento assíncrono: os silenciados ficam num mapa seguro entre threads.
+ * Estados que valem entre reinícios (invisíveis, modo deus e silenciados) ficam em dados/gestao.yml. O chat dos
+ * silenciados é barrado pelo {@link BloqueioChat} (vale com qualquer plugin de chat e nos comandos de canal): os
+ * silenciados ficam num mapa seguro entre threads.
  */
 public final class GestaoModulo extends Modulo {
 
@@ -54,6 +54,7 @@ public final class GestaoModulo extends Modulo {
     /** Silenciado -> até quando (0 = para sempre) e o motivo. */
     private final Map<UUID, Silencio> silenciados = new ConcurrentHashMap<>();
     private br.com.cpessencial.core.Agenda.Tarefa lembrete;
+    private Translucido translucido;
 
     record Silencio(long ate, String motivo) {
         boolean acabou() {
@@ -70,6 +71,7 @@ public final class GestaoModulo extends Modulo {
     @Override
     protected void aoAtivar() {
         dados = new ConfigArquivo(plugin, "dados/gestao.yml", false);
+        translucido = new Translucido(plugin);
         invisiveis.clear();
         deuses.clear();
         silenciados.clear();
@@ -79,15 +81,19 @@ public final class GestaoModulo extends Modulo {
         if (sil != null) for (String k : sil.getKeys(false)) {
             uuid(k).ifPresent(id -> silenciados.put(id, new Silencio(sil.getLong(k + ".ate"), sil.getString(k + ".motivo", ""))));
         }
+        translucido.limparSobras(invisiveis); // o servidor caiu com alguém invisível: o time ficou salvo no mundo
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (invisiveis.contains(p.getUniqueId())) aplicarVanish(p, true);
             esconderInvisiveisDe(p);
         }
         iniciarLembrete();
+        lerComandosBloqueados();
+        BloqueioChat.registrar(filtroSilenciados, BloqueioChat.ORDEM_SILENCIADOS);
     }
 
     @Override
     protected void aoDesativar() {
+        BloqueioChat.remover(filtroSilenciados);
         if (lembrete != null) lembrete.cancel();
         lembrete = null;
         // ninguém fica escondido com o módulo desligado
@@ -96,7 +102,21 @@ public final class GestaoModulo extends Modulo {
 
     @Override
     protected void aoRecarregar() {
-        if (dados != null) iniciarLembrete();
+        if (dados == null) return; // desligado
+        iniciarLembrete();
+        lerComandosBloqueados();
+    }
+
+    /** Comandos que o silenciado não pode usar (lidos aqui: o filtro roda fora da thread do servidor). */
+    private volatile Set<String> comandosBloqueados = Set.of();
+
+    private void lerComandosBloqueados() {
+        Set<String> s = new java.util.HashSet<>();
+        for (String c : conf().getStringList("silenciar.comandos-bloqueados")) {
+            String limpo = c.trim().replaceFirst("^/", "").toLowerCase(Locale.ROOT);
+            if (!limpo.isEmpty()) s.add(limpo);
+        }
+        comandosBloqueados = s;
     }
 
     private static java.util.Optional<UUID> uuid(String s) {
@@ -241,6 +261,8 @@ public final class GestaoModulo extends Modulo {
         }
         // quem está invisível não é alvo de mobs (e não fica sendo perseguido)
         p.setCollidable(!ligar);
+        // ele se vê translúcido (F5 e inventário): referência visual, além do aviso na hotbar
+        if (translucido != null && (!ligar || conf().getBoolean("vanish.translucido", true))) translucido.aplicar(p, ligar);
     }
 
     /** Quem acabou de entrar não vê os invisíveis (a menos que tenha a permissão). */
@@ -273,7 +295,15 @@ public final class GestaoModulo extends Modulo {
             continua = false;
             salvar();
         }
-        if (continua) aplicarVanish(p, true); // antes das mensagens de entrada: entra sem aviso
+        if (continua) {
+            aplicarVanish(p, true); // antes das mensagens de entrada: entra sem aviso
+            // o TAB carrega o jogador alguns ticks depois de ele entrar: aplica o efeito translúcido de novo
+            if (conf().getBoolean("vanish.translucido", true)) {
+                br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
+                    if (p.isOnline() && invisiveis.contains(p.getUniqueId())) translucido.aplicar(p, true);
+                }, 40L);
+            }
+        }
         esconderInvisiveisDe(p);
         if (deuses.contains(p.getUniqueId()) && !p.hasPermission(Permissoes.GESTAO_DEUS)) {
             deuses.remove(p.getUniqueId());
@@ -286,6 +316,27 @@ public final class GestaoModulo extends Modulo {
         // o metadado é do jogador online; ao voltar, aoEntrar aplica de novo. Sai por último: os outros módulos
         // (mensagens de saída, Discord) ainda veem que ele estava invisível e não anunciam a saída.
         e.getPlayer().removeMetadata(Invisivel.METADADO, plugin);
+        // não fica salvo invisível nem no time do vanish (ao voltar, aoEntrar aplica de novo)
+        if (translucido != null && invisiveis.contains(e.getPlayer().getUniqueId())) translucido.aplicar(e.getPlayer(), false);
+    }
+
+    /** Ao renascer ou trocar de mundo, o jogo recria o jogador do lado dele: manda o efeito translúcido de novo. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void aoRenascer(org.bukkit.event.player.PlayerRespawnEvent e) {
+        reenviarTranslucido(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void aoTrocarDeMundo(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        reenviarTranslucido(e.getPlayer());
+    }
+
+    private void reenviarTranslucido(Player p) {
+        if (translucido == null || invisiveis.isEmpty() || !invisiveis.contains(p.getUniqueId())
+                || !conf().getBoolean("vanish.translucido", true)) return;
+        br.com.cpessencial.core.Agenda.noJogadorDepois(plugin, p, () -> {
+            if (p.isOnline() && invisiveis.contains(p.getUniqueId())) translucido.reenviar(p);
+        }, 2L);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -419,7 +470,6 @@ public final class GestaoModulo extends Modulo {
         return l;
     }
 
-    /** O jogador está silenciado agora? (limpa quem já cumpriu o tempo) */
     /** O jogador está silenciado agora? (o módulo Discord não repassa o chat de quem está silenciado). Qualquer thread. */
     public boolean silenciado(UUID id) {
         return !silenciados.isEmpty() && silencio(id) != null;
@@ -435,29 +485,18 @@ public final class GestaoModulo extends Modulo {
         return s;
     }
 
-    /** O chat é assíncrono: só lê o mapa (seguro entre threads) e cancela a mensagem. */
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void aoFalar(AsyncChatEvent e) {
-        if (silenciados.isEmpty()) return;
-        Silencio s = silencio(e.getPlayer().getUniqueId());
-        if (s == null) return;
-        e.setCancelled(true);
-        avisarSilenciado(e.getPlayer(), s);
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void aoComando(PlayerCommandPreprocessEvent e) {
-        if (silenciados.isEmpty()) return;
-        Silencio s = silencio(e.getPlayer().getUniqueId());
-        if (s == null) return;
-        String msg = e.getMessage();
-        int fim = msg.indexOf(' ');
-        String nome = (fim < 0 ? msg.substring(1) : msg.substring(1, fim)).toLowerCase(Locale.ROOT);
-        if (nome.contains(":")) nome = nome.substring(nome.indexOf(':') + 1);
-        if (!conf().getStringList("silenciar.comandos-bloqueados").contains(nome)) return;
-        e.setCancelled(true);
-        avisarSilenciado(e.getPlayer(), s);
-    }
+    /**
+     * Silenciados não falam no chat, nos comandos de canal (/g oi) nem nos comandos de silenciar.comandos-bloqueados
+     * (/msg, /r...). Roda na thread do chat: só lê o mapa (seguro entre threads).
+     */
+    private final BloqueioChat.Filtro filtroSilenciados = (p, mensagem, comando) -> {
+        if (silenciados.isEmpty()) return false;
+        if (comando != null && !BloqueioChat.canal(comando) && !comandosBloqueados.contains(comando)) return false;
+        Silencio s = silencio(p.getUniqueId());
+        if (s == null) return false;
+        avisarSilenciado(p, s);
+        return true;
+    };
 
     private void avisarSilenciado(Player p, Silencio s) {
         Object restante = Texto.fmt(s.ate() == 0 ? bruto("duracao-para-sempre")

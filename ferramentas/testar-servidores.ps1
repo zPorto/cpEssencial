@@ -133,7 +133,19 @@ $resumo = foreach ($v in $jars) {
     if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host 'Servidor não parou: encerrado à força.' -ForegroundColor Yellow }
     $null = $saida.Result; $null = $erros.Result
 
-    $linhas = if (Test-Path $log) { Get-Content $log -Encoding UTF8 } else { @() }
+    # se o servidor passou da meia-noite, o começo do log foi compactado em logs<data>-N.log.gz: lê esse pedaço também
+    $linhas = @()
+    Get-ChildItem (Join-Path $dir 'logs*.log.gz') -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -ge $inicio } | Sort-Object LastWriteTime | ForEach-Object {
+            $fs = [IO.File]::OpenRead($_.FullName)
+            try {
+                $gz = New-Object IO.Compression.GZipStream($fs, [IO.Compression.CompressionMode]::Decompress)
+                $leitor = New-Object IO.StreamReader($gz, [Text.Encoding]::UTF8)
+                $linhas += $leitor.ReadToEnd() -split "`r?`n"
+                $leitor.Close()
+            } finally { $fs.Close() }
+        }
+    if (Test-Path $log) { $linhas += Get-Content $log -Encoding UTF8 }
     $ligou = [bool]($linhas | Select-String -Pattern 'Enabling cpEssencial' -Quiet)
     # erros do plugin: linhas de ERROR/WARN do cpEssencial e exceções com classes dele
     $problemas = @()

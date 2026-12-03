@@ -115,6 +115,8 @@ punicoes:
   anuncio-banip: "{prefixo}<erro>The IP of <destaque>{jogador}</destaque> was banned by <destaque>{autor}</destaque>. <normal>Reason: {motivo}"
   # /unbanip: chat notice that an IP was unbanned.
   anuncio-unbanip: "{prefixo}<sucesso>IP <destaque>{ip}</destaque> was unbanned by <destaque>{autor}</destaque>."
+  # /unbanip <player>: chat notice that the banned IPs linked to a player were unbanned.
+  anuncio-unbanip-jogador: "{prefixo}<sucesso>The IP of <destaque>{jogador}</destaque> was unbanned by <destaque>{autor}</destaque>. <suave>({quantidade} IP(s))"
 
 # ────────────────────────────────────────────────────────────────────
 #   JAIL
@@ -807,8 +809,13 @@ comandos:
       descricao: Bans a player's IP
       uso: <player|ip> [reason] [-s]
     unbanip:
-      descricao: Removes an IP ban
-      uso: <ip>
+      descricao: Removes an IP ban (or the banned IPs linked to a player)
+      uso: <ip|player>
+      partes:
+      - uso: <ip>
+        descricao: Unbans the IP
+      - uso: <player>
+        descricao: Unbans the banned IPs linked to the player
     verban:
       descricao: Shows a player's ban information
       uso: <player>
@@ -1526,6 +1533,14 @@ opcoes:
 # ════════════════════════════════════════════════════════════════════
 interface:
   geral:
+    # ---- Updates (config.yml > atualizacoes): console and whoever has cpessencial.atualizacoes. {atual} {nova} {link} {motivo}
+    atualizacao-disponivel: "{prefixo}<normal>New cpEssencial version: <destaque>{nova}</destaque> <suave>(you are on {atual})</suave>. <info><click:open_url:'{link}'><hover:show_text:'<normal>Open the release page on GitHub'>[download on GitHub]</hover></click>"
+    atualizacao-disponivel-teste: "{prefixo}<normal>New cpEssencial test version: <destaque>{nova}</destaque> <suave>(you are on {atual})</suave>. <info><click:open_url:'{link}'><hover:show_text:'<normal>Open the release page on GitHub'>[see on GitHub]</hover></click>"
+    atualizacao-baixada: "{prefixo}<sucesso>cpEssencial <destaque>{nova}</destaque> was downloaded and checked. <normal>It replaces the current version when the server restarts."
+    atualizacao-em-dia: "{prefixo}<sucesso>You are on the latest cpEssencial version.</sucesso> <suave>({atual} · checking stable versions only)"
+    atualizacao-em-dia-teste: "{prefixo}<sucesso>You are on the latest cpEssencial version.</sucesso> <suave>({atual} · checking stable and test versions)"
+    atualizacao-esperando: "{prefixo}<normal>cpEssencial <destaque>{nova}</destaque> is already downloaded: it replaces the current version when the server restarts."
+    atualizacao-falhou: "{prefixo}<erro>Could not download cpEssencial {nova} ({motivo}). <normal>Download it manually: <info><click:open_url:'{link}'>[GitHub]</click>"
     # Line that separates multi-line replies (lists, info, previews) from the rest of the chat. "" = no line
     separador: "<suave><strikethrough>                                                            </strikethrough>"
     # ---- Text pieces used inside other messages
@@ -1808,6 +1823,7 @@ interface:
   punicoes:
     unban-nao-banido: "{prefixo}<erro><destaque>{jogador}</destaque> is not banned."
     unbanip-nao-banido: "{prefixo}<erro>IP <destaque>{ip}</destaque> is not banned."
+    unbanip-jogador-sem-ip: "{prefixo}<erro>No banned IP is linked to <destaque>{jogador}</destaque>. Try the IP: <destaque>/unbanip \\<ip></destaque>"
     verban-nao-banido: "{prefixo}<sucesso><destaque>{jogador}</destaque> is not banned."
     verban:
       - "{prefixo}<erro>Ban of <destaque>{jogador}</destaque>"

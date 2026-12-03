@@ -18,7 +18,7 @@
 #   Funciona com jogadores offline: a prisão vale quando ele entrar.
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 1
+versao-do-arquivo: 2
 
 comandos:
   prender: [prender, jail]
@@ -49,11 +49,11 @@ configuracoes:
   # Distância máxima (em blocos) que o preso pode se afastar do ponto da cela. 0 = não limita.
   raio: 8
 
-  # O que acontece ao ser solto:
-  #   voltar -> volta para onde estava antes de ser preso (padrão)
-  #   spawn  -> vai para o spawn (usa o módulo Spawn, se estiver ligado)
-  #   ficar  -> continua onde está
-  ao-soltar: voltar
+  # Para onde o jogador vai ao ser solto (ao cumprir a pena ou pelo /soltar):
+  #   spawn  -> vai para o spawn (usa o módulo Spawn, se estiver ligado) (padrão)
+  #   voltar -> volta para onde estava antes de ser preso
+  #   ficar  -> continua onde está (dentro da cela)
+  ao-soltar: spawn
 
   # Mostra o tempo que falta na barra acima da hotbar.
   barra-de-acao: true
