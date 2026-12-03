@@ -57,7 +57,7 @@ Cada função é um módulo. Ligue só os que fizerem sentido para o seu servido
 <td width="33%" valign="top">
 
 ### 🖱️ Configuração visual
-O **Configurador** é uma página onde você muda tudo com cliques, com explicação de cada opção e prévia das cores.
+O **Configurador** é uma página onde você muda tudo com cliques, com explicação de cada opção e prévia das cores. [Veja como é](#configurador).
 
 </td>
 </tr>
@@ -65,7 +65,7 @@ O **Configurador** é uma página onde você muda tudo com cliques, com explica�
 <td valign="top">
 
 ### 📘 Manual do seu servidor
-O plugin cria sozinho uma **Documentação** com os comandos, permissões e opções do jeito que estão no seu servidor.
+O plugin cria sozinho uma **Documentação** com os comandos, permissões e opções do jeito que estão no seu servidor. [Veja como é](#documentacao).
 
 </td>
 <td valign="top">
@@ -105,19 +105,6 @@ Compatível com LuckPerms, PlaceholderAPI, TAB e qualquer plugin de chat (inclus
 </td>
 </tr>
 </table>
-
-## 🖼️ Conheça
-
-<p align="center">
-  <img src="imagens/configurador.png" alt="Configurador: prévia da lista de servidores" width="900"><br>
-  <sub><b>Configurador</b> — mude as opções com cliques. Aqui, a prévia exata de como o servidor aparece na lista de servidores.</sub>
-</p>
-
-<p align="center">
-  <img src="imagens/documentacao.png" alt="Documentação: página inicial" width="440">
-  <img src="imagens/documentacao-modulo.png" alt="Documentação: página de um módulo" width="440"><br>
-  <sub><b>Documentação</b> — o manual completo do seu servidor, com busca, explicações e exemplos de cada comando.</sub>
-</p>
 
 <a id="modulos"></a>
 ## 🧩 Módulos
@@ -270,7 +257,7 @@ entregue o pacote ao grupo certo do seu plugin de permissões. Com o **LuckPerms
 Abra a pasta `plugins/cpEssencial` e dê dois cliques em:
 
 - **`CONFIGURADOR.html`** — para mudar opções, mensagens, cores e pacotes ([veja como](#configurador)).
-- **`DOCUMENTACAO.html`** — para ler tudo o que o plugin faz no seu servidor.
+- **`DOCUMENTACAO.html`** — para ler tudo o que o plugin faz no seu servidor ([veja como é](#documentacao)).
 
 ### Atualizar para uma versão nova
 
@@ -290,13 +277,14 @@ quando sai uma versão nova. Se não tiver, ele diz que você está na versão m
 O plugin cria duas páginas na pasta `plugins/cpEssencial`. Elas abrem no navegador, funcionam sem internet e trazem
 um botão no alto do menu para ir de uma para a outra.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
 ### 🛠️ Configurador
 Muda **tudo** sem abrir os arquivos `.yml`: opções, nomes dos comandos, mensagens (com prévia das cores), pacotes
 de permissões, a identidade visual e a aparência do servidor na lista de servidores.
+
+<p align="center">
+  <img src="imagens/configurador.png" alt="Configurador: prévia da lista de servidores" width="100%"><br>
+  <sub>A página da <b>Vitrine</b> no Configurador, com a prévia exata de como o servidor aparece na lista de servidores.</sub>
+</p>
 
 1. Abra o `CONFIGURADOR.html` no **Google Chrome** ou no **Microsoft Edge**, no computador do servidor.
 2. Clique em **Conectar à pasta** e escolha `plugins/cpEssencial`.
@@ -308,11 +296,15 @@ novidade aparece. Atalho no jogo: `/cpe configurador` mostra um link para abrir 
 **Servidor numa hospedagem?** Baixe o `CONFIGURADOR.html` pelo painel, faça as mudanças, clique em
 **Baixar alterações** e envie o arquivo baixado para `plugins/cpEssencial/editor/`.
 
-</td>
-<td width="50%" valign="top">
-
+<a id="documentacao"></a>
 ### 📘 Documentação
-O manual completo do **seu** servidor, refeito toda vez que o servidor liga ou você usa `/cpe recarregar`:
+O manual completo do **seu** servidor, refeito toda vez que o servidor liga ou você usa `/cpe recarregar`. Tem
+busca: digite um comando ou uma permissão e encontre na hora.
+
+<p align="center">
+  <img src="imagens/documentacao.png" alt="Documentação: página inicial" width="100%"><br>
+  <sub>A página inicial da <b>Documentação</b>, com o resumo do servidor e todos os módulos.</sub>
+</p>
 
 - uma página por módulo, com explicação de como funciona;
 - cada comando com os parâmetros explicados e exemplos prontos;
@@ -322,11 +314,10 @@ O manual completo do **seu** servidor, refeito toda vez que o servidor liga ou v
 - **IDs do Minecraft**: todos os itens, blocos, mobs, encantamentos, efeitos e biomas, com o nome, o ID e o número
   antigo, para usar nos comandos (clique para copiar).
 
-Tem busca: digite um comando ou uma permissão e encontre na hora.
-
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="imagens/documentacao-modulo.png" alt="Documentação: página de um módulo" width="100%"><br>
+  <sub>A página de um módulo (<b>Teleporte</b>): como funciona, comandos com exemplos, permissões e opções.</sub>
+</p>
 
 <a id="comandos"></a>
 ## ⌨️ Comandos
