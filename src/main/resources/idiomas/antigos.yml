@@ -167,6 +167,11 @@ mensagens:
           - "  <normal>Permissão: <destaque>{permissao}</destaque>"
           - "  <normal>Troca o 1º argumento: <destaque>{trocas}</destaque>"
           - "  <suave>Mude com /aliases editar {nome} \\<comando|descricao|permissao|trocar> \\<valor>"
+      # até o 1.0-SNAPSHOT-b8 (textos revisados no 1.0)
+      entidades:
+        entidades-nada: "{prefixo}<normal>Nenhum(a) <destaque>{tipo}</destaque> para remover {lugar}."
+      geral:
+        modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} comandos)"
   en_US:
     categorias:
       servidor:
@@ -219,3 +224,6 @@ mensagens:
           - "  <normal>Permission: <destaque>{permissao}</destaque>"
           - "  <normal>Replaces the 1st argument: <destaque>{trocas}</destaque>"
           - "  <suave>Change it with /aliases editar {nome} \\<comando|descricao|permissao|trocar> \\<valor>"
+      # até o 1.0-SNAPSHOT-b8 (textos revisados no 1.0)
+      geral:
+        modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} commands)"

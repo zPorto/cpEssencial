@@ -1661,7 +1661,7 @@ interface:
     paginas-outro-computador: "{prefixo}<erro>The browser can only open on the computer the server runs on, and you are playing from another one. Use <destaque>[Copy address]</destaque> if you have access to the files, or download <destaque>{arquivo}</destaque> from the hosting panel."
     paginas-falhou: "{prefixo}<erro>Could not open the browser on this computer ({motivo}). Open the file <destaque>{arquivo}</destaque> in the plugins/cpEssencial folder."
     modulos-cabecalho: "{prefixo}<normal>Modules:"
-    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} commands)"
+    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id} · commands: {comandos})"
     modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — disabled"
     # When hovering an enabled module in /cpessencial modulos (clicking shows its commands). {modulo} {comando}
     modulo-clique: "<secundaria>Click to see the commands of <destaque>{modulo}</destaque>
@@ -1735,6 +1735,7 @@ interface:
     voltar-morte-sem-permissao: "{prefixo}<erro>You do not have permission to go back to where you died."
     casa-atualizada: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> moved to where you are."
     casa-apagada: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> of <destaque>{jogador}</destaque> deleted."
+    casa-apagada-sua: "{prefixo}<normal>Home <secundaria>{nome}</secundaria> deleted."
     casa-teleportado-outro: "{prefixo}<normal>You went to home <secundaria>{nome}</secundaria> of <destaque>{jogador}</destaque>."
     casa-cama: "{prefixo}<normal>You went to your bed."
     casa-sem-cama: "{prefixo}<erro>You have no bed or respawn anchor set."

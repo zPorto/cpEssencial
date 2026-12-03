@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zPorto/cpEssencial/releases"><b>⬇️ Baixar</b></a> ·
+  <a href="https://github.com/zPorto/cpEssencial/releases/latest"><b>⬇️ Baixar</b></a> ·
   <a href="#instalar"><b>📥 Como instalar</b></a> ·
   <a href="#modulos"><b>🧩 Módulos</b></a> ·
   <a href="#comandos"><b>⌨️ Comandos</b></a> ·
@@ -21,7 +21,7 @@
 
 <p align="center">
 <!-- gerado:totais -->
-**Versão 1.0-SNAPSHOT-b8 · 21 módulos · 119 comandos · 164 permissões · Português e Inglês**
+**Versão 1.0 · 21 módulos · 119 comandos · 164 permissões · Português e Inglês**
 <!-- /gerado:totais -->
 </p>
 
@@ -187,8 +187,8 @@ Nunca instalou um plugin? Sem problema: siga os passos na ordem.
 
 ### 1. Baixe o plugin
 
-Abra a página de [**Releases**](https://github.com/zPorto/cpEssencial/releases), escolha a versão mais recente e, em
-**Assets**, baixe o arquivo `cpEssencial-....jar`.
+Abra a [**versão mais recente**](https://github.com/zPorto/cpEssencial/releases/latest) e, em **Assets**, baixe o arquivo
+`cpEssencial-....jar`.
 
 ### 2. Desligue o servidor
 

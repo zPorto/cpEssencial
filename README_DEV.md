@@ -13,7 +13,7 @@ jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens 
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
 
-**Versão atual: 1.0-SNAPSHOT-b8 · 21 módulos · 119 comandos · 164 permissões · 2 idiomas (pt_BR e en_US)**
+**Versão atual: 1.0 · 21 módulos · 119 comandos · 164 permissões · 2 idiomas (pt_BR e en_US)**
 
 > **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.3**, verificado nas versões 1.21.1, 1.21.4,
 > 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,

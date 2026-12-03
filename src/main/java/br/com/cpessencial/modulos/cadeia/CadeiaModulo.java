@@ -135,7 +135,7 @@ public final class CadeiaModulo extends Modulo {
         comando("soltar", Permissoes.CADEIA_SOLTAR, "<jogador>", c -> {
             Preso p = presoPorNome(c.argObrigatorio(0));
             soltar(p, autor(c), false);
-            c.msg("cadeia-soltou", "jogador", p.nome);
+            if (!recebeAnuncioSolto(c.sender)) c.msg("cadeia-soltou", "jogador", p.nome); // o anúncio já avisa quem soltou
         }, "soltar", "unjail")
                 .descricao("Solta um jogador da cadeia")
                 .sugestoes(c -> c.digitando() == 0 ? nomesPresos() : List.of());
@@ -497,7 +497,7 @@ public final class CadeiaModulo extends Modulo {
                 return;
             }
             soltar(p, quem.getName(), false);
-            msg(quem, "cadeia-soltou", "jogador", p.nome);
+            if (!recebeAnuncioSolto(quem)) msg(quem, "cadeia-soltou", "jogador", p.nome);
             menuPresos(quem);
         });
         m.item(12, Menu.criar(Material.CLOCK, bruto("menu-preso-mais-10m"), linhas("menu-preso-aumenta")), e -> mudarTempo(quem, p, 600));
@@ -606,6 +606,14 @@ public final class CadeiaModulo extends Modulo {
         if (!recebeu && !(c.sender instanceof org.bukkit.command.ConsoleCommandSender)) {
             c.sender.sendMessage(Texto.componente(tpl, kv));
         }
+    }
+
+    /** O anúncio "X foi solto por Y" chega a quem soltou? (aí a confirmação "X foi solto" seria repetida) */
+    private boolean recebeAnuncioSolto(org.bukkit.command.CommandSender s) {
+        if (bruto("cadeia-anuncio-solto").isEmpty()) return false;
+        if (!(s instanceof Player)) return true; // o console sempre recebe o anúncio
+        String modo = conf().getString("anunciar", "todos").toLowerCase(Locale.ROOT);
+        return modo.equals("todos") || !modo.equals("ninguem") && s.hasPermission(Permissoes.CADEIA_NOTIFICAR);
     }
 
     private boolean anunciarTexto(String tpl, boolean silencioso, Object... kv) {

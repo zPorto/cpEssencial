@@ -1660,7 +1660,7 @@ interface:
     paginas-outro-computador: "{prefixo}<erro>O navegador só abre no computador onde o servidor roda, e você está jogando de outro. Use <destaque>[Copiar endereço]</destaque> se tiver acesso aos arquivos, ou baixe o <destaque>{arquivo}</destaque> pelo painel da hospedagem."
     paginas-falhou: "{prefixo}<erro>Não consegui abrir o navegador neste computador ({motivo}). Abra o arquivo <destaque>{arquivo}</destaque> da pasta plugins/cpEssencial."
     modulos-cabecalho: "{prefixo}<normal>Módulos:"
-    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id}, {comandos} comandos)"
+    modulo-ligado: " <sucesso>●</sucesso> <destaque>{modulo}</destaque> <suave>({id} · comandos: {comandos})"
     modulo-desligado: " <erro>●</erro> <normal>{modulo}</normal> <suave>({id}) — desligado"
     # Ao passar o mouse num módulo ligado do /cpessencial modulos (clicar mostra os comandos dele). {modulo} {comando}
     modulo-clique: "<secundaria>Clique para ver os comandos de <destaque>{modulo}</destaque>
@@ -1734,6 +1734,7 @@ interface:
     voltar-morte-sem-permissao: "{prefixo}<erro>Você não tem permissão para voltar ao local onde morreu."
     casa-atualizada: "{prefixo}<normal>A casa <secundaria>{nome}</secundaria> mudou para onde você está."
     casa-apagada: "{prefixo}<normal>Casa <secundaria>{nome}</secundaria> de <destaque>{jogador}</destaque> apagada."
+    casa-apagada-sua: "{prefixo}<normal>Casa <secundaria>{nome}</secundaria> apagada."
     casa-teleportado-outro: "{prefixo}<normal>Você foi até a casa <secundaria>{nome}</secundaria> de <destaque>{jogador}</destaque>."
     casa-cama: "{prefixo}<normal>Você foi até a sua cama."
     casa-sem-cama: "{prefixo}<erro>Você não tem cama nem âncora definida."
@@ -2241,7 +2242,7 @@ interface:
     entidades-removidas:
       - "{prefixo}<normal>Foram removidos <secundaria>{quantidade}</secundaria> <destaque>{tipo}</destaque> {lugar}."
       - "<suave>   {detalhes}"
-    entidades-nada: "{prefixo}<normal>Nenhum(a) <destaque>{tipo}</destaque> para remover {lugar}."
+    entidades-nada: "{prefixo}<normal>Não há <destaque>{tipo}</destaque> para remover {lugar}."
     entidades-tipo-invalido: "{prefixo}<erro>Tipo desconhecido: <destaque>{valor}</destaque>. Use <destaque>mobs</destaque>, <destaque>hostis</destaque>, <destaque>passivos</destaque>, <destaque>itens</destaque>, <destaque>xp</destaque>, <destaque>tudo</destaque>... ou o nome de um mob (ex.: <destaque>zombie</destaque>)."
     entidades-raio-grande: "{prefixo}<erro>O raio máximo é <destaque>{maximo}</destaque> blocos."
     # Onde a limpeza aconteceu (vira o {lugar} das mensagens acima)

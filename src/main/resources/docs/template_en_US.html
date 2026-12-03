@@ -117,7 +117,8 @@ a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
 .mod-top h3 { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 6px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 6px; }
+@media (max-width: 1200px) { .stats { grid-template-columns: repeat(2, 1fr); } } /* telas menores: 2 por linha, sem quebrar o texto dos cartões */
 .stat b { display: block; font-size: 24px; line-height: 1.2; }
 .stat span { color: var(--muted); font-size: 13px; }
 .cmdlist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
@@ -963,7 +964,7 @@ const DADOS = /*__DADOS__*/null;
     busca.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 120); });
     const mods = D.modulos.filter(m => m.id !== 'geral');
     cascaLateral(
-      h('div', { class: 'brand' }, h('div', { class: 'logo' }, imgLogo()), h('div', null, h('b', null, 'cpEssencial'), h('small', null, 'Documentation v' + D.versao)), h('div', { class: 'acoes-tema' }, seletorCor(), tema)),
+      h('div', { class: 'brand' }, h('div', { class: 'logo' }, imgLogo()), h('div', null, h('b', null, 'cpEssencial'), h('small', null, 'v' + D.versao)), h('div', { class: 'acoes-tema' }, seletorCor(), tema)),
       [seletorPortais(),
         busca,
         h('nav', null,
@@ -973,7 +974,7 @@ const DADOS = /*__DADOS__*/null;
           M.geral ? grupoNav('geral', 'General', linkNav('#/modulo/geral', 'modulo/geral', h('span', { class: 'ico' }, '⚙'), 'General (config.yml)')) : null,
           grupoNav('permissoes', 'Permissions', [
             linkNav('#/grupos', 'grupos', h('span', { class: 'ico' }, '📦'), 'Packages and LuckPerms'),
-            linkNav('#/permissoes', 'permissoes', h('span', { class: 'ico' }, '🔑'), 'All permissions', h('span', { class: 'n' }, D.permissoes.filter(p => !p.curinga).length))]),
+            linkNav('#/permissoes', 'permissoes', h('span', { class: 'ico' }, '🔑'), 'All permissions', h('span', { class: 'n' }, D.permissoes.filter(p => !p.curinga && !p.virtual).length))]),
           grupoNav('guia', 'Guide', [
             linkNav('#/configurador', 'configurador', h('span', { class: 'ico' }, '🛠'), 'Configurator (edit without .yml)'),
             linkNav('#/variaveis', 'variaveis', h('span', { class: 'ico' }, '🔤'), 'Message variables'),
@@ -1020,7 +1021,7 @@ const DADOS = /*__DADOS__*/null;
         stat(ligados + ' / ' + mods.length, 'modules enabled'),
         stat(nCmd, 'commands available'),
         stat(D.permissoes.filter(p => !p.curinga && !p.virtual).length, 'permissions'),
-        stat(D.gerado, 'documentation generated on')),
+        stat(D.gerado.split(' ')[0], 'documentation generated at ' + (D.gerado.split(' ')[1] || ''))),
       h('h2', null, 'Modules'),
       h('div', { class: 'grid' }, D.modulos.map(m => {
         const cmds = m.comandos.filter(c => c.ligado);
@@ -1339,14 +1340,14 @@ const DADOS = /*__DADOS__*/null;
     const desenhar = () => {
       corpo.replaceChildren();
       const q = norm(est.q.trim());
-      let n = 0;
+      let n = 0, nv = 0;
       for (const p of D.permissoes) {
         if (!est.curinga && p.curinga) continue;
         if (est.mod && p.modulo !== est.mod) continue;
         if (q && !contem(p.nome + ' ' + p.descricao, q)) continue;
         if (est.gr === 'individual' && (p.grupos || []).length) continue;
         if (est.gr && est.gr !== 'individual' && !tem(p, est.gr)) continue;
-        n++;
+        if (p.virtual) nv++; else n++;
         corpo.append(h('tr', null,
           h('td', null, p.virtual ? h('code', { class: 'chip' }, p.nome) : permChip(p.nome), h('div', { class: 'muted small' }, p.descricao || '')),
           h('td', null, h('a', { href: '#/modulo/' + p.modulo + '/permissoes' }, (M[p.modulo] || { nome: p.modulo }).nome)),
@@ -1354,7 +1355,7 @@ const DADOS = /*__DADOS__*/null;
           h('td', null, badge(p.grupo))));
       }
       if (!n) corpo.append(h('tr', null, h('td', { colspan: 3 + GR.length, class: 'vazio' }, 'No permissions match these filters.')));
-      cont.textContent = plural(n, 'permission', 'permissions');
+      cont.textContent = plural(n, 'permission', 'permissions') + (nv ? ' + ' + plural(nv, 'template', 'templates') + ' (<name>)' : '');
     };
     const busca = h('input', { type: 'search', placeholder: 'Filter by name or description…', 'aria-label': 'Filter by name or description', oninput: e => { est.q = e.target.value; desenhar(); } });
     const selMod = h('select', { onchange: e => { est.mod = e.target.value; desenhar(); }, 'aria-label': 'Module' },
@@ -1387,7 +1388,7 @@ const DADOS = /*__DADOS__*/null;
         const tr = h('tr', null,
           h('td', { style: 'white-space:nowrap' }, h('button', { class: 'perm', type: 'button', title: 'Copy', onclick: () => copiar('{' + v.nome + '}') }, '{' + v.nome + '}')),
           h('td', null, v.descricao || h('span', { class: 'muted' }, '—')),
-          h('td', { class: 'muted small' }, onde.slice(0, 4).join(' · ') + (onde.length > 4 ? ' · +' + (onde.length - 4) : '')));
+          h('td', { class: 'muted small' }, onde.slice(0, 4).map((o, i) => [i ? ' · ' : '', h('span', { style: 'white-space:nowrap' }, o)]), onde.length > 4 ? ' · +' + (onde.length - 4) : ''));
         itens.push({ el: tr, texto: m.nome + ' ' + v.nome + ' ' + (v.descricao || '') + ' ' + onde.join(' ') });
         return tr;
       });
@@ -1792,7 +1793,7 @@ const DADOS = /*__DADOS__*/null;
           comNumero ? h('span', { class: 'id-num' + (num ? '' : ' sem'), title: num ? "Old number (used up to 1.12)" : "No old number: added after 1.12" }, num ? '#' + num : '—') : null,
           tag ? h('span', { class: 'id-tag' }, tag) : null),
         h('div', { class: 'id-nome' }, r[1]),
-        h('div', { class: 'id-cod' }, completo),
+        h('div', { class: 'id-cod' }, completo.split(/(?<=[:_])/).map((p, i) => [i ? h('wbr') : null, p])),
         h('span', { class: 'id-copiar', 'aria-hidden': 'true' }, "copy"));
     }
     function maisCartoes() {

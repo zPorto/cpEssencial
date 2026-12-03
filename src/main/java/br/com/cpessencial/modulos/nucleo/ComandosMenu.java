@@ -81,7 +81,7 @@ final class ComandosMenu implements InventoryHolder {
         LayoutMenu.Pagina pg = paginas.get(pagina);
         int linhas = pg.linhas();
 
-        int total = porModulo.values().stream().mapToInt(List::size).sum();
+        int total = porModulo.values().stream().mapToInt(Modulo::comandosDistintos).sum();
         String titulo = paginas.size() > 1
                 ? t("menu-titulo-paginas", "<dark_gray>Seus comandos <gray>({total}) <dark_gray>· {pagina}/{paginas}")
                 : t("menu-titulo", "<dark_gray>Seus comandos <gray>({total})");
@@ -155,7 +155,8 @@ final class ComandosMenu implements InventoryHolder {
     private static ItemStack montarItemModulo(Modulo m, List<Object[]> cmds) {
         List<Component> lore = new ArrayList<>();
         lore.add(Texto.item(t("modulo-categoria", "<gray>Categoria: {c}"), "c", NucleoModulo.rotulo(m.categoria())));
-        lore.add(Texto.item(cmds.size() == 1 ? t("modulo-um-comando", "<gray>1 comando") : t("modulo-comandos", "<gray>{n} comandos"), "n", cmds.size()));
+        int distintos = Modulo.comandosDistintos(cmds);
+        lore.add(Texto.item(distintos == 1 ? t("modulo-um-comando", "<gray>1 comando") : t("modulo-comandos", "<gray>{n} comandos"), "n", distintos));
         lore.add(Component.empty());
         int mostrar = Math.min(cmds.size(), 6);
         for (int j = 0; j < mostrar; j++) {

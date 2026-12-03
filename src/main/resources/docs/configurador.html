@@ -586,9 +586,28 @@ let DADOS = /*__DADOS__*/null;
   function rotulo(chaveItem) {
     const ultimo = chaveItem.includes('.') ? chaveItem.slice(chaveItem.lastIndexOf('.') + 1) : chaveItem;
     if (D && D.rotulos && D.rotulos[ultimo]) return D.rotulos[ultimo]; // título no idioma das páginas
-    const t = ultimo.replace(/-/g, ' ');
+    const t = ultimo.split('-').map(p => PALAVRAS[p] || p).join(' ');
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  /** As chaves dos .yml não têm acento nem maiúsculas: o título da opção mostra a palavra escrita certo. */
+  const PALAVRAS = {
+    acao: 'ação', alguem: 'alguém', anuncio: 'anúncio', anuncios: 'anúncios', arvore: 'árvore', arvores: 'árvores',
+    ativacao: 'ativação', atualizacoes: 'atualizações', autenticacao: 'autenticação', botao: 'botão', cabecalho: 'cabeçalho',
+    chao: 'chão', codigo: 'código', comecar: 'começar', concluido: 'concluído', confirmacao: 'confirmação', descricao: 'descrição',
+    distancia: 'distância', documentacao: 'documentação', duracao: 'duração', endereco: 'endereço', exibicao: 'exibição',
+    experiencia: 'experiência', formatacao: 'formatação', generica: 'genérica', historico: 'histórico', icone: 'ícone',
+    indice: 'índice', invalida: 'inválida', invalido: 'inválido', inventario: 'inventário', invisivel: 'invisível',
+    invisiveis: 'invisíveis', ja: 'já', localizacao: 'localização', manutencao: 'manutenção', mao: 'mão', maxima: 'máxima',
+    maximas: 'máximas', maximo: 'máximo', minima: 'mínima', minimas: 'mínimas', minimo: 'mínimo', nao: 'não',
+    navegacao: 'navegação', ninguem: 'ninguém', nivel: 'nível', padrao: 'padrão', pagina: 'página', periodos: 'períodos',
+    permissao: 'permissão', permissoes: 'permissões', posicao: 'posição', proxima: 'próxima', punicoes: 'punições',
+    recuperacao: 'recuperação', relampago: 'relâmpago', repeticao: 'repetição', restricoes: 'restrições', rodape: 'rodapé',
+    saida: 'saída', secao: 'seção', secoes: 'seções', seguranca: 'segurança', sequencia: 'sequência', sessao: 'sessão',
+    so: 'só', tambem: 'também', titulo: 'título', translucido: 'translúcido', ultima: 'última', unicos: 'únicos',
+    usuario: 'usuário', ve: 'vê', versoes: 'versões', vinculo: 'vínculo', voce: 'você',
+    email: 'e-mail', gui: 'GUI', id: 'ID', ip: 'IP', ips: 'IPs', motd: 'MOTD', ssl: 'SSL', tab: 'TAB', tpa: 'TPA', uri: 'URI',
+    vip: 'VIP', luckperms: 'LuckPerms', minecraft: 'Minecraft', discord: 'Discord'
+  };
 
   // ------------------------------------------------------------ descrições coloridas
   // Destaca, nas explicações: permissões, variáveis {x}, comandos /x, textos entre aspas, true/false,
@@ -1896,7 +1915,7 @@ let DADOS = /*__DADOS__*/null;
     identidade: 'A cara do plugin no SEU servidor: o nome do servidor (que aparece no prefixo) e as cores usadas em todas as mensagens. Mude uma cor aqui e todas as mensagens que usam aquela cor mudam juntas. Depois clique em Salvar e aplicar.',
     modulos: 'Ligue ou desligue módulos inteiros. Só vale depois de reiniciar o servidor.',
     criadas: 'Tudo o que já foi criado no jogo. Clique numa warp para abrir e editar; use "Apagar" para remover.',
-    pacotes: 'Cada cartão é um pacote: um kit pronto de permissões do cpEssencial. Ele não é um grupo de jogadores — você entrega o pacote a um grupo do seu plugin de permissões (LuckPerms etc.). Clique para abrir e editar; use "+ Novo pacote" para criar.'
+    pacotes: 'Clique num pacote para abrir e editar. Para criar um novo, use o botão "+ Adicionar pacote" no fim da lista.'
   };
 
   /** Próximo número livre de uma lista numérica (cenas). */
@@ -2131,7 +2150,7 @@ let DADOS = /*__DADOS__*/null;
       h('p', { class: 'lead', style: 'margin-top:6px' }, descricaoRica(arq.resumo), h('span', { class: 'muted small' }, '(arquivo ', h('code', null, arq.arquivo), ')')),
       !arq.ativo ? h('div', { class: 'callout' }, h('b', null, 'Este módulo está desligado. '), 'Você pode configurá-lo mesmo assim. Para ligar: ', h('a', { href: '#/arquivo/geral/modulos' }, 'Geral → Ligar/desligar módulos'), ' (e reinicie o servidor).') : null,
       arq.id === 'pacotes' ? h('div', { class: 'callout info' }, 'As listas de permissões aceitam só permissões do cpEssencial; ponha ', h('code', null, '-'),
-        ' na frente para tirar uma permissão herdada. Isto NÃO substitui o seu plugin de permissões: você dá o pacote ', h('code', null, 'cpessencial.pacote.<nome>'), ' a um grupo dele (ex.: /lp group vip permission set cpessencial.pacote.vip true).') : null,
+        ' na frente para tirar uma permissão herdada.') : null,
       aba && aba.id === 'mensagens' ? h('div', { class: 'callout info' }, 'Estas mensagens ficam no arquivo do idioma ', h('code', null, D.arquivoIdioma || 'idiomas/pt_BR.yml'),
         ', na seção ', h('code', null, (arq.id === 'geral' ? 'geral' : arq.id) + ':'), '. Todas as mensagens do plugin ficam nesse arquivo, separadas por módulo; aqui você vê só as deste módulo.') : null,
       avisoResultado(),
@@ -2307,7 +2326,7 @@ let DADOS = /*__DADOS__*/null;
   }
   /** Listas de texto podem vir como lista ou como um texto com uma linha por item. */
   const comoLista = v => Array.isArray(v) ? v : (v == null || v === "" ? [] : String(v).split(String.fromCharCode(10)));
-  const vitrineEstado = { escala: 2, conhecido: true, motd: null, online: 12 };
+  const vitrineEstado = { escala: 0, conhecido: true, motd: null, online: 12 };
 
   /** As 16 cores do Minecraft: o popup só mostra estas (o plugin troca cada cor pela mais próxima). */
   const LEGADAS = ['#000000', '#0000aa', '#00aa00', '#00aaaa', '#aa0000', '#aa00aa', '#ffaa00', '#aaaaaa', '#555555', '#5555ff', '#55ff55', '#55ffff', '#ff5555', '#ff55ff', '#ffff55', '#ffffff'];
@@ -2362,6 +2381,8 @@ let DADOS = /*__DADOS__*/null;
   function vVitrinePrevia() {
     const card = h('section', { class: 'card vitrine' });
     const desenhar = () => {
+      // escala inicial: 2x se a lista e o popup cabem na largura da página; senão 1x (telas menores). Depois vale a escolhida.
+      if (!vitrineEstado.escala) vitrineEstado.escala = (principal.clientWidth || innerWidth - 320) >= 900 ? 2 : 1;
       const S = vitrineEstado.escala;
       const agora = new Date();
       const pad = n => String(n).padStart(2, '0');

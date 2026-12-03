@@ -39,7 +39,7 @@ $pastaServidores = Join-Path $raiz '.build\servidores'
 function Find-Java {
     $c = @()
     if ($env:JAVA_HOME) { $c += (Join-Path $env:JAVA_HOME 'bin\java.exe') }
-    $c += Get-ChildItem 'C:\Program Files\Java\jdk-*' -Directory -ErrorAction SilentlyContinue |
+    $c += Get-ChildItem 'C:\Program Files\Java\jdk-*', 'C:\Program Files\Eclipse Adoptium\jdk-*' -Directory -ErrorAction SilentlyContinue |
         Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'bin\java.exe' }
     foreach ($x in $c) { if (Test-Path $x) { return $x } }
     throw 'java.exe não encontrado (instale um JDK ou defina JAVA_HOME).'

@@ -299,7 +299,7 @@ public final class Configurador {
         List<Colecao> l = new ArrayList<>();
 
         l.add(new Colecao("pacotes.yml", "pacotes", "Pacotes de permissões", "pacote")
-                .explicacao("Cada pacote é um kit pronto de permissões do cpEssencial e vira a permissão cpessencial.pacote.<nome>. Não é um grupo de jogadores: você entrega o pacote a um grupo do seu plugin de permissões (ex.: no LuckPerms, dê cpessencial.pacote.vip ao grupo vip). Deixe os pacotes do MENOR para o MAIOR.")
+                .explicacao("Cada pacote vira a permissão cpessencial.pacote.<nome> (ex.: no LuckPerms, dê cpessencial.pacote.vip ao grupo vip). Deixe os pacotes do MENOR para o MAIOR.")
                 .chave("[a-z0-9_-]{1,32}", "letras minúsculas, números, - e _", "construtor")
                 .modelo(Colecao.mapa("nome", "{Chave}", "descricao", "", "padrao", "ninguem", "grupo-no-servidor", "{chave}",
                         "herda", List.of(), "permissoes", List.of()))

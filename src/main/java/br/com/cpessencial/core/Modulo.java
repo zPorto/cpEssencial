@@ -226,6 +226,11 @@ public abstract class Modulo implements Listener {
         return linhas;
     }
 
+    /** Quantos comandos diferentes há nas linhas de linhasAjuda (um comando com várias formas de uso conta uma vez). */
+    public static int comandosDistintos(List<Object[]> linhas) {
+        return (int) linhas.stream().map(l -> l[1]).distinct().count();
+    }
+
     /** Lista os comandos deste módulo que o jogador pode usar. */
     public void mostrarAjuda(CommandSender s) {
         mostrarAjuda(s, 1);

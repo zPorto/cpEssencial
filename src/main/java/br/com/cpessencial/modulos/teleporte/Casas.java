@@ -127,7 +127,8 @@ final class Casas {
         String n = achar(a.id(), a.casa());
         if (n == null) throw Falha.msg("casa-nao-existe", "nome", a.casa());
         apagar(a.id(), n);
-        c.msg("casa-apagada", "nome", n, "jogador", a.nome());
+        boolean minha = c.ehJogador() && a.id().equals(c.jogador().getUniqueId());
+        c.msg(minha ? "casa-apagada-sua" : "casa-apagada", "nome", n, "jogador", a.nome());
     }
 
     private void apagar(UUID id, String nome) {
@@ -225,7 +226,7 @@ final class Casas {
                 it = Menu.criar(Material.BARRIER, mod.bruto("menu-casa-apagar-nome"), mod.linhas("menu-casa-apagar-lore"), "nome", n);
                 m.item(slots.get(i), it, e -> {
                     apagar(dono, n);
-                    mod.msg(quem, "casa-apagada", "nome", n, "jogador", nomeDono);
+                    mod.msg(quem, quem.getUniqueId().equals(dono) ? "casa-apagada-sua" : "casa-apagada", "nome", n, "jogador", nomeDono);
                     menu(quem, dono, nomeDono, null);
                 });
                 continue;

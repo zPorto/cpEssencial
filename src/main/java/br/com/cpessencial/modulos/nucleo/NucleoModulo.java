@@ -401,7 +401,7 @@ public final class NucleoModulo extends Modulo {
      * começo de cada página). filtro = o módulo pedido (entra no comando dos botões), ou null.
      */
     private void mostrarNoChat(CommandSender s, Map<Modulo, List<Object[]>> porModulo, int pagina, String filtro) {
-        int total = porModulo.values().stream().mapToInt(List::size).sum();
+        int total = porModulo.values().stream().mapToInt(Modulo::comandosDistintos).sum();
         // cabeçalho, lista (cada categoria já começa com uma linha vazia), [troca de página], linha vazia, dica e rodapé
         int fixas = linhasDe("comandos-cabecalho") + linhasDe("comandos-rodape") + 1;
         int limite = limiteChat();
@@ -438,7 +438,7 @@ public final class NucleoModulo extends Modulo {
                             precisa += linhaCat;
                         }
                         String ajuda = plugin.comandoAjuda(m);
-                        antes.add(new Peca("comandos-modulo", new Object[]{"modulo", m.nome(), "quantidade", e.getValue().size(),
+                        antes.add(new Peca("comandos-modulo", new Object[]{"modulo", m.nome(), "quantidade", Modulo.comandosDistintos(e.getValue()),
                                 "ajuda", ajuda == null ? "/cpessencial comandos" : ajuda}));
                         precisa += linhaMod;
                     }
