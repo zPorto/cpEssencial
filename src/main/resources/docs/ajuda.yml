@@ -1086,7 +1086,7 @@ modulos:
   # ------------------------------------------------------------------ AUTENTICAÇÃO
   autenticacao:
     guia:
-      - "Feito para servidores em **offline-mode** (pirata), onde qualquer pessoa pode entrar com qualquer nome. Cada jogador cria uma **senha** na primeira vez e precisa dela para entrar nas próximas. Em online-mode (contas originais) não é preciso: com `desligar-em-modo-online` o módulo não pede senha e avisa no console. O módulo vem **desligado** (`config.yml > modulos > autenticacao`)."
+      - "Feito para servidores em **offline-mode**, onde qualquer pessoa pode entrar com qualquer nome. Cada jogador cria uma **senha** na primeira vez e precisa dela para entrar nas próximas. Em online-mode (contas originais) não é preciso: com `desligar-em-modo-online` o módulo não pede senha e avisa no console. O módulo vem **desligado** (`config.yml > modulos > autenticacao`)."
       - "# Os dois modos (`modo`)"
       - "- **antes-de-entrar** (padrão): depois de clicar no servidor, ainda na tela de \"Entrando no mundo\", aparece uma **tela do Minecraft com campos de senha**. Quem não acertar não chega a carregar o mundo: não vê nada, não aparece para ninguém e não dispara nada de outros plugins."
       - "- **no-jogo**: o jogador entra no mundo e fica **parado no local de espera** (cego, invisível para os outros e sem levar dano) até usar `/registrar` ou `/login` no chat. É só por comandos: a tela de senha é do modo antes-de-entrar. Depois de entrar, ele volta para **onde estava quando saiu** da última vez (mesmo se o servidor cair no meio do caminho)."

@@ -135,7 +135,7 @@ modulos:
   nick: true            # /nick: apelido no chat e no TAB
   tutorial: true        # /ajuda (menu ou texto) e /tutorial guiado com câmera
   kits: true            # /kit /kits: kits de itens com menu, espera e editor dentro do jogo
-  autenticacao: false   # /login /registrar: senha para servidores em offline-mode (pirata)
+  autenticacao: false   # /login /registrar: senha para servidores em offline-mode
   vitrine: true         # MOTD, ícone e popup da lista de servidores, com /manutencao
   discord: false        # liga o servidor a um Discord: chat, avisos, comandos e vínculo de contas (precisa de um bot)
 

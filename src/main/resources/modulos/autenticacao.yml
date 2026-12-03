@@ -2,7 +2,7 @@
 #   Módulo: AUTENTICAÇÃO  (/login, /registrar, /trocarsenha, /email, /recuperarsenha, /contas)
 # ═══════════════════════════════════════════════════════════════════
 #
-#   Para servidores em OFFLINE-MODE (pirata), onde qualquer pessoa pode entrar com qualquer nome:
+#   Para servidores em OFFLINE-MODE, onde qualquer pessoa pode entrar com qualquer nome:
 #   cada jogador cria uma senha na primeira vez e precisa dela para entrar nas próximas.
 #   Em online-mode (contas originais) não é necessário: veja desligar-em-modo-online.
 #

@@ -31,7 +31,7 @@
 
 O **cpEssencial** reúne num único plugin tudo o que um servidor de Minecraft precisa no dia a dia: teleporte e
 pedidos de TPA, casas, spawn, warps com menu, kits, punições, cadeia, ferramentas da equipe (vanish, voo, modo
-deus...), apelidos com cores, mensagens de entrada e morte, login para servidores piratas, a aparência do servidor
+deus...), apelidos com cores, mensagens de entrada e morte, login com senha para servidores em offline-mode, a aparência do servidor
 na lista de servidores, a ligação com o Discord e muito mais.
 
 Tudo vem **em português**, organizado em **módulos** que você liga e desliga como quiser, e pode ser configurado
@@ -1050,7 +1050,7 @@ hologramas...), use o placeholder `%cpessencial_nick%` com o PlaceholderAPI.
 </details>
 
 <details>
-<summary><b>Meu servidor é pirata (offline-mode). Tem login?</b></summary>
+<summary><b>Meu servidor está em offline-mode. Tem login?</b></summary>
 
 Tem: ligue o módulo **Autenticação** (vem desligado). Ele pede senha antes de entrar, guarda a sessão por IP e
 permite recuperar a senha por e-mail.
