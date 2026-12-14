@@ -62,7 +62,7 @@ public final class Documentacao {
             Map.entry("eventos", "Mensagens de entrada e saída por grupo, boas-vindas, título e som, e mensagens de morte por causa, com variações, a arma de quem matou, quem vê e sequências de abates."),
             Map.entry("warps", "Warps com menu (GUI), personalização completa e portais que levam até a warp."),
             Map.entry("punicoes", "Kick, ban, tempban e ban de IP com telas personalizadas e modo silencioso."),
-            Map.entry("inventario", "Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem."),
+            Map.entry("inventario", "Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar), apagar itens na lixeira (/lixeira) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem."),
             Map.entry("playtime", "Tempo de jogo de cada jogador e ranking dos mais ativos."),
             Map.entry("cluster", "Quebra o veio de minério inteiro, a árvore inteira (com replantio) ou outros grupos de blocos de uma vez, com a ferramenta certa. Cada jogador escolhe no /cluster."),
             Map.entry("vitrine", "Como o servidor aparece na lista de servidores: vários MOTDs centralizados, ícones, contagem personalizada, o popup ao passar o mouse na contagem (um texto com as informações do servidor ou a lista de quem está online, com apelidos, tags e ordem por grupo) e modo manutenção."),

@@ -413,6 +413,9 @@ modulos:
       - "- `/reparar`: só o item que está na sua mão."
       - "- `/reparar todos`: todo o inventário, inclusive a armadura vestida (exige `cpessencial.inventario.reparar.todos`)."
       - "Itens listados em `reparar.itens-bloqueados` (ex.: ELYTRA) nunca são reparados por comando. Cada forma tem seu cooldown."
+      - "# Lixeira"
+      - "- `/lixeira` abre uma tela vazia: tudo o que o jogador colocar nela é **apagado** quando ele fecha a tela (não tem como recuperar). Cada jogador tem a sua, e nada fica guardado de uma vez para outra."
+      - "- O pacote Jogador já vem com ela (`cpessencial.inventario.lixeira`). O tamanho fica em `lixeira.linhas` e o título, nos textos do idioma."
       - "# Containers virtuais"
       - "Abrem a tela de um bloco sem precisar do bloco por perto: `/bancada` (mesa de trabalho), `/bigorna`, `/encantamento` (sem estantes por perto, os níveis são os mais baixos), `/rebolo`, `/cortador` (de pedras), `/tear`, `/cartografia` e `/ferraria` (mesa de ferraria). Cada um tem a sua permissão (`cpessencial.inventario.bancada`...), e o pacote VIP já vem com a `/bancada`. Com um nome, abre para outro jogador (`cpessencial.inventario.virtual.outros`)."
     comandos:
@@ -518,6 +521,10 @@ modulos:
           todos: "Escreva `todos` para reparar o inventário inteiro. Sem escrever nada: só o item da mão."
         exemplos:
           - ["", "Repara o item que você está segurando."]
+          - ["todos", "Repara o inventário inteiro, inclusive a armadura vestida e a mão secundária."]
+      lixeira:
+        exemplos:
+          - ["", "Abre a lixeira. Ao fechar, os itens colocados nela são apagados."]
           - ["todos", "Repara tudo do inventário."]
       bancada:
         parametros:

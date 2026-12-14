@@ -123,7 +123,7 @@ modulos:
   eventos: true         # /msgeventos: mensagens de entrada, saída e morte
   warps: true           # /warp /warps /setwarp + portais
   punicoes: true        # /kick /ban /tempban /banip ...
-  inventario: true      # /invsee /endersee /ec /limpar /reparar + /dar /item /encantar /editaritem (admins)
+  inventario: true      # /invsee /endersee /ec /limpar /reparar /lixeira + /dar /item /encantar /editaritem (admins)
   playtime: true        # /playtime
   aliases: true         # atalhos para qualquer comando (/gm ...)
   cluster: true         # /cluster: veio de minério e árvore inteira de uma vez

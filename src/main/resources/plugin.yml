@@ -2,7 +2,7 @@ name: cpEssencial
 version: '${versao}'
 main: br.com.cpessencial.CpEssencial
 api-version: '1.21'
-description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 1.21.1 até 26.3.
+description: Comandos essenciais em português, em módulos configuráveis. Feito para Paper 1.21.1 até 26.4.
 authors: [zPorto]
 # Roda também no Folia (cada região do mundo numa thread): as tarefas usam os agendadores por região do Paper.
 folia-supported: true
@@ -212,6 +212,7 @@ permissions:
       cpessencial.inventario.imune: true
       cpessencial.inventario.reparar: true
       cpessencial.inventario.reparar.todos: true
+      cpessencial.inventario.lixeira: true
       cpessencial.inventario.bancada: true
       cpessencial.inventario.bigorna: true
       cpessencial.inventario.encantamento: true
@@ -240,7 +241,8 @@ permissions:
   cpessencial.inventario.limpar.outros: {description: '/limpar <jogador>', default: op}
   cpessencial.inventario.imune: {description: 'Inventário não pode ser editado/limpo por quem não é imune', default: op}
   cpessencial.inventario.reparar: {description: '/reparar (item da mão)', default: op}
-  cpessencial.inventario.reparar.todos: {description: '/reparar todos (inventário inteiro)', default: op}
+  cpessencial.inventario.reparar.todos: {description: '/reparar todos (inventário inteiro e armadura vestida)', default: op}
+  cpessencial.inventario.lixeira: {description: '/lixeira: abre uma lixeira que apaga os itens colocados nela', default: op}
   cpessencial.inventario.dar: {description: '/dar (give): dá itens a um jogador ou a todos', default: op}
   cpessencial.inventario.item: {description: '/item (i): pega itens para si', default: op}
   cpessencial.inventario.encantar: {description: '/encantar (enchant): encanta o item da mão dentro dos limites normais', default: op}

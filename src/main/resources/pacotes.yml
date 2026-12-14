@@ -63,6 +63,7 @@ pacotes:
       - cpessencial.discord.ver
       - cpessencial.discord.vincular
       - cpessencial.chat.limpar
+      - cpessencial.inventario.lixeira
 
   vip:
     nome: "VIP"

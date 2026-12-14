@@ -88,6 +88,7 @@ public final class Permissoes {
     public static final String INV_LIMPAR = R + "inventario.limpar";
     public static final String INV_LIMPAR_OUTROS = R + "inventario.limpar.outros";
     public static final String INV_IMUNE = R + "inventario.imune";
+    public static final String INV_LIXEIRA = R + "inventario.lixeira";
     // containers virtuais (abrem sem o bloco): /bancada, /bigorna, /encantamento, /rebolo, /cortador, /tear, /cartografia, /ferraria
     public static final String INV_BANCADA = R + "inventario.bancada";
     public static final String INV_BIGORNA = R + "inventario.bigorna";

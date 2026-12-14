@@ -5,7 +5,7 @@
 > Este é o README **técnico**: como compilar, testar, a estrutura do código e todos os detalhes dos arquivos.
 > A página de apresentação do plugin para quem vai usar (a que aparece no GitHub) é o [README.md](README.md).
 
-**Comandos essenciais em português para servidores Minecraft, feitos para o Paper 1.21.1 até 26.3.**
+**Comandos essenciais em português para servidores Minecraft, feitos para o Paper 1.21.1 até 26.4.**
 
 Um plugin brasileiro e modular de comandos essenciais: teleporte, TPA e casas, spawn, tempo e clima, cura,
 reparar, mensagens de entrada, saída e morte, warps com menu e portais, punições, cadeia, inventários, tempo de
@@ -13,10 +13,10 @@ jogo, apelidos, aliases de comandos, kits, inventário com ferramentas de itens 
 mensagens, e dá para ligar ou desligar cada um. O plugin cresce aos poucos, só com os comandos que
 fazem falta.
 
-**Versão atual: 1.0 · 21 módulos · 119 comandos · 164 permissões · 2 idiomas (pt_BR e en_US)**
+**Versão atual: 1.0.1 · 21 módulos · 120 comandos · 165 permissões · 2 idiomas (pt_BR e en_US)**
 
-> **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.3**, verificado nas versões 1.21.1, 1.21.4,
-> 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,
+> **Compatibilidade:** um único `.jar` para o **Paper 1.21.1 até 26.4**, verificado nas versões 1.21.1, 1.21.4,
+> 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 e 26.4. Precisa do Java que a sua versão do Paper pede (21 para a 1.21.x,
 > 25 para a 26.x). Não funciona em Spigot nem em Bukkit.
 >
 > Diferenças entre versões: as **telas de senha** da Autenticação só existem no Paper **1.21.8+** (nas versões
@@ -36,7 +36,7 @@ fazem falta.
 
 ## Instalar
 
-1. Use um servidor **Paper 1.21.1 até 26.3** (Java 21 para a 1.21.x, Java 25 para a 26.x).
+1. Use um servidor **Paper 1.21.1 até 26.4** (Java 21 para a 1.21.x, Java 25 para a 26.x).
 2. Baixe o `cpEssencial-x.y.z.jar` na página de [Releases](../../releases).
 3. Coloque o arquivo na pasta `plugins` do servidor e reinicie.
 4. Os arquivos de configuração e o `DOCUMENTACAO.html` são criados em `plugins/cpEssencial/`.
@@ -122,7 +122,7 @@ permissões:
 
 ```powershell
 .\build.ps1
-.\ferramentas\testar-servidores.ps1 -AceitarEula -Versoes 26.3     # gera o DOCUMENTACAO.html num servidor de teste
+.\ferramentas\testar-servidores.ps1 -AceitarEula -Versoes 26.4     # gera o DOCUMENTACAO.html num servidor de teste
 java -cp ".build/libs/1.21.1/*" ferramentas/GerarReadme.java        # usa o DOCUMENTACAO.html mais novo de .build/servidores
 ```
 
@@ -269,7 +269,7 @@ versão fixa e SHA-256 conferido. Sem conexão, segue com os arquivos locais. `/
 | Spawn | `/spawn [jogador]`, `/setspawn [principal\|primeira-entrada\|pacote]`, `/delspawn`, `/spawns` (menu) — spawn de novatos e por pacote de permissões, ao entrar, ao renascer e resgate do void |
 | Nick | `/nick [jogador] <apelido\|off>` (apelido), `/nomereal <apelido>` (realname), `/nicks` (menu) — apelido no chat e no TAB, cores, hex, formatação, mágico e gradiente por permissão (até cor por cor), "só mudar as cores do próprio nome", prefixo de apelido, regras contra nomes falsos e proibidos (com expressões regulares), tag do LuckPerms opcional, nome real para quem está invisível e o apelido valendo nos comandos (`/tp Pedrinho`). Funciona com qualquer plugin de chat e de TAB: o apelido aparece sozinho em qualquer plugin de chat (mesmo nos que escrevem o nome da conta, sem configurar nada neles), integração direta com o plugin TAB e placeholders do PlaceholderAPI (`%cpessencial_nick%`, `%cpessencial_nick_sem_cor%`, `%cpessencial_tem_nick%`, `%cpessencial_nome_real%`...) |
 | Chat | `/limparchat [todos]`, `/travarchat [motivo]`, `/chatlento <tempo\|desligar>`, `/espiarcomandos`, `/historicochat <jogador> [quantidade]` — organiza e acompanha o chat **sem mudar o formato** das mensagens (funciona com qualquer plugin de chat): só cancela mensagens bem no começo (chat travado, lento, repetição), guarda as últimas mensagens na memória e esconde comandos de senha de quem espia. Nomes só em português, para não brigar com os comandos de plugins de chat |
-| Inventário | `/invsee`, `/endersee`, `/ec`, `/limpar [jogador]` (clear, ci), `/reparar [todos]` (repair, fix); ferramentas de itens para admins: `/dar <jogador\|todos> <item> [qtd]` (give), `/item <item> [qtd]` (i) — aceitam a sintaxe com componentes do Minecraft —, `/encantar` (enchant), `/renomear` (rename), `/lore`, `/editaritem <propriedade> [valor]` (itemedit: todas as propriedades do item), `/tiraritem`; containers virtuais (abrem sem o bloco, `[jogador]` para abrir para outro): `/bancada` (workbench, wb, craft), `/bigorna` (anvil), `/encantamento`, `/rebolo` (grindstone), `/cortador` (stonecutter), `/tear` (loom), `/cartografia`, `/ferraria` (smithingtable) |
+| Inventário | `/invsee`, `/endersee`, `/ec`, `/limpar [jogador]` (clear, ci), `/reparar [todos]` (repair, fix; `todos` inclui a armadura vestida), `/lixeira` (lixo, disposal, trash: apaga o que for colocado nela); ferramentas de itens para admins: `/dar <jogador\|todos> <item> [qtd]` (give), `/item <item> [qtd]` (i) — aceitam a sintaxe com componentes do Minecraft —, `/encantar` (enchant), `/renomear` (rename), `/lore`, `/editaritem <propriedade> [valor]` (itemedit: todas as propriedades do item), `/tiraritem`; containers virtuais (abrem sem o bloco, `[jogador]` para abrir para outro): `/bancada` (workbench, wb, craft), `/bigorna` (anvil), `/encantamento`, `/rebolo` (grindstone), `/cortador` (stonecutter), `/tear` (loom), `/cartografia`, `/ferraria` (smithingtable) |
 | Playtime | `/playtime [jogador\|top]` (tempodejogo, pt) |
 | Aliases | `/aliases [lista\|criar\|editar\|remover\|forcar\|verificar\|info]` (atalhos) — atalhos para qualquer comando do servidor, com abreviações (`abreviacoes`: `"1, c -> creative"` faz `/gmo c` = `/gmo creative`), editáveis no arquivo, no Configurador e com `/aliases editar`; o `/gm` → `/gamemode` (aceita `0`-`3`, `s`, `c`, `a`, `sp`) é nativo: exemplo fixo, não pode ser alterado nem removido |
 | Cluster | `/cluster [ligar\|desligar]` — menu onde cada jogador liga/desliga, escolhe os grupos e como ativa (em pé, agachado ou sempre). Quebre um bloco com a ferramenta certa e o grupo inteiro quebra junto: **veios de minério**, **árvores inteiras** (só naturais, com replantio e mudas protegidas) e grupos que você criar (blocos e ferramentas por nome ou tag), com limite, Fortuna/Toque Suave, durabilidade com proteção da ferramenta, itens e experiência direto para o jogador |

@@ -22,13 +22,14 @@ import java.util.UUID;
 
 /**
  * Ver/editar inventário e baú do fim de outros jogadores, abrir o próprio baú do fim e limpar inventário.
- * Também o /reparar ({@link ReparoComandos}) e as ferramentas de itens para admins (/dar, /item,
+ * Também o /reparar ({@link ReparoComandos}), a /lixeira ({@link Lixeira}) e as ferramentas de itens para admins (/dar, /item,
  * /encantar, /renomear, /lore, /editaritem, /tiraritem), em {@link ItensComandos}.
  */
 public final class InventarioModulo extends Modulo {
 
     private final ItensComandos itens = new ItensComandos(this);
     private final ReparoComandos reparo = new ReparoComandos(this);
+    private final Lixeira lixeira = new Lixeira(this);
 
     CpEssencial plugin() {
         return plugin;
@@ -99,6 +100,9 @@ public final class InventarioModulo extends Modulo {
 
         // /reparar
         reparo.registrarComandos();
+
+        // /lixeira
+        lixeira.registrarComandos();
 
         // ferramentas de itens para admins
         itens.registrarComandos();
@@ -186,6 +190,10 @@ public final class InventarioModulo extends Modulo {
 
     @EventHandler
     public void aoFechar(InventoryCloseEvent e) {
+        if (e.getInventory().getHolder(false) instanceof Lixeira l) {
+            l.aoFechar(e);
+            return;
+        }
         Inventory inv = somenteLeitura.get(e.getPlayer().getUniqueId());
         if (inv != null && e.getInventory().equals(inv)) somenteLeitura.remove(e.getPlayer().getUniqueId());
     }

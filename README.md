@@ -5,7 +5,7 @@
 <h3 align="center">Todos os comandos essenciais do seu servidor Minecraft, em português, num plugin só.</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Paper-1.21.1%20a%2026.3-2ea44f?style=for-the-badge" alt="Paper 1.21.1 a 26.3">
+  <img src="https://img.shields.io/badge/Paper-1.21.1%20a%2026.4-2ea44f?style=for-the-badge" alt="Paper 1.21.1 a 26.4">
   <img src="https://img.shields.io/badge/Java-21%20%7C%2025-e76f00?style=for-the-badge" alt="Java 21 ou 25">
   <img src="https://img.shields.io/badge/idioma-Portugu%C3%AAs%20%7C%20English-3fc8d0?style=for-the-badge" alt="Português e Inglês">
 </p>
@@ -21,7 +21,7 @@
 
 <p align="center">
 <!-- gerado:totais -->
-**Versão 1.0 · 21 módulos · 119 comandos · 164 permissões · Português e Inglês**
+**Versão 1.0.1 · 21 módulos · 120 comandos · 165 permissões · Português e Inglês**
 <!-- /gerado:totais -->
 </p>
 
@@ -120,7 +120,7 @@ Cada módulo tem o próprio arquivo de configuração e pode ser ligado ou desli
 |---|---|---|
 | 🧭 **Teleporte** | Teleporte administrativo, pedidos de TPA entre jogadores e /voltar. Casas (/casa, /sethome) com menu. | `/tp` `/tphere` `/tpall` `/tppos` `/tpa` `/tpahere` <sub>+9</sub> |
 | ❤️ **Cura e Fome** | /curar e /alimentar, para você ou para outros jogadores. | `/curar` `/alimentar` |
-| 🎒 **Inventário** | Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem. | `/invsee` `/endersee` `/enderchest` `/bancada` `/bigorna` `/encantamento` <sub>+14</sub> |
+| 🎒 **Inventário** | Ver/editar inventários e baús do fim de outros jogadores, limpar inventário, reparar itens (/reparar), apagar itens na lixeira (/lixeira) e ferramentas de itens para admins: /dar, /item (com a sintaxe completa do Minecraft), /encantar, /renomear, /lore, /editaritem (todas as propriedades do item) e /tiraritem. | `/invsee` `/endersee` `/enderchest` `/bancada` `/bigorna` `/encantamento` <sub>+15</sub> |
 | ⏱️ **Tempo de Jogo** | Tempo de jogo de cada jogador e ranking dos mais ativos. | `/playtime` |
 | 🏷️ **Nick** | Apelidos no chat e no TAB: cores, hex, formatação e gradiente por permissão (até cor por cor), prefixo de apelido, regras contra nomes falsos ou proibidos e o apelido valendo nos comandos (/tp Pedrinho). | `/nick` `/nomereal` `/nicks` |
 | 🎁 **Kits** | Kits de itens com menu, tempo de espera, uso único e permissão própria por kit; admins montam os itens num editor dentro do jogo. | `/kit` `/kits` `/criarkit` `/editarkit` `/delkit` |
@@ -178,7 +178,7 @@ Nunca instalou um plugin? Sem problema: siga os passos na ordem.
 
 | Você precisa de | Como saber |
 |---|---|
-| Um servidor **Paper** ou **Purpur** (versão **1.21.1 até 26.3**) ou **Folia** (1.21.4 até 26.3) | Ao ligar o servidor, o console mostra o nome e a versão. Em hospedagens, escolha **Paper** no painel (às vezes chamado de "tipo de servidor" ou "jar"). |
+| Um servidor **Paper** ou **Purpur** (versão **1.21.1 até 26.4**) ou **Folia** (1.21.4 até 26.3) | Ao ligar o servidor, o console mostra o nome e a versão. Em hospedagens, escolha **Paper** no painel (às vezes chamado de "tipo de servidor" ou "jar"). |
 | **Java 21** (Minecraft 1.21.x) ou **Java 25** (Minecraft 26.x) | Se o seu servidor Paper já liga, o Java certo já está instalado. |
 
 > [!NOTE]
@@ -362,7 +362,7 @@ Clique num módulo para ver os comandos dele.
 
 </details>
 <details>
-<summary><b>🎒 Inventário</b> — 20 comandos</summary>
+<summary><b>🎒 Inventário</b> — 21 comandos</summary>
 
 | Comando | Para que serve | Permissão |
 |---|---|---|
@@ -379,6 +379,7 @@ Clique num módulo para ver os comandos dele.
 | `/ferraria [jogador]`<br><sub>também: /smithingtable</sub> | Abre uma mesa de ferraria (melhorias e acabamentos) | `cpessencial.inventario.ferraria` |
 | `/limpar [jogador]`<br><sub>também: /clear, /ci</sub> | Limpa o inventário | `cpessencial.inventario.limpar` |
 | `/reparar [todos]`<br><sub>também: /repair, /fix</sub> | Repara o item da mão (ou todos) | `cpessencial.inventario.reparar` |
+| `/lixeira`<br><sub>também: /lixo, /disposal, /trash</sub> | Abre uma lixeira: os itens colocados nela são apagados | `cpessencial.inventario.lixeira` |
 | `/dar <jogador\|todos> <item> [quantidade]`<br><sub>também: /give</sub> | Dá um item a um jogador (ou a todos) | `cpessencial.inventario.dar` |
 | `/item <item> [quantidade]`<br><sub>também: /i</sub> | Pega um item para você | `cpessencial.inventario.item` |
 | `/encantar <encantamento\|remover\|lista> [nivel]`<br><sub>também: /enchant</sub> | Encanta o item da mão | `cpessencial.inventario.encantar` |
@@ -613,7 +614,7 @@ anterior.
 
 | Pacote | Permissão para dar ao grupo | Para quem | O que libera |
 |---|---|---|---|
-| 🙂 **Jogador** | `cpessencial.pacote.jogador` | todos os jogadores (já vem automático) | TPA, casas, spawn, warps, kits, tempo de jogo e o básico do dia a dia |
+| 🙂 **Jogador** | `cpessencial.pacote.jogador` | todos os jogadores (já vem automático) | TPA, casas, spawn, warps, kits, tempo de jogo, lixeira e o básico do dia a dia |
 | 💎 **VIP** | `cpessencial.pacote.vip` | VIPs | + curar, alimentar, reparar o item da mão, baú do fim, mais casas e `/nick` com cores |
 | 🛡️ **Moderador** | `cpessencial.pacote.moderador` | equipe | + teleporte da equipe, `/voltar`, kick, tempban, cadeia, ver inventários, vanish, voo, silenciar, `/info` e sem tempo de espera |
 | 👑 **Admin** | `cpessencial.pacote.admin` | administradores (OPs já têm) | tudo do plugin (`cpessencial.*`) |
@@ -662,7 +663,7 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 
 </details>
 <details>
-<summary><b>🎒 Inventário</b> — 29 permissões · tudo do módulo: <code>cpessencial.inventario.*</code></summary>
+<summary><b>🎒 Inventário</b> — 30 permissões · tudo do módulo: <code>cpessencial.inventario.*</code></summary>
 
 | Permissão | O que libera | A partir do pacote |
 |---|---|---|
@@ -675,7 +676,8 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 | `cpessencial.inventario.limpar.outros` | /limpar &lt;jogador&gt; | Admin |
 | `cpessencial.inventario.imune` | Inventário não pode ser editado/limpo por quem não é imune | Admin |
 | `cpessencial.inventario.reparar` | /reparar (item da mão) | VIP |
-| `cpessencial.inventario.reparar.todos` | /reparar todos (inventário inteiro) | Moderador |
+| `cpessencial.inventario.reparar.todos` | /reparar todos (inventário inteiro e armadura vestida) | Moderador |
+| `cpessencial.inventario.lixeira` | /lixeira: abre uma lixeira que apaga os itens colocados nela | Jogador |
 | `cpessencial.inventario.dar` | /dar (give): dá itens a um jogador ou a todos | Admin |
 | `cpessencial.inventario.item` | /item (i): pega itens para si | Admin |
 | `cpessencial.inventario.encantar` | /encantar (enchant): encanta o item da mão dentro dos limites normais | Admin |
@@ -964,7 +966,7 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 
 | | |
 |---|---|
-| **Servidor** | Paper e Purpur **1.21.1 até 26.3** e Folia **1.21.4 até 26.3** (o Folia não tem 1.21.1 nem 1.21.10), um único `.jar` para todos (testado em 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3) |
+| **Servidor** | Paper e Purpur **1.21.1 até 26.4** e Folia **1.21.4 até 26.3** (o Folia não tem 1.21.1 nem 1.21.10, e a 26.4 dele ainda não saiu), um único `.jar` para todos (testado em 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 e 26.4) |
 | **Java** | 21 para o Minecraft 1.21.x · 25 para o 26.x |
 | **LuckPerms** | opcional — pacotes de permissões com comando pronto e as tags (prefixos) nos apelidos e na lista de servidores |
 | **PlaceholderAPI** | opcional — placeholders como `%cpessencial_nick%` e `%cpessencial_nome_real%` |
@@ -983,7 +985,7 @@ O que cada pacote libera pode ser mudado no Configurador (página **Pacotes de p
 <details>
 <summary><b>Funciona no Purpur e no Folia?</b></summary>
 
-Sim, com o mesmo `.jar`: Purpur do 1.21.1 ao 26.3 e Folia do 1.21.4 ao 26.3 (o Folia não lançou 1.21.1 nem 1.21.10).
+Sim, com o mesmo `.jar`: Purpur do 1.21.1 ao 26.4 e Folia do 1.21.4 ao 26.3 (o Folia não lançou 1.21.1 nem 1.21.10, e a 26.4 dele ainda não saiu).
 No Folia, cada região do mundo roda numa thread separada, e o plugin faz cada tarefa na região certa.
 </details>
 

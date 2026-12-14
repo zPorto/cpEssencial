@@ -413,6 +413,9 @@ modulos:
       - "- `/repair`: only the item in your hand."
       - "- `/repair todos`: your whole inventory, including the armor you're wearing (requires `cpessencial.inventario.reparar.todos`)."
       - "Items listed in `reparar.itens-bloqueados` (e.g. ELYTRA) are never repaired by command. Each form has its own cooldown."
+      - "# Trash bin"
+      - "- `/lixeira` opens an empty screen: everything the player puts in it is **deleted** when they close the screen (there's no way to get it back). Each player has their own, and nothing is kept from one time to the next."
+      - "- The Player package already comes with it (`cpessencial.inventario.lixeira`). The size is in `lixeira.linhas` and the title, in the language texts."
       - "# Virtual containers"
       - "They open a block's screen without needing the block nearby: `/bancada` (crafting table), `/bigorna` (anvil), `/encantamento` (enchanting table; without bookshelves nearby, the levels are the lowest), `/rebolo` (grindstone), `/cortador` (stonecutter), `/tear` (loom), `/cartografia` (cartography table) and `/ferraria` (smithing table). Each has its own permission (`cpessencial.inventario.bancada`...), and the VIP package already comes with `/bancada`. With a name, it opens for another player (`cpessencial.inventario.virtual.outros`)."
     comandos:
@@ -518,6 +521,10 @@ modulos:
           todos: "Type `todos` to repair the whole inventory. Without typing anything: only the item in your hand."
         exemplos:
           - ["", "Repairs the item you're holding."]
+          - ["todos", "Repairs the whole inventory, including the armor you're wearing and the off hand."]
+      lixeira:
+        exemplos:
+          - ["", "Opens the trash bin. When closed, the items put in it are deleted."]
           - ["todos", "Repairs everything in your inventory."]
       bancada:
         parametros:

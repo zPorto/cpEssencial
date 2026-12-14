@@ -55,7 +55,7 @@ param(
 )
 
 # ════════════════════════════════ CONFIGURAÇÃO ════════════════════════════════
-$versao       = '1.0'     # versão do plugin. Aumente ao começar a próxima (a contagem de snapshot recomeça).
+$versao       = '1.0.1'   # versão do plugin. Aumente ao começar a próxima (a contagem de snapshot recomeça).
 $modoSnapshot = $true     # $true = SNAPSHOT (testes, conta b1, b2...)   $false = LANÇAMENTO (versão final)
 $pastaServidor = ''       # opcional: ex. 'C:\meu-server' para copiar o .jar para plugins\ a cada build
 $paperBase    = '1.21.1'  # versão do Paper usada para compilar (a mais antiga suportada)

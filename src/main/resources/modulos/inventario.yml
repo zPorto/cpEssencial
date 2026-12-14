@@ -1,12 +1,15 @@
 # ═══════════════════════════════════════════════════════════════════
-#   Módulo: INVENTÁRIO  (/invsee, /endersee, /ec, /limpar, /reparar + ferramentas de itens para admins)
+#   Módulo: INVENTÁRIO  (/invsee, /endersee, /ec, /limpar, /reparar, /lixeira + ferramentas de itens para admins)
 # ═══════════════════════════════════════════════════════════════════
 #
 #   /invsee e /endersee abrem o inventário real do jogador (alterações são na hora).
 #   Quem tem só cpessencial.inventario.ver apenas OLHA; com .editar pode mexer.
 #   Jogadores com cpessencial.inventario.imune só podem ser editados/limpos por outro imune.
 #
-#   /reparar conserta o item da mão; /reparar todos, o inventário inteiro (cpessencial.inventario.reparar.todos).
+#   /reparar conserta o item da mão; /reparar todos, o inventário inteiro e a armadura vestida
+#   (cpessencial.inventario.reparar.todos).
+#
+#   /lixeira abre uma tela vazia: o que o jogador puser nela é apagado quando ele fecha (cpessencial.inventario.lixeira).
 #
 #   Bancadas em qualquer lugar (sem precisar do bloco): /bancada /bigorna /encantamento /rebolo /cortador /tear
 #   /cartografia /ferraria. Com um nick no fim, abre para outro jogador (cpessencial.inventario.virtual.outros).
@@ -16,7 +19,7 @@
 #     /encantar   /renomear   /lore   /editaritem <propriedade> [valor]   /tiraritem <jogador> <item> [qtd]
 
 # Versão deste arquivo: o plugin usa para atualizá-lo sozinho em versões novas (não mude).
-versao-do-arquivo: 2
+versao-do-arquivo: 3
 
 comandos:
   invsee: [invsee, verinv]
@@ -32,6 +35,7 @@ comandos:
   cartografia: [cartografia, cartographytable]
   ferraria: [ferraria, smithingtable]
   reparar: [reparar, repair, fix]
+  lixeira: [lixeira, lixo, disposal, trash]
   dar: [dar, give]
   item: [item, i]
   encantar: [encantar, enchant]
@@ -50,6 +54,11 @@ configuracoes:
   reparar:
     # Itens que NÃO podem ser reparados por comando (nomes do Minecraft, ex.: ELYTRA, TRIDENT).
     itens-bloqueados: []
+
+  # /lixeira
+  lixeira:
+    # Tamanho da tela da lixeira, em linhas de 9 espaços (de 1 a 6).
+    linhas: 4
 
   # Tempo de recarga em segundos (0 = sem cooldown).
   cooldowns:

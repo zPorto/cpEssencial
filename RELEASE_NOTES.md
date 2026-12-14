@@ -1,70 +1,57 @@
-# cpEssencial 1.0
+# cpEssencial 1.0.1
 
 > ### Resumo desta versão
 > | | Nesta versão | Total |
 > |---|---|---|
-> | Versão | **Primeira versão estável** (sai das versões de teste) | — |
-> | Módulos | **revisados:** Geral, Teleporte, Cadeia, Entidades e Autenticação | **21** |
-> | Comandos | **+0** | **119** |
-> | Permissões | **+0** | **164** |
-> | Documentação e Configurador | Layout revisado: textos que quebravam fora do lugar, contagens e telas menores | — |
-> | Arquivos de configuração | Sem mudanças de estrutura. Textos padrão revisados são atualizados sozinhos | **22 arquivos** |
-> | Compatibilidade | Testado nesta versão em todas as versões suportadas | **Paper e Purpur 1.21.1 até 26.3 · Folia 1.21.4 até 26.3** |
+> | Módulos alterados | **Inventário** (`/lixeira` nova e `/reparar todos` com a armadura vestida) | **21** módulos |
+> | Comandos | **+1** (`/lixeira`) | **120** |
+> | Permissões | **+1** (`cpessencial.inventario.lixeira`) | **165** |
+> | Arquivos de configuração | `modulos/inventario.yml` (opção nova `lixeira.linhas`, atualizado sozinho) | **22 arquivos** |
+> | Compatibilidade | **Novo:** Paper e Purpur **26.4** | **Paper e Purpur 1.21.1 até 26.4 · Folia 1.21.4 até 26.3** |
 
-Mudanças desde o **1.0-SNAPSHOT-b8**.
+Mudanças desde o **1.0**.
 
 ## Changelog
 
-**Geral**
-- Corrigido: `/cpessencial comandos` e o menu de comandos contavam cada forma de uso como um comando (ex.: 167 em vez de 116). Agora cada comando conta uma vez, igual à Documentação.
-- Mudou: em `/cpessencial modulos`, a linha de cada módulo diz "comandos: 1" em vez de "1 comandos".
+**Inventário**
+- Novo: `/lixeira` (também `/lixo`, `/disposal` e `/trash`) abre uma tela vazia. Tudo o que o jogador colocar nela é **apagado** quando ele fecha a tela, e uma mensagem diz quantos itens foram para o lixo.
+- A permissão nova `cpessencial.inventario.lixeira` vem no pacote **Jogador**.
+- Corrigido: `/reparar todos` agora repara também a **armadura vestida** e o item da **mão secundária**, não só a mochila e a barra.
 
-**Teleporte**
-- Mudou: ao apagar a própria casa, a mensagem é "Casa base apagada." (antes dizia "Casa base de Steve apagada." para o próprio Steve).
+**Compatibilidade**
+- Novo: funciona no **Paper 26.4** e no **Purpur 26.4**, com o mesmo `.jar` de sempre (1.21.1 até 26.4).
+- O **Folia 26.4** ainda não foi lançado. Quando sair, o plugin será testado nele; até lá, o Folia continua suportado da 1.21.4 até a 26.3.
 
-**Cadeia**
-- Corrigido: quem usava `/soltar` (ou soltava pelo menu `/presos`) recebia duas mensagens: o anúncio e a confirmação. Agora a confirmação só aparece quando o anúncio não chega até essa pessoa.
-
-**Entidades**
-- Mudou: "Nenhum(a) mobs hostis para remover" virou "Não há mobs hostis para remover".
-
-**Autenticação**
-- Mudou: textos sobre servidores em offline-mode revisados no `autenticacao.yml`, no `config.yml` e na Documentação.
+**Versões do plugin**
+- A partir desta versão, o número segue o padrão MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes, o do meio quando entram recursos ou comandos novos, e o último em atualizações de compatibilidade, correções e melhorias de desempenho. O 1.0 equivale a 1.0.0.
 
 **Documentação**
-- Corrigido: o cartão "documentação gerada em" quebrava a data em duas linhas. Agora o dia fica no número e a hora na legenda.
-- Corrigido: o início dizia 164 permissões e o menu e a tabela diziam 167. Agora todos dizem 164, e a tabela mostra à parte os 3 modelos com `<nome>` (ex.: `cpessencial.warps.warp.<nome>`).
-- Corrigido: em **IDs do Minecraft**, o ID quebrava no meio da palavra (`acacia_hanging_sig` / `n`). Agora quebra só depois de `:` e `_`.
-- Corrigido: em **Variáveis**, os nomes das mensagens em "Onde aparece" quebravam no hífen. Agora cada nome fica inteiro.
-- Mudou: no topo do menu aparece só a versão (antes ficava cortado em "Documentação v...").
-- Mudou: em telas menores, os cartões do início ficam 2 por linha, sem apertar o texto.
+- README, Documentação, textos do Configurador e descrição do plugin atualizados com a `/lixeira`, o `/reparar todos` e a faixa nova (Paper e Purpur até a 26.4).
 
-**Configurador**
-- Corrigido: os títulos das opções apareciam sem acento e com siglas minúsculas ("Nome padrao", "Tpa", "Titulo", "Motd"). Agora aparecem escritos certo ("Nome padrão", "TPA", "Título", "MOTD").
-- Corrigido: a página **Pacotes de permissões** citava o botão "+ Novo pacote", mas o botão se chama "+ Adicionar pacote".
-- Mudou: na página **Pacotes de permissões**, a mesma explicação aparecia 4 vezes. Agora cada texto diz uma coisa só.
-- Corrigido: em telas menores, a prévia da **Vitrine** em 2x cortava o popup. Agora ela começa em 1x quando não cabe (dá para trocar a escala na hora).
+## A lixeira
 
-**README**
-- Mudou: o botão **Baixar** e o passo 1 da instalação levam direto à versão estável mais recente.
-- Mudou: prints do Configurador e da Documentação maiores, junto das partes que falam deles.
+| | |
+|---|---|
+| Comando | `/lixeira` (apelidos `/lixo`, `/disposal`, `/trash`; dá para mudar em `modulos/inventario.yml > comandos.lixeira`) |
+| Permissão | `cpessencial.inventario.lixeira` (pacote Jogador) |
+| Tamanho da tela | `modulos/inventario.yml > configuracoes.lixeira.linhas` (de 1 a 6 linhas, padrão 4) |
+| Título da tela | `idiomas/<idioma>.yml > opcoes.inventario.lixeira.titulo` (ou o mesmo caminho em `configuracoes:` do inventario.yml) |
+| Mensagem ao fechar | `idiomas/<idioma>.yml > inventario.lixeira-apagou` |
 
-**Ferramentas de desenvolvimento**
-- `ferramentas/testar-servidores.ps1` também acha o Java instalado pelo Eclipse Adoptium.
+Cada jogador abre a sua própria lixeira, e nada fica guardado de uma vez para outra: o que for colocado nela não tem
+como ser recuperado. Fechar a tela, sair do servidor ou cair apaga os itens do mesmo jeito.
 
 ## Testes desta versão
 
 | Teste | Resultado |
 |---|---|
-| Compatibilidade do `.jar` com a API de cada versão (`build.ps1 -Verificar`) | Paper 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 e 26.3: nenhum problema |
-| Servidor ligado + comandos de todos os módulos pelo console | 22 servidores (Paper 8, Purpur 8, Folia 6): plugin carregou em todos, nenhum erro |
-| Comandos dentro do jogo (jogador comum e admin, todos os módulos) | Nenhum erro. Permissões, menus, TPA, cadeia, punições, chat travado/lento e silenciar funcionando |
-| Atualização do 1.0-SNAPSHOT-b8 para o 1.0 | Configurações mantidas, textos padrão revisados atualizados sozinhos |
-| Carga com 40 jogadores andando, falando e usando comandos | Servidor em ~6,6 ms por tick (o limite é 50 ms). O custo do cpEssencial ficou abaixo do que o teste consegue medir |
+| Compatibilidade do `.jar` com a API de cada versão (`build.ps1 -Verificar`) | Paper 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 e 26.4: nenhum problema |
+| Partes internas do servidor usadas pelo vanish translúcido e pelo apelido no chat | Iguais no 26.4, nada precisou mudar |
+| Servidor ligado + comandos de todos os módulos pelo console | 24 servidores (Paper 9, Purpur 9, Folia 6): plugin carregou em todos, nenhum erro |
 
 As versões 1.21.1 e 1.21.4 avisam no console que não têm as telas de senha da Autenticação (precisam do Paper 1.21.8 ou mais novo). Nelas, o login é feito pelo chat com `/registrar` e `/login`. Esse aviso é esperado.
 
-## Atualizando de uma versão de teste (snapshot)
+## Atualizando do 1.0
 
-- Troque o `.jar` e reinicie. Os arquivos de configuração e os textos padrão se atualizam sozinhos, com cópia dos antigos em `backups/`. Textos que você personalizou continuam como estão.
-- **Atualizações:** quem usa o padrão `versoes: estaveis` passa a ser avisado desta versão e das próximas estáveis. Para ser avisado também das versões de teste, use `versoes: todas` em `config.yml > atualizacoes`.
+- Troque o `.jar` e reinicie. O `modulos/inventario.yml` ganha sozinho a opção `lixeira.linhas` e o comando `lixeira` (uma cópia do arquivo antigo fica em `backups/`); o resto continua como está.
+- O `pacotes.yml` do seu servidor não muda sozinho, porque é você quem decide o que cada pacote libera. Para os jogadores usarem a `/lixeira`, acrescente `cpessencial.inventario.lixeira` ao pacote **Jogador**, pelo Configurador (página **Pacotes de permissões**) ou no arquivo. Em servidores novos ela já vem lá.

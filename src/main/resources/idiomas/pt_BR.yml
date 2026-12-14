@@ -156,6 +156,8 @@ inventario:
   reparado: "{prefixo}<sucesso>Seu item <destaque>{item}</destaque> foi reparado! 🔧"
   # /reparar todos: quando os itens do inventário são reparados.
   reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(ns) reparado(s)! 🔧"
+  # /lixeira: ao fechar a lixeira com itens dentro (eles são apagados).
+  lixeira-apagou: "{prefixo}<normal><destaque>{quantidade}</destaque> item(ns) jogado(s) na lixeira. 🗑"
 
 # ────────────────────────────────────────────────────────────────────
 #   PLAYTIME
@@ -916,7 +918,10 @@ comandos:
       - uso: ''
         descricao: Repara o item da sua mão
       - uso: todos
-        descricao: Repara todos os itens do inventário
+        descricao: Repara todos os itens do inventário e a armadura vestida
+    lixeira:
+      descricao: 'Abre uma lixeira: os itens colocados nela são apagados'
+      uso: ''
     bancada:
       descricao: Abre uma mesa de trabalho
       uso: '[jogador]'
@@ -1325,6 +1330,10 @@ comandos:
 #   (em configuracoes:, com o mesmo caminho), vale o dele.
 # ════════════════════════════════════════════════════════════════════
 opcoes:
+  inventario:
+    lixeira:
+      # Título da tela da /lixeira. Variável: {jogador}
+      titulo: "<dark_gray>Lixeira <gray>(os itens somem ao fechar)"
   eventos:
     entrada:
       # Mensagem para todos quando alguém entra. Variáveis: {jogador} {online} {max}

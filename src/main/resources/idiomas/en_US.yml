@@ -157,6 +157,8 @@ inventario:
   reparado: "{prefixo}<sucesso>Your item <destaque>{item}</destaque> has been repaired! 🔧"
   # /repair todos: when the inventory items are repaired.
   reparado-todos: "{prefixo}<sucesso><destaque>{quantidade}</destaque> item(s) repaired! 🔧"
+  # /lixeira: when closing the trash bin with items inside (they are deleted).
+  lixeira-apagou: "{prefixo}<normal><destaque>{quantidade}</destaque> item(s) thrown in the trash. 🗑"
 
 # ────────────────────────────────────────────────────────────────────
 #   PLAYTIME
@@ -918,7 +920,10 @@ comandos:
       - uso: ''
         descricao: Repairs the item in your hand
       - uso: todos
-        descricao: Repairs all items in your inventory
+        descricao: Repairs all items in your inventory and the armor you're wearing
+    lixeira:
+      descricao: 'Opens a trash bin: items put in it are deleted'
+      uso: ''
     bancada:
       descricao: Opens a crafting table
       uso: '[player]'
@@ -1327,6 +1332,10 @@ comandos:
 #   (under configuracoes:, with the same path), theirs is used.
 # ════════════════════════════════════════════════════════════════════
 opcoes:
+  inventario:
+    lixeira:
+      # Title of the /lixeira screen. Variable: {jogador}
+      titulo: "<dark_gray>Trash <gray>(items vanish when closed)"
   eventos:
     entrada:
       # Message to everyone when someone joins. Variables: {jogador} {online} {max}
